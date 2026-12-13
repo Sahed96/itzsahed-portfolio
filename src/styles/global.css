@@ -711,3 +711,7 @@ main section#students.crystal-band { background: linear-gradient(160deg, #fdfbf7
   .eyebrow { font-size: .62rem; letter-spacing: .12em; white-space: nowrap; }
 }
 html, body { overflow-x: clip; }
+/* Rodin particle bust: balanced center-right, clear of the right edge. */
+.portrait-fx { right: 4%; }
+@media (min-width: 640px) { .portrait-fx { right: 8%; } }
+@media (min-width: 1024px) { .portrait-fx { right: 13%; width: 32%; } }

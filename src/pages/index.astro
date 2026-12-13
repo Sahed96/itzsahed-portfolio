@@ -397,8 +397,8 @@ const journey = [
             // Normal-based ice shading: key light top-right, fresnel rim.
             float diff = max(dot(rn, normalize(vec3(.55, .75, .65))), 0.0);
             float fres = pow(1.0 - abs(rn.z), 2.2);
-            vec3 base = aColor * (.62 + diff * 1.15);
-            base += vec3(.55, .78, 1.0) * fres * .5;
+            vec3 base = aColor * (.78 + diff * 1.25);
+            base += vec3(.55, .78, 1.0) * fres * .28;
             base += vec3(.35, .55, .8) * max(rn.y, 0.0) * .12;
             vColor = base;
             float bottomFade = smoothstep(-1.0, -.55, aPos.y);
@@ -443,7 +443,7 @@ const journey = [
           if (!res.ok) throw new Error('asset');
           const buf = await res.arrayBuffer();
           const total = Math.floor(buf.byteLength / 15);
-          count = isMobile ? Math.min(5000, total) : total;
+          count = isMobile ? Math.min(6000, total) : total;
           const i16 = new Int16Array(buf), u8 = new Uint8Array(buf);
           const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3),
             col = new Float32Array(count * 3), misc = new Float32Array(count * 4);
@@ -490,7 +490,7 @@ const journey = [
         gl.uniform1f(uAspect, aspect); gl.uniform1f(uStrength, strength);
         gl.uniform1f(uScale, 0.98);
         gl.uniform2f(uMouse, mx, my); gl.uniform2f(uMouseVel, mvx, mvy);
-        gl.uniform1f(uPoint, Math.max(2.0, cv.height / (isMobile ? 240 : 265)));
+        gl.uniform1f(uPoint, Math.max(2.0, cv.height / (isMobile ? 250 : 285)));
         gl.drawArrays(gl.POINTS, 0, count);
         raf = requestAnimationFrame(draw);
       };
