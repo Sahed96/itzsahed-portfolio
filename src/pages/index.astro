@@ -186,7 +186,8 @@ const journey = [
     </div>
   </section>
 
-  <section id="journey" class="glow mx-auto shell scroll-mt-20 border-t border-[var(--color-line)]/60 py-16 sm:py-20">
+  <section id="journey" class="glow relative mx-auto shell scroll-mt-20 border-t border-[var(--color-line)]/60 py-16 sm:py-20">
+    <canvas class="ghost-fibers" aria-hidden="true"></canvas>
     <p class="eyebrow reveal scramble">004 / Journey</p>
     <h2 class="section-title reveal mt-3">Where I've worked &amp; <em class="accent">taught</em></h2>
     <p class="reveal mt-4 max-w-2xl leading-relaxed text-[var(--color-muted)]">From census fieldwork to full-time training — every step taught me how people actually learn, and I bring that into every class.</p>
@@ -685,6 +686,24 @@ const journey = [
           cyl.querySelectorAll('.carousel-card').forEach((c,i)=>{const a=((rot+i*60)%360+360)%360,d=Math.min(a,360-a);c.style.opacity=String(.35+.65*Math.cos(d*Math.PI/180)**2)});
         };requestAnimationFrame(tick);
       }
+    })();
+
+    // GhostFibers-style journey background (vanilla canvas, light)
+    (()=>{const cv=document.querySelector('.ghost-fibers');if(!cv||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      const ctx=cv.getContext('2d');let W,H,run=false,mx=.5,my=.5,t=0;
+      const resize=()=>{const r=cv.parentElement.getBoundingClientRect();W=cv.width=Math.min(1100,r.width);H=cv.height=Math.min(1400,r.height)};
+      resize();addEventListener('resize',resize);
+      cv.parentElement.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height});
+      const threads=innerWidth<640?26:48;
+      const draw=()=>{if(!run)return;t+=.008;ctx.clearRect(0,0,W,H);
+        for(let i=0;i<threads;i++){const p=i/(threads-1),baseY=p*H,amp=30+70*Math.sin(p*Math.PI);
+          for(let x=0;x<=W;x+=22){const u=x/W,wave=Math.sin(u*5+t*2+p*9)*amp*Math.sin(u*Math.PI);
+            const focus=Math.exp(-((u-mx)**2+(p-my)**2)*6);
+            const y=baseY+wave*(0.6+focus);
+            ctx.fillStyle=focus>.25?'rgba(191,230,255,.9)':`rgba(139,92,246,${.12+.35*Math.sin(u*Math.PI)})`;
+            ctx.beginPath();ctx.arc(x,y,focus>.25?1.8:1.1,0,7);ctx.fill();}}
+        requestAnimationFrame(draw)};
+      new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!run){run=true;draw()}else if(!v)run=false}).observe(cv);
     })();
   </script>
 </Layout>

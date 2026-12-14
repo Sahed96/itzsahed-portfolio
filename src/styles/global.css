@@ -661,7 +661,7 @@ header .avatar-logo, #menuBtn {
 .smoke-b { width:54%; height:30%; right:-6%; top:16%; animation:smokeSwirl 14s ease-in-out infinite alternate-reverse; }
 .smoke-c { width:70%; height:26%; left:8%; bottom:-4%; animation:smokeSwirl 17s ease-in-out infinite alternate; }
 @keyframes smokeSwirl {
-  from { transform:translate(-4%,2%) rotate(-5deg) scale(1); opacity:.55; }
+  from { transform:translate(-4%,2%) rotate(-5deg) scale(1); opacity:.38; }
   to { transform:translate(5%,-3%) rotate(6deg) scale(1.14); opacity:.95; }
 }
 @media (prefers-reduced-motion: reduce){ .portrait-fx .smoke{ animation:none; } }
@@ -1119,3 +1119,10 @@ main section:not(#home){transform-origin:50% 0;will-change:transform,opacity}
 .carousel-hint{position:absolute;left:0;right:0;bottom:0;text-align:center;font-family:ui-monospace,monospace;font-size:.68rem;letter-spacing:.25em;text-transform:uppercase;color:var(--color-muted)}
 @media(max-width:639px){.carousel-viewport{height:300px}.carousel-cylinder{width:210px;height:210px;margin-left:-105px}.carousel-card{width:210px!important;max-width:210px!important;transform:rotateY(calc(var(--i)*60deg)) translateZ(230px)}}
 @media(prefers-reduced-motion:reduce){.carousel-cylinder{transform:none!important}}
+/* Unbounded SAHED (replaces Audiowide, Sahed disliked) + GhostFibers journey bg */
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/Unbounded-700.woff2') format('woff2')}
+#home .hero-name,.footer-name{font-family:'Unbounded',sans-serif;letter-spacing:-.02em}
+@media(min-width:1024px){#home .hero-name{font-size:min(10.8vw,23vh);max-width:58vw}}
+@media(max-width:639px){#home .hero-name{font-size:15.5vw}}
+#journey{position:relative;isolation:isolate}
+.ghost-fibers{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.38;pointer-events:none;mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent)}
