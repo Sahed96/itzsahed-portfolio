@@ -1189,3 +1189,7 @@ main section:not(#home){transform-origin:50% 0;will-change:transform,opacity}
 .flex-panel figcaption{position:absolute;left:0;right:0;bottom:0;padding:.8rem 1rem;font-family:ui-monospace,monospace;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#e0f2fe;background:linear-gradient(to top,rgba(4,8,16,.82),transparent);white-space:nowrap}
 @media(max-width:639px){.flex-carousel{flex-direction:column;height:520px}.flex-panel:hover,.flex-panel:focus-visible{flex:2.4 1 0}}
 @media(prefers-reduced-motion:reduce){.flex-panel{transition:none}}
+
+/* No circular ring/orbit on hero photo (Sahed 2026-12-14) */
+#home .photo-orbit,#home .photo-ring,#home .orbit-rings,#home .frost-orb{display:none!important}
+#home .photo-stage::after{border-radius:0;box-shadow:none}

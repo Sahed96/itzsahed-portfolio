@@ -25,16 +25,14 @@ const journey = [
     <p id="worldLabel" class="pointer-events-none fixed bottom-5 left-5 z-[3] hidden font-mono text-[.65rem] uppercase tracking-[.3em] text-sky-200/70 lg:block" aria-hidden="true">■ Earth</p>
     <div class="pointer-events-none absolute inset-0" style="background: radial-gradient(55% 45% at 78% 22%, rgba(125,211,252,.16), transparent 70%), radial-gradient(40% 40% at 8% 90%, rgba(125,211,252,.08), transparent 70%), linear-gradient(to top, #17181c 4%, transparent 40%);"></div>
     <div class="photo-stage">
-      <i class="photo-orbit" aria-hidden="true"><b></b></i><i class="photo-glow" aria-hidden="true"></i>
+      <i class="photo-glow" aria-hidden="true"></i>
       <img src="/images/sahed-full.jpg" alt="Md Golam Rosul Khan (Sahed)" width="375" height="420" loading="eager" fetchpriority="high" class="hero-photo" />
-      <canvas class="frost-orb" aria-hidden="true"></canvas><i class="dither-veil" aria-hidden="true"></i><i class="photo-net" aria-hidden="true"></i>
-      <i class="photo-ring" aria-hidden="true"></i>
+      <i class="dither-veil" aria-hidden="true"></i><i class="photo-net" aria-hidden="true"></i>
       <span class="sparkle" style="left:8%;top:18%" aria-hidden="true">✦</span>
       <span class="sparkle" style="right:6%;top:30%;animation-delay:.7s" aria-hidden="true">✦</span>
       <span class="sparkle" style="left:14%;bottom:22%;animation-delay:1.3s" aria-hidden="true">✦</span>
       <span class="sparkle" style="right:12%;bottom:14%;animation-delay:1.9s" aria-hidden="true">✦</span>
     </div>
-    <div class="orbit-rings" aria-hidden="true"><span></span><span></span><span></span></div>
     <p class="backdrop-word" aria-hidden="true">TRAINER</p>
     <p class="corner-label left-5 top-24 hidden lg:block">SAHED — TRAINER</p>
     <div class="badge-spin" aria-hidden="true">
@@ -369,6 +367,8 @@ const journey = [
           try_ = (x - .5) * 10; trx = (.5 - y) * 7; netT = 1;
           stage.style.setProperty('--mx', (x * 100) + '%');
           stage.style.setProperty('--my', (y * 100) + '%');
+          stage.style.setProperty('--dx', (x * 100) + '%');
+          stage.style.setProperty('--dy', (y * 100) + '%');
         } else { trx = 0; try_ = 0; }
         wake();
       }, { passive: true });
@@ -647,37 +647,8 @@ const journey = [
     }
   </script>
 <script>
-    // Crystal frost orb + circular carousel (vanilla, mobile-safe)
+    // Circular carousel (vanilla, mobile-safe)
     (() => {
-      const stage=document.querySelector('.photo-stage'), cv=document.querySelector('.frost-orb');
-      if(stage&&cv&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-        const ctx=cv.getContext('2d'), mobile=innerWidth<768, N=mobile?55:120;
-        let W=0,H=0,hover=0,target=0,mx=.5,my=.4,run=true;
-        const P=Array.from({length:N},(_,i)=>({a:Math.random()*6.283,r:.72+Math.random()*.34,s:.15+Math.random()*.85,p:Math.random()*6.283,sz:.7+Math.random()*1.8}));
-        const resize=()=>{const r=stage.getBoundingClientRect();W=cv.width=Math.max(200,r.width*1.16);H=cv.height=W};
-        resize();addEventListener('resize',resize);
-        stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height;target=1;stage.style.setProperty('--dx',(mx*100)+'%');stage.style.setProperty('--dy',(my*100)+'%')});
-        stage.addEventListener('pointerleave',()=>target=0);
-        new IntersectionObserver(es=>run=es[0].isIntersecting).observe(stage);
-        let last=0;
-        const tick=(t)=>{requestAnimationFrame(tick);if(!run||document.hidden||t-last<(mobile?50:33))return;last=t;
-          hover+=(target-hover)*.06;ctx.clearRect(0,0,W,H);const cx=W/2,cy=H/2,R=W*.42,time=t*.001;
-          const g=ctx.createRadialGradient(cx-R*.35,cy-R*.4,0,cx,cy,R*1.25);
-          g.addColorStop(0,`rgba(191,230,255,${.20+hover*.16})`);g.addColorStop(.65,'rgba(125,211,252,.07)');g.addColorStop(1,'rgba(125,211,252,0)');
-          ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.22,0,6.283);ctx.fill();
-          // crackle strands
-          ctx.lineWidth=1;
-          for(let i=0;i<(mobile?14:26);i++){const a=i*2.399+Math.sin(time*.3+i)*.08;ctx.strokeStyle=`rgba(191,230,255,${.10+hover*.22})`;ctx.beginPath();
-            for(let k=0;k<=5;k++){const rr=R*(.55+k*.11),aa=a+Math.sin(time*.7+i+k)*.05;const x=cx+Math.cos(aa)*rr,y=cy+Math.sin(aa)*rr;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
-          // sparks / twinkle particles
-          for(const p of P){const a=p.a+time*.05*p.s,r=R*p.r*(1+Math.sin(time*p.s+p.p)*.025);
-            let x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
-            const dx=x-mx*W,dy=y-my*H,d=Math.hypot(dx,dy);if(d<110&&hover>.05){x+=dx/d*hover*14;y+=dy/d*hover*14}
-            const tw=.35+.65*Math.abs(Math.sin(time*1.7+p.p));
-            ctx.fillStyle=`rgba(191,230,255,${(.25+hover*.55)*tw})`;ctx.beginPath();ctx.arc(x,y,p.sz*(1+hover*.7),0,6.283);ctx.fill()}
-          ctx.strokeStyle=`rgba(191,230,255,${.45+hover*.4})`;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.stroke();
-        };requestAnimationFrame(tick);
-      }
       const vp=document.querySelector('.carousel-viewport'), cyl=document.querySelector('.carousel-cylinder');
       if(vp&&cyl){
         let rot=0,vel=.12,drag=false,lx=0,pause=false,last=performance.now();
