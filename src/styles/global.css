@@ -1000,3 +1000,38 @@ body { touch-action: pan-y; overscroll-behavior-y: auto; }
 @media (prefers-reduced-motion: reduce) { #home .sparkle { animation:none; } }
 
 #home .hero-fade { opacity: 1 !important; visibility: visible !important; }
+
+/* Circular orbit ring around hero photo */
+#home .photo-orbit{position:absolute;left:50%;top:42%;width:112%;aspect-ratio:1;transform:translate(-50%,-50%);border:1.5px solid rgba(125,211,252,.55);border-radius:50%;pointer-events:none;box-shadow:0 0 40px rgba(125,211,252,.25),inset 0 0 40px rgba(125,211,252,.12);animation:orbitSpin 24s linear infinite}
+#home .photo-orbit::before{content:"";position:absolute;inset:7%;border:1px dashed rgba(186,230,253,.35);border-radius:50%}
+#home .photo-orbit b{position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#bae6fd;box-shadow:0 0 18px #7dd3fc}
+@keyframes orbitSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+/* Training photos: art-styled, gentle Ken Burns */
+.training-card{overflow:hidden;border-radius:24px;border:1px solid var(--color-line);background:rgba(13,18,28,.85)}
+.training-card img{width:100%;aspect-ratio:45/31;object-fit:cover;display:block;animation:kenburns 14s ease-in-out infinite alternate}
+.training-card figcaption{padding:.9rem 1.1rem;font-family:ui-monospace,Menlo,monospace;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--color-muted)}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.09) translate(-1.5%,1%)}}
+@media (prefers-reduced-motion:reduce){.training-card img,#home .photo-orbit{animation:none}}
+
+/* Circular photo component, separate layout (Sahed 2026-12-14) */
+#home .backdrop-word{opacity:.35}
+@media(min-width:1024px){
+ #home .photo-stage{right:6%;top:50%;transform:translateY(-50%);width:min(34vw,520px);aspect-ratio:1}
+ #home .hero-content{padding-top:7.5rem;justify-content:center}
+ #home .hero-name{font-size:clamp(5rem,13vw,15rem)}
+ #home .hero-text{max-width:36rem}
+}
+#home .photo-stage .hero-photo{width:100%;height:100%;object-fit:cover;object-position:50% 18%;border-radius:50%;border:2px solid rgba(125,211,252,.65);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 60px rgba(125,211,252,.28)}
+#home .photo-orbit{width:108%;top:50%}
+#home .photo-ring{display:none}
+@media(max-width:639px){
+ #home .photo-stage{width:min(72vw,300px);aspect-ratio:1;top:calc(6.8rem + 21.5vw)}
+ #home .hero-text{margin-top:calc(min(72vw,300px) + 1.2rem)}
+}
+/* Buttons redesign */
+#home .hero-ctas .btn{min-height:3.4rem;padding-inline:1.6rem;border-radius:999px;font-weight:800;letter-spacing:.02em}
+#home .hero-ctas .btn-primary{background:linear-gradient(135deg,#7dd3fc,#38bdf8);color:#082f49;box-shadow:0 12px 34px rgba(56,189,248,.35)}
+#home .hero-ctas .btn-ghost{border:1.5px solid rgba(186,230,253,.55);color:#e0f2fe;background:rgba(8,15,26,.45)}
+#home .hero-ctas .btn:hover{transform:translateY(-2px)}
+#home .backdrop-word{display:none}
+@media(min-width:1024px){#home #holdBtn{right:5%;bottom:6%;left:auto;top:auto}}

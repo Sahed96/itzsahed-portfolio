@@ -25,8 +25,8 @@ const journey = [
     <p id="worldLabel" class="pointer-events-none fixed bottom-5 left-5 z-[3] hidden font-mono text-[.65rem] uppercase tracking-[.3em] text-sky-200/70 lg:block" aria-hidden="true">■ Earth</p>
     <div class="pointer-events-none absolute inset-0" style="background: radial-gradient(55% 45% at 78% 22%, rgba(125,211,252,.16), transparent 70%), radial-gradient(40% 40% at 8% 90%, rgba(125,211,252,.08), transparent 70%), linear-gradient(to top, #17181c 4%, transparent 40%);"></div>
     <div class="photo-stage">
-      <i class="photo-glow" aria-hidden="true"></i>
-      <img src="/images/sahed-bust.png" alt="Md Golam Rosul Khan (Sahed)" width="375" height="420" loading="eager" fetchpriority="high" class="hero-photo" />
+      <i class="photo-orbit" aria-hidden="true"><b></b></i><i class="photo-glow" aria-hidden="true"></i>
+      <img src="/images/sahed-full.jpg" alt="Md Golam Rosul Khan (Sahed)" width="375" height="420" loading="eager" fetchpriority="high" class="hero-photo" />
       <i class="photo-net" aria-hidden="true"></i>
       <i class="photo-ring" aria-hidden="true"></i>
       <span class="sparkle" style="left:8%;top:18%" aria-hidden="true">✦</span>
@@ -95,6 +95,10 @@ const journey = [
     <p class="eyebrow reveal scramble">001 / About</p>
     <h2 class="section-title reveal mt-3">A mathematics graduate who teaches <em class="accent">technology</em></h2>
     <p class="manifesto reveal mt-8 max-w-4xl">I teach people to build real things for the real world — websites that launch, skills that earn, confidence that stays.</p>
+    <div class="training-grid reveal mt-10 grid gap-5 sm:grid-cols-2">
+      <figure class="training-card"><img src="/images/training/class-teaching.jpg" alt="Sahed teaching a computer class" width="900" height="620" loading="lazy" /><figcaption>■ In the classroom</figcaption></figure>
+      <figure class="training-card"><img src="/images/training/hardware.jpg" alt="Sahed working on computer hardware" width="900" height="620" loading="lazy" /><figcaption>■ Hands-on hardware</figcaption></figure>
+    </div>
     <div class="mt-10 grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
       <div class="reveal flex flex-col">
         <p class="leading-relaxed text-[var(--color-muted)]">I'm Sahed, an IT trainer from Bogura. I have trained 200+ students in web design, IT support and digital marketing, and I still build real things myself — websites, tools and teaching materials. My rule in class is simple: learn it by doing it, then launch it.</p>
@@ -237,14 +241,8 @@ const journey = [
   <section id="students" class="crystal-band mx-auto shell scroll-mt-20 border-t border-[var(--color-line)]/60 py-16 sm:py-20">
     <p class="eyebrow reveal scramble">006 / Students</p>
     <h2 class="section-title reveal mt-3">My <em class="accent">students</em></h2>
-    <p class="reveal mt-4 max-w-2xl leading-relaxed text-[var(--color-muted)]">200+ students have learned web design, IT support and digital marketing with me. Real class photos and my students' own words will appear here soon — no invented praise, only true stories.</p>
-    <div class="student-strip reveal mt-10 overflow-hidden"><div class="student-track flex w-max gap-6">
-      {[0,1].map(() => (<>
-      <figure class="w-[76vw] max-w-md flex-none overflow-hidden rounded-3xl"><img src="/images/placeholders/student-class.svg" alt="Class photo placeholder" width="800" height="520" class="aspect-[16/10] w-full object-cover" loading="lazy" /><figcaption class="p-4 text-center font-semibold">Class photos — coming soon</figcaption></figure>
-      <figure class="w-[76vw] max-w-md flex-none overflow-hidden rounded-3xl"><img src="/images/placeholders/student-voices.svg" alt="Student voices placeholder" width="800" height="520" class="aspect-[16/10] w-full object-cover" loading="lazy" /><figcaption class="p-4 text-center font-semibold">Student voices — coming soon</figcaption></figure>
-      <figure class="w-[76vw] max-w-md flex-none overflow-hidden rounded-3xl"><img src="/images/placeholders/student-projects.svg" alt="Student projects placeholder" width="800" height="520" class="aspect-[16/10] w-full object-cover" loading="lazy" /><figcaption class="p-4 text-center font-semibold">Student projects — coming soon</figcaption></figure>
-      </>))}
-    </div></div>
+    <p class="reveal mt-4 max-w-2xl leading-relaxed text-[var(--color-muted)]">200+ students have learned web design, IT support and digital marketing with me. Real moments from my classroom — learning by building, together.</p>
+    <div class="student-strip reveal mt-10 overflow-hidden"><div class="student-track flex w-max gap-6">{[0,1].map(() => (<><figure class="training-card w-[76vw] max-w-md flex-none"><img src="/images/training/class-wide.jpg" alt="Inside the classroom" width="900" height="620" loading="lazy" /><figcaption>■ Inside the classroom</figcaption></figure><figure class="training-card w-[76vw] max-w-md flex-none"><img src="/images/training/class-aisle.jpg" alt="Learning by doing" width="900" height="620" loading="lazy" /><figcaption>■ Learning by doing</figcaption></figure><figure class="training-card w-[76vw] max-w-md flex-none"><img src="/images/training/with-student.jpg" alt="With my students" width="900" height="620" loading="lazy" /><figcaption>■ With my students</figcaption></figure><figure class="training-card w-[76vw] max-w-md flex-none"><img src="/images/training/hardware-2.jpg" alt="IT support in practice" width="900" height="620" loading="lazy" /><figcaption>■ IT support in practice</figcaption></figure></>))}</div></div>
   </section>
 
   <section id="contact" class="glow mx-auto shell scroll-mt-20 border-t border-[var(--color-line)]/60 py-16 sm:py-20">
