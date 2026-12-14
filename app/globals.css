@@ -8,7 +8,7 @@
 :root{--void:#070b12;--ice:#bfe6ff;--cyan:#7dd3fc}
 html{background:var(--void)}body{background:var(--void);color:#eef6ff;font-family:Inter,system-ui,sans-serif;overflow-x:hidden}
 .font-display{font-family:"Carter One",sans-serif}.font-grotesk{font-family:"Space Grotesk",sans-serif}.font-serif-i{font-family:"Instrument Serif",serif;font-style:italic}
-.outline-text{color:transparent;-webkit-text-stroke:2px var(--ice)}
+.outline-text{color:transparent;-webkit-text-stroke:3px var(--ice)}
 .glass{background:rgba(255,255,255,.045);border:1px solid rgba(191,230,255,.16)}
 .hairline{border-color:rgba(191,230,255,.16)}
 ::selection{background:#7dd3fc;color:#071018}

@@ -10,7 +10,7 @@ const FlexCarousel = dynamic(() => import("@/components/reactbits/FlexCarousel")
 const HoloCard = dynamic(() => import("@/components/reactbits/HoloCard"), { ssr: false });
 const CrystalizedBall = dynamic(() => import("@/components/reactbits/CrystalizedBall"), { ssr: false });
 const DitherVeil = dynamic(() => import("@/components/reactbits/DitherVeil"), { ssr: false });
-const TargetCursor = dynamic(() => import("@/components/reactbits/TargetCursor"), { ssr: false });
+const SplashCursor = dynamic(() => import("@/components/reactbits/SplashCursor"), { ssr: false });
 
 const WA = "https://wa.me/8801521404818";
 const courses: [string, string, string, string[]][] = [
@@ -138,7 +138,7 @@ export default function Home() {
 
   return (
     <div ref={root} className="relative">
-      {desktop && <TargetCursor />}
+      {desktop && <SplashCursor colors={["#3b82f6"]} rainbow={false} intensity={1.5} glow={0.35} quality="medium" zIndex={90} style={{}} />}
       {/* HUD */}
       <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-3 sm:px-8">
         <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="glass flex items-center gap-2 rounded-full py-1 pl-1 pr-4 backdrop-blur-md">
@@ -166,13 +166,13 @@ export default function Home() {
       <section className="hero relative h-[100svh] overflow-hidden">
         <div className="hero-photo absolute inset-0">
           <div className="hero-stars absolute inset-0 bg-[radial-gradient(1100px_600px_at_18%_20%,rgba(56,189,248,.16),transparent_60%),radial-gradient(900px_700px_at_85%_85%,rgba(37,99,235,.18),transparent_60%),linear-gradient(180deg,#0a1420,#070b12)]" />
-          <div className="absolute bottom-0 right-[1%] top-[7%] hidden w-[40%] sm:block lg:w-[38%] [mask-image:radial-gradient(ellipse_72%_88%_at_50%_48%,black_62%,transparent_98%)]">
+          <div className="absolute bottom-0 right-[1%] top-[7%] hidden w-[40%] sm:block lg:w-[38%] [mask-image:radial-gradient(ellipse_68%_86%_at_50%_48%,black_54%,transparent_92%)]">
             {desktop && <DitherVeil src="/images/sahed-full.jpg" fit="contain" pattern="floyd" pixelSize={2} inkColor="#0a1420" paperColor="#e8f4ff" revealRadius={240} softness={0.6} linger={1.2} palette="duotone" levels={3} contrast={1.08} rimColor="#7dd3fc" rim={0.35} clickBurst />}
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/sahed-full.jpg" alt="Md Golam Rosul Khan" className="absolute bottom-0 right-0 top-[7%] h-[93%] w-full object-cover object-[50%_12%] opacity-70 [mask-image:linear-gradient(to_bottom,black_88%,transparent)] sm:hidden" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#070b12] via-[#070b12]/40 to-transparent sm:via-[#070b12]/25" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#070b12] via-transparent to-[#070b12]/35" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070b12] via-[#070b12]/40 to-transparent sm:via-[#070b12]/25" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070b12] via-transparent to-[#070b12]/35" />
         </div>
         <p className="hero-sub absolute left-4 top-[19%] z-10 font-grotesk text-[11px] uppercase leading-loose tracking-[0.45em] text-sky-300 sm:left-8 sm:top-[20%] sm:text-sm lg:left-12">Md Golam Rosul Khan<br />Bogura, Bangladesh</p>
         <p className="absolute right-3 top-1/2 hidden -translate-y-1/2 rotate-90 font-grotesk text-xs tracking-[0.6em] text-sky-200/50 md:block">TRAINER</p>
@@ -331,7 +331,7 @@ export default function Home() {
       <footer className="hairline border-t px-5 py-14 text-center sm:px-10">
         {/* CrystalizedBall with Sahed's photo inside — face stays clear,
             no letter/text over eyes or nose; caption sits below the orb. */}
-        <div className="reveal relative mx-auto h-72 w-72 sm:h-80 sm:w-80">
+        <div className="reveal relative mx-auto h-72 w-72 overflow-hidden rounded-full border border-sky-200/35 shadow-[inset_0_0_70px_rgba(191,230,255,.28),0_0_55px_rgba(59,130,246,.35)] sm:h-80 sm:w-80">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/sahed-bust.png" alt="Md Golam Rosul Khan"
             className="absolute bottom-[4%] left-1/2 h-[86%] w-auto -translate-x-1/2 object-contain drop-shadow-[0_0_45px_rgba(125,211,252,.45)] [mask-image:linear-gradient(to_bottom,black_82%,transparent)]" />
