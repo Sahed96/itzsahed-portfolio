@@ -1196,3 +1196,54 @@ main section:not(#home){transform-origin:50% 0;will-change:transform,opacity}
 /* SAHED bigger, close to photo (Sahed 2026-12-14) */
 @media(min-width:1024px){#home .hero-name{font-size:min(14.2vw,31vh);max-width:72vw}}
 @media(max-width:639px){#home .hero-name{font-size:24.5vw}}
+
+/* === Sadid-style full dark background photo + React Bits islands (2026-12-14) === */
+#home .photo-stage{position:absolute;inset:0;width:100%;height:100%;right:auto;top:auto;transform:none;z-index:1;overflow:hidden}
+#home .photo-stage .hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:76% 18%;filter:brightness(.66) saturate(1.05);-webkit-mask-image:none;mask-image:none;border-radius:0}
+#home .photo-stage::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(5,8,15,.94) 0%,rgba(5,8,15,.72) 34%,rgba(5,8,15,.18) 62%,rgba(5,8,15,.38) 100%),linear-gradient(to top,#0a0f1a 2%,transparent 36%),linear-gradient(to bottom,rgba(5,8,15,.55),transparent 26%)}
+#home .hero-content{z-index:4}
+#home .backdrop-word{z-index:3;opacity:.4}
+.rb-dither{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.rb-dither-img{display:none}
+.rb-dither-dots{position:absolute;inset:0;background-image:radial-gradient(rgba(191,230,255,.5) 1px,transparent 1.5px);background-size:5px 5px;opacity:.34;-webkit-mask-image:radial-gradient(230px circle at var(--dx,72%) var(--dy,38%),transparent 52%,#000 80%);mask-image:radial-gradient(230px circle at var(--dx,72%) var(--dy,38%),transparent 52%,#000 80%)}
+.rb-crystal-wrap{display:flex;justify-content:center;margin-top:2.5rem}
+.rb-crystal{width:min(320px,72vw);height:auto}
+.flex-panel.flex-active{flex:2.7 1 0}
+@media(max-width:639px){
+ #home .photo-stage{height:100%}
+ #home .photo-stage .hero-photo{object-position:62% 14%;filter:brightness(.58)}
+ #home .photo-stage::after{background:linear-gradient(to bottom,rgba(5,8,15,.72),rgba(5,8,15,.25) 42%,rgba(5,8,15,.88) 88%),linear-gradient(90deg,rgba(5,8,15,.55),transparent 70%)}
+ #home .hero-text{margin-top:2.2rem}
+ .flex-panel.flex-active{flex:2.4 1 0}
+}
+@media(prefers-reduced-motion:reduce){.rb-dither-dots{display:none}}
+@media(max-width:639px){
+ #home .photo-stage .hero-photo{object-position:58% 34%}
+ #home .hero-content{justify-content:flex-start;padding-top:7.5rem}
+ #home #holdBtn{bottom:13%;right:1rem}
+}
+
+/* Real React Bits islands + fixes (2026-12-14) */
+.rb-dither-wrap{position:absolute;inset:0;z-index:3;opacity:.5;pointer-events:none}
+.rb-dither-wrap>*{width:100%!important;height:100%!important}
+.rb-ghost-wrap{position:absolute;inset:0;z-index:-1;opacity:.4;pointer-events:none;overflow:hidden}
+.rb-ghost-wrap>*{width:100%!important;height:100%!important}
+.rb-flex-wrap{height:460px;margin-top:2.5rem;position:relative}
+.rb-flex-wrap>*{width:100%!important;height:100%!important}
+.rb-crystal-wrap{height:380px}
+.rb-crystal-wrap>*{width:100%!important;height:100%!important}
+.cert-holo{width:min(72vw,340px)}
+.footer-quote{font-family:'Rampart One',sans-serif;font-size:clamp(2rem,6vw,4.5rem);line-height:1.1;text-align:center}
+#backTop{position:fixed;right:1.1rem;bottom:5.6rem;z-index:60;width:48px;height:48px;border-radius:50%;border:1px solid rgba(125,211,252,.55);background:rgba(8,15,26,.85);color:#e0f2fe;font-size:1.25rem;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .35s,transform .35s}
+#backTop.show{opacity:1;pointer-events:auto;transform:none}
+#backTop:hover{background:#0284c7}
+/* Cut-head fix: full photos, heads never cropped */
+.training-card img{object-fit:contain!important;background:#0a0f1a;animation:none!important}
+.flex-panel img{object-fit:contain!important;background:#0a0f1a}
+@media(max-width:639px){.rb-flex-wrap{height:420px}.rb-crystal-wrap{height:300px}#backTop{bottom:6.4rem}}
+.rb-flex-wrap .flex-carousel{display:block!important;height:100%!important;margin:0!important;background:#0a0f1a;border-radius:24px}
+.rb-flex-wrap canvas{width:100%!important;height:100%!important;display:block}
+.rb-flex-fallback{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px}
+.rb-flex-fallback img{width:100%;height:100%;object-fit:contain;background:#111827;border-radius:16px}
+.rb-flex-wrap{overflow:hidden;border-radius:24px;background:#0a0f1a}
+.rb-flex-wrap astro-island{position:relative;z-index:2;display:block;height:100%}
