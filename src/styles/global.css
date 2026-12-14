@@ -1193,3 +1193,6 @@ main section:not(#home){transform-origin:50% 0;will-change:transform,opacity}
 /* No circular ring/orbit on hero photo (Sahed 2026-12-14) */
 #home .photo-orbit,#home .photo-ring,#home .orbit-rings,#home .frost-orb{display:none!important}
 #home .photo-stage::after{border-radius:0;box-shadow:none}
+/* SAHED bigger, close to photo (Sahed 2026-12-14) */
+@media(min-width:1024px){#home .hero-name{font-size:min(14.2vw,31vh);max-width:72vw}}
+@media(max-width:639px){#home .hero-name{font-size:24.5vw}}
