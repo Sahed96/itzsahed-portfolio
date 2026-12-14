@@ -56,6 +56,82 @@ const training = [
   { src: "/images/training/class-aisle.jpg", alt: "Sahed with students", title: "With my students" },
 ];
 
+
+// Doctor-Strange-style spark portal, recreated originally on canvas:
+// dense short golden sparks flying tangentially around a glowing ring,
+// like Sahed's reference GIF (the GIF asset itself is not used).
+function SparkPortal() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current; if (!canvas) return;
+    const ctx = canvas.getContext("2d"); if (!ctx) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mobile = !window.matchMedia("(min-width: 768px) and (pointer: fine)").matches;
+    const N = mobile ? 170 : 340;
+    const sparks = Array.from({ length: N }, () => ({
+      a: Math.random() * Math.PI * 2,
+      r: 0.86 + Math.random() * 0.3,
+      len: 0.05 + Math.random() * 0.16,
+      sp: 0.012 + Math.random() * 0.03,
+      w: 0.8 + Math.random() * 1.8,
+      hue: 38 + Math.random() * 14,
+      drift: (Math.random() - 0.5) * 0.003,
+    }));
+    let raf = 0, rot = 0, visible = false;
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.75);
+      const size = canvas.clientWidth;
+      canvas.width = size * dpr; canvas.height = size * dpr;
+    };
+    resize(); window.addEventListener("resize", resize);
+    const draw = () => {
+      if (parseFloat(getComputedStyle(canvas.parentElement!).opacity) < 0.02 && !reduced) {
+        raf = requestAnimationFrame(draw); return;
+      }
+      const W = canvas.width, C = W / 2, R = W * 0.36;
+      ctx.clearRect(0, 0, W, W);
+      // warm halo
+      const halo = ctx.createRadialGradient(C, C, R * 0.55, C, C, R * 1.45);
+      halo.addColorStop(0, "rgba(0,0,0,0)");
+      halo.addColorStop(0.72, "rgba(255,170,20,0.20)");
+      halo.addColorStop(0.86, "rgba(255,190,40,0.34)");
+      halo.addColorStop(1, "rgba(255,140,0,0)");
+      ctx.fillStyle = halo; ctx.fillRect(0, 0, W, W);
+      // bright core ring
+      ctx.beginPath(); ctx.arc(C, C, R, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,214,90,0.95)"; ctx.lineWidth = W * 0.012;
+      ctx.shadowColor = "rgba(255,170,20,0.9)"; ctx.shadowBlur = W * 0.045; ctx.stroke();
+      ctx.beginPath(); ctx.arc(C, C, R * 0.965, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,240,190,0.8)"; ctx.lineWidth = W * 0.005; ctx.stroke();
+      ctx.shadowBlur = 0;
+      // tangential sparks
+      ctx.lineCap = "round";
+      for (const s of sparks) {
+        s.a += s.sp; s.r += s.drift;
+        if (s.r > 1.22 || s.r < 0.8) s.drift *= -1;
+        const a = s.a + rot;
+        const r1 = R * s.r, r2 = R * (s.r + (Math.random() - 0.5) * 0.05);
+        const x1 = C + Math.cos(a) * r1, y1 = C + Math.sin(a) * r1;
+        const x2 = C + Math.cos(a + s.len) * r2, y2 = C + Math.sin(a + s.len) * r2;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+        ctx.strokeStyle = `hsla(${s.hue},100%,${58 + Math.random() * 22}%,${0.45 + Math.random() * 0.55})`;
+        ctx.lineWidth = s.w * (W / 520); ctx.stroke();
+      }
+      rot += 0.004;
+      if (visible && !reduced) raf = requestAnimationFrame(draw);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      cancelAnimationFrame(raf);
+      if (visible) draw();
+    }, { threshold: 0.02 });
+    io.observe(canvas);
+    if (reduced) draw();
+    return () => { io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
+  }, []);
+  return <canvas ref={ref} aria-hidden="true" className="h-full w-full" />;
+}
+
 export default function Home() {
   const root = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState(false);
@@ -79,85 +155,111 @@ export default function Home() {
       const loop = (t: number) => { lenis?.raf(t); raf = requestAnimationFrame(loop); };
       raf = requestAnimationFrame(loop);
     }
-    // Flexible ping-pong name letters (same feel as the live site): loose
-    // spring, long elastic overshoot, cursor direction/velocity pushes each
-    // letter and it wobbles back slowly. Inner spans only, so the scroll
-    // timeline on the outer spans never fights it.
-    let springTick: (() => void) | null = null;
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const letters = gsap.utils.toArray<HTMLElement>(".spring-letter, .logo-letter");
-      const state = letters.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 }));
-      let pmx = -9999, pmy = -9999, t0 = performance.now();
-      const onMove = (e: PointerEvent) => {
-        const vx = e.clientX - pmx, vy = e.clientY - pmy;
-        const first = pmx < -9000; pmx = e.clientX; pmy = e.clientY;
-        if (first) return;
-        const speed = Math.min(Math.hypot(vx, vy), 90);
-        letters.forEach((el, i) => { const r = el.getBoundingClientRect();
-          const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-          const dx = cx - e.clientX, dy = cy - e.clientY;
-          const d = Math.max(Math.hypot(dx, dy), 1);
-          const logo = el.classList.contains("logo-letter");
-          const radius = logo ? 180 : 520;
-          const f = Math.max(0, 1 - d / radius);
-          const fall = f * f * (3 - 2 * f);
-          // follow cursor direction + gentle push away from the cursor
-          state[i].vx += (vx * 0.015 + (dx / d) * speed * 0.008) * fall * (logo ? 0.3 : 1);
-          state[i].vy += (vy * 0.015 + (dy / d) * speed * 0.008) * fall * (logo ? 0.3 : 1); });
+    // Original flexible ping-pong letter physics, restored from git history
+    // (Astro build, commit 12341d3 src/layouts/Layout.astro): cursor
+    // direction/velocity pushes letters, under-damped springs bounce them
+    // back with elastic overshoot. Calm and flexible, never jumping.
+    // The Next.js rewrite had clamped this to 3px, so it looked dead.
+    const springCleanups: (() => void)[] = [];
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      type SpringLetter = { el: HTMLElement; x: number; y: number; vx: number; vy: number; r: number; vr: number };
+      const springLetters = (host: HTMLElement | null, els: HTMLElement[],
+        radius: number, push: number, stiffness: number, damping: number, maxDisp: number) => {
+        if (!host || !els.length) return;
+        const letters: SpringLetter[] = els.map((el) => ({ el, x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0 }));
+        let homes: { x: number; y: number }[] = [];
+        const measureHomes = () => {
+          homes = letters.map((L) => {
+            const rect = L.el.getBoundingClientRect();
+            return { x: rect.left + rect.width / 2 - L.x, y: rect.top + window.scrollY + rect.height / 2 - L.y };
+          });
+        };
+        const ptr = { x: -9999, y: -9999, vx: 0, vy: 0, inside: false, t: 0 };
+        let running = false;
+        const tick = (_time: number, deltaMs: number) => {
+          const steps = 2, dt = Math.min(2, Math.max(0.25, deltaMs / 16.667)) / steps;
+          let settled = !ptr.inside;
+          letters.forEach((L, i) => {
+            const hx = homes[i].x, hy = homes[i].y - window.scrollY;
+            for (let sIdx = 0; sIdx < steps; sIdx++) {
+              let ax = -stiffness * L.x - damping * L.vx;
+              let ay = -stiffness * L.y - damping * L.vy;
+              if (ptr.inside) {
+                const dx = hx + L.x - ptr.x, dy = hy + L.y - ptr.y;
+                const dist = Math.max(12, Math.hypot(dx, dy));
+                if (dist < radius) {
+                  const fall = Math.pow(1 - dist / radius, 2);
+                  ax += (dx / dist) * fall * push + ptr.vx * fall * 0.014;
+                  ay += (dy / dist) * fall * push * 0.8 + ptr.vy * fall * 0.014;
+                  ax += Math.sin(_time * 3.1 + i * 1.7) * fall * push * 0.05;
+                  ay += Math.cos(_time * 2.6 + i * 2.3) * fall * push * 0.05;
+                }
+              }
+              L.vx += ax * dt; L.vy += ay * dt;
+              L.x += L.vx * dt; L.y += L.vy * dt;
+              const disp = Math.hypot(L.x, L.y);
+              if (disp > maxDisp) { L.x *= maxDisp / disp; L.y *= maxDisp / disp; L.vx *= 0.6; L.vy *= 0.6; }
+              const rTarget = Math.max(-16, Math.min(16, L.vx * 1.15));
+              L.vr += ((rTarget - L.r) * 0.07 - L.vr * 0.22) * dt;
+              L.r += L.vr * dt;
+            }
+            L.el.style.transform = `translate3d(${L.x.toFixed(2)}px,${L.y.toFixed(2)}px,0) rotate(${L.r.toFixed(2)}deg)`;
+            if (Math.abs(L.x) > 0.06 || Math.abs(L.y) > 0.06 || Math.abs(L.vx) > 0.06 || Math.abs(L.vy) > 0.06) settled = false;
+          });
+          ptr.vx *= 0.82; ptr.vy *= 0.82;
+          if (settled) {
+            letters.forEach((L) => { L.x = L.y = L.vx = L.vy = L.r = L.vr = 0; L.el.style.transform = ""; });
+            gsap.ticker.remove(tick); running = false;
+          }
+        };
+        const wake = () => { if (!running) { measureHomes(); running = true; gsap.ticker.add(tick); } };
+        const onMove = (e: PointerEvent) => {
+          const now = performance.now(), dtMs = Math.max(8, now - (ptr.t || now));
+          ptr.vx = (e.clientX - ptr.x) / dtMs * 16.667;
+          ptr.vy = (e.clientY - ptr.y) / dtMs * 16.667;
+          ptr.x = e.clientX; ptr.y = e.clientY; ptr.t = now; ptr.inside = true;
+          wake();
+        };
+        const onLeave = () => { ptr.inside = false; wake(); };
+        host.addEventListener("pointermove", onMove, { passive: true });
+        host.addEventListener("pointerleave", onLeave);
+        springCleanups.push(() => { host.removeEventListener("pointermove", onMove); host.removeEventListener("pointerleave", onLeave); gsap.ticker.remove(tick); });
       };
-      window.addEventListener("pointermove", onMove, { passive: true });
-      springTick = () => {
-        const t = (performance.now() - t0) / 1000;
-        letters.forEach((el, i) => { const st = state[i];
-          const logo = el.classList.contains("logo-letter");
-          // calm like the live site: gentle drift only, heavily damped,
-          // no jumping / tir-bir. Small idle wave, soft settle.
-          st.vx += -st.x * 0.02; st.vy += -st.y * 0.02;
-          st.vx *= 0.86; st.vy *= 0.86;
-          st.x += st.vx; st.y += st.vy;
-          const lim = logo ? 1.2 : 3;
-          st.x = Math.max(-lim, Math.min(lim, st.x));
-          st.y = Math.max(-lim, Math.min(lim, st.y));
-          const amp = logo ? 0.5 : 1.6;
-          const waveY = Math.sin(t * 0.55 + i * 0.7) * amp;
-          const waveX = Math.cos(t * 0.42 + i * 0.7) * amp * 0.4;
-          const rot = st.x * 0.08 + Math.sin(t * 0.55 + i * 0.7) * (logo ? 0.3 : 0.5);
-          el.style.transform = `translate(${(st.x + waveX).toFixed(2)}px,${(st.y + waveY).toFixed(2)}px) rotate(${rot.toFixed(2)}deg)`;
-        });
-      };
-      gsap.ticker.add(springTick);
-      (window as unknown as { __springCleanup?: () => void }).__springCleanup = () => window.removeEventListener("pointermove", onMove);
+      // exact original parameters: big name, then small logo name
+      springLetters(document.querySelector<HTMLElement>(".hero-name"),
+        gsap.utils.toArray<HTMLElement>(".hero-name .spring-letter"), 300, 2.6, 0.032, 0.095, 58);
+      springLetters(document.querySelector<HTMLElement>(".logo-btn"),
+        gsap.utils.toArray<HTMLElement>(".logo-letter"), 110, 1.5, 0.055, 0.12, 17);
     }
     const ctx = gsap.context(() => {
-      // Sadid-style pinned hero: photo fades, SAHE splits away, D -> O ring, aperture opens
+      // Scroll (Sahed 2026-12-15): the whole SAHED name shifts left
+      // together -- D is NOT held/pinned or morphed. From the middle a
+      // Doctor-Strange spark portal starts small, spinning as it grows,
+      // and About emerges from inside it before it fully opens.
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: ".hero", start: "top top", end: "+=160%", pin: true, scrub: 0.85, anticipatePin: 1, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: ".hero", start: "top top", end: "+=175%", pin: true, scrub: 0.85, anticipatePin: 1, invalidateOnRefresh: true },
       });
-      tl.to(".hero-photo", { opacity: 0.08, scale: 1.05, filter: "blur(6px)", duration: 1, ease: "none" }, 0)
-        .to(".hero-sub", { opacity: 0, y: -30, duration: 0.5, ease: "none" }, 0)
-        .to(".hero-cta", { opacity: 0, y: 30, duration: 0.5, ease: "none" }, 0)
-        .to(".letter-sahe", { x: () => -window.innerWidth * 0.45, opacity: 0, rotate: -6, stagger: 0.06, duration: 1, ease: "power1.in" }, 0.3)
-        // D stays exactly in place (Sahed, 2026-12-14): a Doctor-Strange
-        // style portal orb emerges rotating from the middle of the D,
-        // then the aperture opens from that same spot with About inside.
-        .set(".portal-orb", {
-          left: () => { const d = document.querySelector(".letter-d")!.getBoundingClientRect(); return d.left + d.width / 2; },
-          top: () => { const d = document.querySelector(".letter-d")!.getBoundingClientRect(); return d.top + d.height / 2; },
-        }, 0)
-        .fromTo(".portal-orb", { scale: 0.08, rotation: -200, opacity: 0 },
-          { scale: 1, rotation: 160, opacity: 1, duration: 0.95, ease: "sine.inOut" }, 0.55)
-        .to(".portal-orb", { scale: 5.2, rotation: 340, opacity: 0.9, duration: 1.0, ease: "sine.inOut" }, 1.5)
+      tl.to(".hero-photo", { opacity: 0.1, scale: 1.05, filter: "blur(6px)", duration: 1.1, ease: "none" }, 0)
+        .to(".hero-sub", { opacity: 0, y: -30, duration: 0.55, ease: "none" }, 0)
+        .to(".hero-cta", { opacity: 0, y: 30, duration: 0.55, ease: "none" }, 0)
+        .to(".hero-name", { x: () => -window.innerWidth * 0.42, opacity: 0.12, rotate: -3, duration: 1.5, ease: "power1.inOut" }, 0.1)
+        .fromTo(".spark-portal", { xPercent: -50, yPercent: -50, scale: 0.04, rotation: -240, opacity: 0 },
+          { scale: 1, rotation: 120, opacity: 1, duration: 1.15, ease: "sine.inOut" }, 0.45)
+        // About visible inside the portal while it is still opening
         .fromTo(".aperture",
-          { clipPath: () => { const d = document.querySelector(".letter-d")!.getBoundingClientRect(); return `circle(0% at ${((d.left + d.width / 2) / window.innerWidth) * 100}% ${((d.top + d.height / 2) / window.innerHeight) * 100}%)`; }, opacity: 1 },
-          { clipPath: () => { const d = document.querySelector(".letter-d")!.getBoundingClientRect(); return `circle(95% at ${((d.left + d.width / 2) / window.innerWidth) * 100}% ${((d.top + d.height / 2) / window.innerHeight) * 100}%)`; }, duration: 1.0, ease: "sine.inOut" }, 1.5)
-        .fromTo(".aperture-inner", { scale: 0.92, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 1.0, ease: "sine.inOut" }, 1.5)
-        .to(".letter-d", { opacity: 0, duration: 0.7, ease: "sine.inOut" }, 1.6)
-        .to(".portal-orb", { opacity: 0, duration: 0.35, ease: "none" }, 2.3);
+          { clipPath: "circle(0% at 50% 50%)", opacity: 1 },
+          { clipPath: "circle(17% at 50% 50%)", duration: 0.7, ease: "sine.inOut" }, 1.0)
+        .fromTo(".aperture-inner", { scale: 0.9, opacity: 0.35 }, { scale: 0.97, opacity: 0.9, duration: 0.7, ease: "sine.inOut" }, 1.0)
+        .to(".spark-portal", { scale: 3.4, rotation: 330, opacity: 0.95, duration: 1.0, ease: "sine.inOut" }, 1.6)
+        .to(".aperture", { clipPath: "circle(115% at 50% 50%)", duration: 1.0, ease: "sine.inOut" }, 1.6)
+        .to(".aperture-inner", { scale: 1, opacity: 1, duration: 1.0, ease: "sine.inOut" }, 1.6)
+        .to(".spark-portal", { opacity: 0, duration: 0.35, ease: "none" }, 2.35);
       gsap.utils.toArray<HTMLElement>(".reveal").forEach((el) => {
         gsap.fromTo(el, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
       });
     }, root);
-    return () => { if (springTick) gsap.ticker.remove(springTick); (window as unknown as { __springCleanup?: () => void }).__springCleanup?.(); ctx.revert(); cancelAnimationFrame(raf); lenis?.destroy(); window.removeEventListener("scroll", onScroll); };
+    return () => { springCleanups.forEach((f) => f()); ctx.revert(); cancelAnimationFrame(raf); lenis?.destroy(); window.removeEventListener("scroll", onScroll); };
   }, []);
 
   const go = (id: string) => { setMenu(false); document.querySelector(id)?.scrollIntoView({ behavior: "smooth" }); };
@@ -167,7 +269,7 @@ export default function Home() {
       {desktop && <SplashCursor colors={["#3b82f6"]} rainbow={false} intensity={0.32} size={0.42} force={0.55} swirl={1.4} trail={0.55} momentum={0.7} shading={0.35} glow={0.07} quality="medium" zIndex={90} style={{}} />}
       {/* HUD */}
       <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-3 sm:px-8">
-        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="glass flex items-center gap-2 rounded-full py-1 pl-1 pr-4 backdrop-blur-md">
+        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="logo-btn glass flex items-center gap-2 rounded-full py-1 pl-1 pr-4 backdrop-blur-md">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <span className="relative block h-10 w-10 shrink-0">
             <span aria-hidden="true" className="logo-orbit absolute inset-0 rounded-full border border-dashed border-sky-300/70"><span className="logo-dot absolute -top-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-sky-300" /></span>
@@ -192,7 +294,7 @@ export default function Home() {
       <section className="hero relative h-[100svh] overflow-hidden">
         <div className="hero-photo absolute inset-0">
           <div className="hero-stars absolute inset-0 bg-[radial-gradient(1100px_600px_at_18%_20%,rgba(56,189,248,.16),transparent_60%),radial-gradient(900px_700px_at_85%_85%,rgba(37,99,235,.18),transparent_60%),linear-gradient(180deg,#0a1420,#070b12)]" />
-          <div className="absolute bottom-0 right-0 top-[4%] hidden w-[50%] sm:block lg:w-[50%] ">
+          <div className="absolute bottom-0 right-[-1%] top-[1%] hidden w-[54%] sm:block">
             {desktop && <DitherVeil src="/images/sahed-cutout.webp" fit="contain" pattern="floyd" pixelSize={2} inkColor="#0a1420" paperColor="#e8f4ff" revealRadius={240} softness={0.6} linger={1.2} palette="duotone" levels={3} contrast={1.3} brightness={0.03} rimColor="#7dd3fc" rim={0.35} clickBurst />}
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -200,10 +302,10 @@ export default function Home() {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070b12] via-[#070b12]/40 to-transparent sm:via-[#070b12]/25" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070b12] via-transparent to-[#070b12]/35" />
         </div>
-        <p className="hero-sub absolute left-4 top-[19%] z-10 font-grotesk text-[11px] uppercase leading-loose tracking-[0.45em] text-sky-300 sm:left-8 sm:top-[20%] sm:text-sm lg:left-12">Md Golam Rosul Khan<br />Bogura, Bangladesh</p>
-        <p className="absolute right-3 top-1/2 hidden -translate-y-1/2 rotate-90 font-grotesk text-xs tracking-[0.6em] text-sky-200/50 md:block">TRAINER</p>
-        <div className="pointer-events-none relative z-10 flex h-full w-full flex-col justify-center px-4 sm:px-8 lg:px-12">
-          <h1 className="hero-name font-display origin-left leading-[0.92] tracking-[-0.02em]" aria-label="SAHED">
+        <p className="hero-eyebrow hero-sub absolute left-4 top-[19%] z-10 font-grotesk text-[11px] uppercase leading-loose tracking-[0.45em] text-sky-300 sm:left-8 sm:top-[20%] sm:text-sm lg:left-12">Md Golam Rosul Khan<br />Bogura, Bangladesh</p>
+        <p aria-hidden="true" className="trainer-backdrop font-display pointer-events-none absolute right-6 top-1/2 z-[1] hidden -translate-y-1/2 rotate-90 whitespace-nowrap text-[12vh] leading-none tracking-[0.08em] text-sky-200/[0.09] md:block">TRAINER</p>
+        <div className="hero-content pointer-events-none relative z-10 flex h-full w-full flex-col justify-center px-4 sm:px-8 lg:px-12">
+          <h1 className="hero-name font-display pointer-events-auto w-fit origin-left leading-[0.92]" aria-label="SAHED">
             <span className="letter-sahe inline-block"><span className="spring-letter inline-block">S</span></span><span className="letter-sahe inline-block"><span className="spring-letter inline-block">A</span></span>
             <span className="letter-sahe outline-text inline-block"><span className="spring-letter inline-block">H</span></span><span className="letter-sahe outline-text inline-block"><span className="spring-letter inline-block">E</span></span>
             <span className="letter-d outline-text inline-block"><span className="spring-letter inline-block">D</span></span>
@@ -217,7 +319,7 @@ export default function Home() {
             <a href={WA} target="_blank" rel="noreferrer" className="glass rounded-full px-5 py-3.5 font-grotesk sm:px-7">Message on WhatsApp</a>
           </div>
         </div>
-        <div aria-hidden="true" className="portal-orb pointer-events-none absolute z-[6] opacity-0"><span className="portal-ring portal-ring-a" /><span className="portal-ring portal-ring-b" /><span className="portal-core" /></div>
+        <div aria-hidden="true" className="spark-portal pointer-events-none absolute left-1/2 top-1/2 z-[6] aspect-square w-[min(78vmin,620px)] opacity-0"><SparkPortal /></div>
         <div className="aperture pointer-events-none absolute inset-0 z-[5] overflow-hidden bg-[radial-gradient(900px_600px_at_50%_40%,rgba(56,189,248,.18),transparent_60%),linear-gradient(180deg,#0a1420,#070b12)] opacity-0" style={{ clipPath: "circle(0% at 50% 50%)" }}>
           <div className="aperture-inner flex h-full flex-col items-center justify-center px-6 text-center">
             <p className="font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 01 — About</p>
@@ -378,7 +480,9 @@ export default function Home() {
         <p className="mt-4 text-sky-100/60">ツ Şªн६đ · Md Golam Rosul Khan · Bogura</p>
       </footer>
 
-      <a href={WA} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-sky-400 text-2xl text-[#071018] shadow-lg">✆</a>
+      <a href={WA} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" title="WhatsApp" className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg">
+        <svg viewBox="0 0 32 32" className="h-8 w-8 fill-current" aria-hidden="true"><path d="M16 3C9.4 3 4 8.3 4 14.9c0 2.3.7 4.5 1.9 6.4L4 29l7.9-1.8c1.3.6 2.7.9 4.1.9 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm0 21.6c-1.4 0-2.7-.4-3.9-1l-.3-.2-2.9.7.8-2.8-.2-.3c-.8-1.3-1.2-2.7-1.2-4.2C8.3 11.5 11.8 8 16 8s7.7 3.5 7.7 7.8-3.4 8.8-7.7 8.8zm4.2-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-2.2-1.1-3.6-2-5-4.4-.4-.6.4-.6 1-2 .1-.2 0-.4 0-.5l-.7-1.7c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.9 3 4.7 4.1.6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1 0-.1-.2-.2-.4-.3z"/></svg>
+      </a>
       {top && <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top" className="glass fixed bottom-24 right-6 z-50 flex h-11 w-11 items-center justify-center rounded-full backdrop-blur-md">↑</button>}
     </div>
   );
