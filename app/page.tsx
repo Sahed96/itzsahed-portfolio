@@ -9,6 +9,7 @@ const GhostFibers = dynamic(() => import("@/components/reactbits/GhostFibers"), 
 const FlexCarousel = dynamic(() => import("@/components/reactbits/FlexCarousel"), { ssr: false });
 const HoloCard = dynamic(() => import("@/components/reactbits/HoloCard"), { ssr: false });
 const CrystalizedBall = dynamic(() => import("@/components/reactbits/CrystalizedBall"), { ssr: false });
+const HalftoneReveal = dynamic(() => import("@/components/reactbits/HalftoneReveal"), { ssr: false });
 
 const WA = "https://wa.me/8801521404818";
 const courses: [string, string, string, string[]][] = [
@@ -105,9 +106,9 @@ export default function Home() {
           y: () => { const d = document.querySelector(".letter-d")!.getBoundingClientRect(); return window.innerHeight / 2 - (d.top + d.height / 2); },
           scale: 1.15, duration: 1, ease: "power1.inOut",
         }, 0.35)
-        .to(".letter-d", { opacity: 0, scale: 1.5, duration: 0.45, ease: "none" }, 1.35)
-        .fromTo(".d-ring", { opacity: 0, scale: 0.55 }, { opacity: 1, scale: 1, duration: 0.45, ease: "none" }, 1.35)
-        .to(".d-ring", { scale: 14, opacity: 0, duration: 0.9, ease: "power2.in" }, 1.85)
+        .to(".d-outer", { attr: { d: "M50,5 C75,5 92,22 92,50 C92,78 75,95 50,95 C25,95 8,78 8,50 C8,22 25,5 40,5 C43,5 47,5 50,5 Z" }, duration: 0.55, ease: "power1.inOut" }, 1.35)
+        .to(".d-inner", { attr: { d: "M50,28 C63,28 72,37 72,50 C72,63 63,72 50,72 C37,72 28,63 28,50 C28,37 37,28 43,28 C45,28 48,28 50,28 Z" }, duration: 0.55, ease: "power1.inOut" }, 1.35)
+        .to(".letter-d", { scale: 9, opacity: 0, duration: 0.9, ease: "power2.in" }, 1.95)
         .fromTo(".aperture", { clipPath: "circle(0% at 50% 50%)", opacity: 1 }, { clipPath: "circle(85% at 50% 50%)", duration: 0.9, ease: "power2.in" }, 1.85)
         .to(".aperture", { opacity: 0, duration: 0.2 }, 2.75);
       // KPR card-flip world transitions: card flips open, world rises, title lands.
@@ -170,34 +171,21 @@ export default function Home() {
       <section className="hero relative h-[100svh] overflow-hidden">
         <div className="hero-photo absolute inset-0">
           <div className="hero-stars absolute inset-0 bg-[radial-gradient(1100px_600px_at_18%_20%,rgba(56,189,248,.16),transparent_60%),radial-gradient(900px_700px_at_85%_85%,rgba(37,99,235,.18),transparent_60%),linear-gradient(180deg,#0a1420,#070b12)]" />
+          <div className="absolute inset-y-0 right-0 hidden w-[60%] sm:block lg:w-[56%] [mask-image:linear-gradient(to_right,transparent,black_18%)]">
+            {desktop && <HalftoneReveal src="/images/sahed-full.jpg" fit="cover" mode="color" inkColor="#0a1420" accentColor="#7dd3fc" paperColor="#070b12" cellSize={4} angle={45} revealRadius={260} clickBurst />}
+          </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/sahed-full.jpg" alt="Md Golam Rosul Khan"
-            className="absolute inset-y-0 right-0 h-full w-full object-cover object-[50%_6%] opacity-80 [mask-image:linear-gradient(to_bottom,black_88%,transparent)] sm:w-[64%] sm:opacity-95 sm:[mask-image:linear-gradient(to_right,transparent,black_22%)] lg:w-[58%]" />
+          <img src="/images/sahed-full.jpg" alt="Md Golam Rosul Khan" className="absolute inset-y-0 right-0 h-full w-full object-cover object-[50%_6%] opacity-70 [mask-image:linear-gradient(to_bottom,black_88%,transparent)] sm:hidden" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#070b12] via-[#070b12]/40 to-transparent sm:via-[#070b12]/25" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#070b12] via-transparent to-[#070b12]/35" />
         </div>
-        {/* fill above the name: mission-file card, left upper area */}
-        <div className="hero-sub glass absolute left-5 top-24 z-10 hidden max-w-sm rounded-3xl p-6 sm:left-10 md:block lg:left-16">
-          <p className="font-grotesk text-[11px] uppercase tracking-[0.4em] text-sky-300">■ File 01 · Earth — Home</p>
-          <p className="mt-3 text-lg font-bold leading-snug">Trainer in Web Design, IT Support &amp; Digital Marketing</p>
-          <div className="mt-4 flex flex-wrap gap-2 text-xs">
-            {["200+ students", "NSDA Level-3 ×3", "Bogura"].map((t) => <span key={t} className="rounded-full border border-sky-200/25 px-3 py-1 text-sky-100/85">{t}</span>)}
-          </div>
-        </div>
-        <div aria-hidden="true" className="pointer-events-none absolute left-[27%] top-[29%] z-[5] hidden h-44 w-44 lg:block">
-          <div className="hero-orbit absolute inset-0 rounded-full border border-sky-200/15">
-            <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-sky-300 shadow-[0_0_18px_rgba(125,211,252,.9)]" />
-          </div>
-          <div className="absolute inset-8 rounded-full border border-dashed border-sky-200/10" />
-          <div className="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle_at_35%_32%,#e0f2fe,#38bdf8_55%,#0c4a6e)] shadow-[0_0_40px_rgba(56,189,248,.55)]" />
-        </div>
+        <p className="hero-sub absolute left-4 top-24 z-10 font-grotesk text-[11px] uppercase leading-loose tracking-[0.45em] text-sky-300 sm:left-8 sm:top-28 sm:text-sm lg:left-12">Md Golam Rosul Khan<br />Bogura, Bangladesh</p>
         <p className="absolute right-3 top-1/2 hidden -translate-y-1/2 rotate-90 font-grotesk text-xs tracking-[0.6em] text-sky-200/50 md:block">TRAINER</p>
         <div className="relative z-10 flex h-full w-full flex-col justify-end px-4 pb-9 sm:px-8 lg:px-12">
-          <p className="hero-sub font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300 sm:text-sm">Md Golam Rosul Khan — Bogura, Bangladesh</p>
           <h1 className="hero-name font-display w-full origin-left leading-[0.92] tracking-[-0.02em] lg:scale-x-[1.14]" aria-label="SAHED">
             <span className="letter-sahe inline-block">S</span><span className="letter-sahe inline-block">A</span>
             <span className="letter-sahe outline-text inline-block">H</span><span className="letter-sahe outline-text inline-block">E</span>
-            <span className="letter-d outline-text inline-block">D</span>
+            <span className="letter-d inline-block align-baseline" role="img" aria-label="D"><svg viewBox="0 0 100 100" className="block h-[0.94em] w-[0.82em] translate-y-[0.07em]" fill="rgba(191,230,255,0.07)" stroke="#bfe6ff" strokeWidth="3.2"><path className="d-outer" d="M50,5 C75,5 92,22 92,50 C92,78 75,95 50,95 C40,95 28,95 18,95 C18,65 18,35 18,5 C28,5 40,5 50,5 Z" /><path className="d-inner" d="M50,28 C63,28 72,37 72,50 C72,63 63,72 50,72 C45,72 40,72 36,72 C36,57 36,43 36,28 C40,28 45,28 50,28 Z" /></svg></span>
           </h1>
           <div className="hero-sub mt-3 max-w-xl">
             <p className="text-lg text-sky-100/90 sm:text-xl">IT Trainer — Web Design &amp; Development, IT Support, Digital Marketing.</p>
@@ -208,7 +196,6 @@ export default function Home() {
             <a href={WA} target="_blank" rel="noreferrer" className="glass rounded-full px-7 py-3.5 font-grotesk">Message on WhatsApp</a>
           </div>
         </div>
-        <div className="d-ring pointer-events-none absolute left-1/2 top-1/2 z-20 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full border-[14px] border-sky-100 opacity-0 shadow-[0_0_60px_rgba(125,211,252,.55)]" />
         <div className="aperture pointer-events-none absolute inset-0 z-10 bg-[#0a1420] opacity-0" style={{ clipPath: "circle(0% at 50% 50%)" }} />
         <p className="absolute bottom-4 right-6 z-10 font-grotesk text-[11px] tracking-[0.4em] text-sky-200/60">SCROLL ↓</p>
       </section>
