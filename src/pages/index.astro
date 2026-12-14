@@ -22,6 +22,7 @@ const journey = [
 <Layout title="Sahed — Md Golam Rosul Khan | IT Trainer, Bogura" description="Md Golam Rosul Khan (Sahed) — Web Design & Development, IT Support and Digital Marketing trainer in Bogura, Bangladesh. 200+ students trained. Builder of Bogura Helpline.">
   <section id="home" class="relative flex min-h-[100svh] flex-col overflow-hidden scroll-mt-20">
     <canvas id="heroCanvas" class="pointer-events-none fixed inset-0 z-0 h-[100svh] w-full" aria-hidden="true"></canvas>
+    <p id="worldLabel" class="pointer-events-none fixed bottom-5 left-5 z-[3] hidden font-mono text-[.65rem] uppercase tracking-[.3em] text-sky-200/70 lg:block" aria-hidden="true">■ Earth</p>
     <div class="pointer-events-none absolute inset-0" style="background: radial-gradient(55% 45% at 78% 22%, rgba(125,211,252,.16), transparent 70%), radial-gradient(40% 40% at 8% 90%, rgba(125,211,252,.08), transparent 70%), linear-gradient(to top, #17181c 4%, transparent 40%);"></div>
     <img src="/images/sahed-bust.png" alt="Md Golam Rosul Khan (Sahed)" width="375" height="420" loading="eager" fetchpriority="high"
       class="hero-photo hidden" aria-hidden="true"
@@ -364,7 +365,7 @@ const journey = [
           uniform float uTime, uIntro, uProg, uRot, uPoint, uAspect, uStrength, uScale, uYOffset;
           uniform vec2 uMouse, uMouseVel;
           uniform vec4 uTrail[8]; uniform float uTrailT;
-          varying vec3 vColor; varying float vAlpha, vGlow;
+          varying vec3 vColor; varying float vAlpha, vGlow, vNet;
           mat3 rotY(float a){ float c=cos(a), s=sin(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }
           mat3 rotX(float a){ float c=cos(a), s=sin(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
           void main(){
@@ -402,7 +403,7 @@ const journey = [
             // Wake trail: past cursor/finger positions keep pushing with a
             // ~1s springy decay, so particles fly out along the swipe path
             // and heal behind it (Igloo Pudgy feel), not a static dent.
-            float wakeGlow = 0.0;
+            float wakeGlow = 0.0; float netGlow = 0.0;
             for (int i = 0; i < 8; i++) {
               vec4 tr = uTrail[i];
               float age = uTrailT - tr.z;
@@ -417,9 +418,15 @@ const journey = [
                 clip += (tdir * .16 + ttan * .13) * tfall
                   * (.8 + .35 * sin(uTime * 6.0 + delay * 34.0 + float(i)));
                 wakeGlow += tfall;
+                netGlow += pow(smoothstep(.5, 0.0, tdist), 1.2) * tr.w * exp(-age * 4.5);
               }
             }
             vGlow = clamp(abs(fall) * 1.5 + wakeGlow * 1.2, 0.0, 1.0);
+            // Ice net: triangulated wireframe patch revealed along the
+            // cursor trail on the surface, fades <1s after stopping.
+            vec3 g = vec3(fract((aPos.x + aPos.y) * 26.0), fract((aPos.x - aPos.y) * 26.0), fract(aPos.y * 26.0));
+            float line = smoothstep(.10, .0, min(min(g.x, 1.0 - g.x), min(min(g.y, 1.0 - g.y), min(g.z, 1.0 - g.z))));
+            vNet = line * clamp(netGlow + abs(fall) * .8, 0.0, 1.0);
             // Colour-faithful shading with highlight compression: the
             // Rodin texture blows forehead/lenses to near-white while suit
             // and beard sit dark — compress brights, lift darks a touch,
@@ -437,7 +444,7 @@ const journey = [
               * smoothstep(.26, .36, aPos.y) * smoothstep(.94, .85, aPos.y)
               * smoothstep(.02, .35, aNor.z);
             vec3 skin = vec3(.88, .63, .45) * (.38 + .62 * lum);
-            albedo = mix(albedo, skin, faceMask * .85);
+            albedo = mix(albedo, skin, faceMask * .30);
             float neckMask = smoothstep(.11, .07, abs(aPos.x - .01))
               * smoothstep(.14, .22, aPos.y) * smoothstep(.38, .3, aPos.y)
               * smoothstep(.02, .35, aNor.z);
@@ -481,7 +488,7 @@ const journey = [
               * mix(.8, 1.0, facing) * (1.0 + feature * .8 + glassesMask * 1.1);
           }`));
         gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, `
-          precision mediump float; varying vec3 vColor; varying float vAlpha, vGlow;
+          precision mediump float; varying vec3 vColor; varying float vAlpha, vGlow, vNet;
           void main(){
             float d = length(gl_PointCoord - .5);
             // Crisp core, soft edge: overlapping points build density
@@ -489,6 +496,7 @@ const journey = [
             float a = pow(smoothstep(.5, .08, d), 1.1) * vAlpha;
             if (a < .01) discard;
             vec3 col = mix(vColor, vec3(.93, .98, 1.0), vGlow * .62) * (1.0 + vGlow * .35);
+            col = mix(col, vec3(.75, .93, 1.0), vNet * .85);
             gl_FragColor = vec4(col, a);
           }`));
         gl.linkProgram(prog);
@@ -520,9 +528,12 @@ const journey = [
       };
       const build = async () => {
         try {
-          const res = await fetch('/data/bust-points.bin');
+          const [res, faceRes] = await Promise.all([fetch('/data/bust-points.bin'), fetch('/data/face-points.bin')]);
           if (!res.ok) throw new Error('asset');
           const buf = await res.arrayBuffer();
+          const faceBuf = faceRes.ok ? await faceRes.arrayBuffer() : new ArrayBuffer(0);
+          const faceTotal = Math.floor(faceBuf.byteLength / 15);
+          const faceI16 = new Int16Array(faceBuf), faceU8 = new Uint8Array(faceBuf);
           const total = Math.floor(buf.byteLength / 15);
           const i16 = new Int16Array(buf), u8 = new Uint8Array(buf);
           // Stride-sample on mobile (first-N biased coverage) with a much
@@ -531,34 +542,30 @@ const journey = [
           // beard and hair hold up at hero size; dark face features
           // (glasses/beard/hair) get one extra copy again.
           const baseCount = isMobile ? Math.min(9000, total) : total;
-          const picks: Array<[number, number]> = []; // [source index, jitter]
+          const picks: Array<[number, number, number]> = []; // [index, jitter, source 0=body 1=face]
           for (let i = 0; i < baseCount; i++) {
             const src = Math.floor((i * total) / baseCount);
-            picks.push([src, 0]);
             const y = i16[(src * 15) / 2 + 1] / 32767;
             const nz = i16[(src * 15) / 2 + 5] / 32767;
-            if (y > 0.3 && nz > 0.05) {
-              picks.push([src, 0.004]);
-              picks.push([src, 0.0016]);
-              const b = src * 15;
-              const lum = (u8[b + 12] + u8[b + 13] + u8[b + 14]) / 765;
-              if (lum < 0.38) picks.push([src, 0.0025]);
-            } else if (y <= 0.3) {
-              // Torso copy: suit/shirt surface is sparse, silhouette needs
-              // the density to read as a solid figure like Igloo's.
-              picks.push([src, 0.006]);
-            }
+            // Photo-particle face replaces the Rodin head front (its
+            // texture made the face unrecognisable); body stays 3D.
+            if (y > 0.3 && nz > -0.35 && faceTotal) continue;
+            picks.push([src, 0, 0]);
+            if (y <= 0.3) picks.push([src, 0.006, 0]);
           }
+          const faceCount = isMobile ? Math.min(9500, faceTotal) : faceTotal;
+          for (let i = 0; i < faceCount; i++) picks.push([Math.floor((i * faceTotal) / faceCount), 0, 1]);
           count = picks.length;
           const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3),
             col = new Float32Array(count * 3), misc = new Float32Array(count * 4);
           for (let i = 0; i < count; i++) {
-            const [src, jitter] = picks[i];
+            const [src, jitter, source] = picks[i];
+            const sI16 = source ? faceI16 : i16, sU8 = source ? faceU8 : u8;
             const b = src * 15, s = b / 2;
             for (let k = 0; k < 3; k++) {
-              pos[i * 3 + k] = i16[s + k] / 32767 + (jitter ? (Math.random() - 0.5) * 2 * jitter : 0);
-              nor[i * 3 + k] = i16[s + 3 + k] / 32767;
-              col[i * 3 + k] = u8[b + 12 + k] / 255;
+              pos[i * 3 + k] = sI16[s + k] / 32767 + (jitter ? (Math.random() - 0.5) * 2 * jitter : 0);
+              nor[i * 3 + k] = sI16[s + 3 + k] / 32767;
+              col[i * 3 + k] = sU8[b + 12 + k] / 255;
             }
             const a = Math.random() * Math.PI * 2;
             misc.set([Math.random(), 0.4 + Math.random() * 0.9, Math.cos(a), Math.sin(a) - 0.3], i * 4);
@@ -752,19 +759,19 @@ const journey = [
           geo.setAttribute('color', new BufferAttribute(col, 3));
           // GPU wave: vertex shader animates height — zero per-frame CPU/upload cost.
           const waveMat = new ShaderMaterial({
-            uniforms: { uTime: { value: 0 }, uSize: { value: isMobile ? 2.6 : 3.4 }, uOpacity: { value: 0.95 } },
+            uniforms: { uTime: { value: 0 }, uSize: { value: isMobile ? 2.6 : 3.4 }, uOpacity: { value: 0.95 }, uTint: { value: new Color(0x7dd3fc) }, uAmp: { value: 1 } },
             vertexShader: `attribute vec3 color; varying vec3 vColor; varying float vFade;
-              uniform float uTime; uniform float uSize;
+              uniform float uTime; uniform float uSize; uniform float uAmp;
               void main(){ vColor = color; vec3 p = position;
-                p.y += sin(p.x * 0.55 + uTime * 1.15) * 0.42 + cos(p.z * 0.8 + uTime * 0.8) * 0.3;
+                p.y += (sin(p.x * 0.55 + uTime * 1.15) * 0.42 + cos(p.z * 0.8 + uTime * 0.8) * 0.3) * uAmp;
                 vec4 mv = modelViewMatrix * vec4(p, 1.0);
                 vFade = smoothstep(26.0, 9.0, -mv.z);
                 gl_PointSize = uSize * (120.0 / -mv.z) * 0.09;
                 gl_Position = projectionMatrix * mv; }`,
-            fragmentShader: `varying vec3 vColor; varying float vFade; uniform float uOpacity;
+            fragmentShader: `varying vec3 vColor; varying float vFade; uniform float uOpacity; uniform vec3 uTint;
               void main(){ vec2 uv = gl_PointCoord - 0.5;
                 float a = smoothstep(0.5, 0.05, length(uv)) * uOpacity * vFade;
-                gl_FragColor = vec4(vColor, a); }`,
+                gl_FragColor = vec4(mix(vColor, uTint, .55), a); }`,
             transparent: true, depthWrite: false, blending: AdditiveBlending,
           });
           const wave = new Points(geo, waveMat);
@@ -825,9 +832,10 @@ const journey = [
           grad.addColorStop(0, 'rgba(125,211,252,.55)'); grad.addColorStop(1, 'rgba(125,211,252,0)');
           nx.fillStyle = grad; nx.fillRect(0, 0, 128, 128);
           const nebTex = new CanvasTexture(nc);
+          const nebSprites: any[] = [];
           (isMobile ? [[6.5,3.4,-5,9]] : [[-7,4,-4,8],[6.5,3.4,-5,9]]).forEach(([x,y,z,sc]) => {
             const sp = new Sprite(new SpriteMaterial({ map: nebTex, transparent: true, opacity: 0.14, depthWrite: false, blending: AdditiveBlending }));
-            sp.position.set(x, y, z); sp.scale.setScalar(sc); scene.add(sp);
+            sp.position.set(x, y, z); sp.scale.setScalar(sc); scene.add(sp); nebSprites.push(sp);
           });
 
           const resize = () => {
@@ -865,6 +873,29 @@ const journey = [
             pl.position.set(x,y,z); farPlanets.add(pl);
           });
           scene.add(farPlanets);
+
+          // Planet worlds: each section is a different planet — palette,
+          // fog, terrain amplitude and ring morph smoothly (lerp in tick).
+          const WORLDS: Record<string, any> = {
+            home:         { name: 'Earth',   tint: 0x38bdf8, fog: 0x0b1626, amp: 1.0, ring: 1.0, ringO: .30 },
+            about:        { name: 'Mercury', tint: 0xb8a99a, fog: 0x1a1713, amp: 1.7, ring: 0.7, ringO: .10 },
+            courses:      { name: 'Venus',   tint: 0xf2c078, fog: 0x241708, amp: 0.55, ring: 0.85, ringO: .16 },
+            work:         { name: 'Mars',    tint: 0xf0835a, fog: 0x220f08, amp: 1.45, ring: 0.75, ringO: .12 },
+            journey:      { name: 'Jupiter', tint: 0xe3c39a, fog: 0x1d150c, amp: 0.8, ring: 1.15, ringO: .22 },
+            certificates: { name: 'Saturn',  tint: 0xe8d9a8, fog: 0x191611, amp: 0.65, ring: 1.9, ringO: .55 },
+            students:     { name: 'Uranus',  tint: 0x7fe3d8, fog: 0x08201e, amp: 0.9, ring: 1.35, ringO: .4 },
+            contact:      { name: 'Neptune', tint: 0x5a7df0, fog: 0x081026, amp: 1.2, ring: 1.1, ringO: .3 },
+          };
+          let world = WORLDS.home;
+          const worldLabel = document.getElementById('worldLabel');
+          const secObs = new IntersectionObserver((es) => {
+            es.forEach((e) => { if (e.isIntersecting && WORLDS[e.target.id]) {
+              world = WORLDS[e.target.id];
+              if (worldLabel) worldLabel.textContent = '■ ' + world.name;
+            }});
+          }, { rootMargin: '-45% 0px -45% 0px' });
+          Object.keys(WORLDS).forEach((id) => { const el = document.getElementById(id); if (el) secObs.observe(el); });
+          const tintTarget = new Color(world.tint), fogTarget = new Color(world.fog);
           const clock = new Clock();
           let frameEma = 16, frameCount = 0, lastT = performance.now(), lastRender = 0;
           const tick = () => {
@@ -887,6 +918,17 @@ const journey = [
             ring.position.y = shape.position.y;
             ring.rotation.z = t * 0.16; blocks.rotation.y = t * 0.28 + dragRot * 1.4; blocks.position.y = shape.position.y;
             const prog = Math.min(1, window.scrollY / maxScroll);
+            tintTarget.set(world.tint); fogTarget.set(world.fog);
+            waveMat.uniforms.uTint.value.lerp(tintTarget, .035);
+            waveMat.uniforms.uAmp.value += (world.amp - waveMat.uniforms.uAmp.value) * .035;
+            scene.fog.color.lerp(fogTarget, .035);
+            (shape.material as any).color.lerp(tintTarget, .035);
+            (ring.material as any).color.lerp(tintTarget, .035);
+            (ring.material as any).opacity += (world.ringO - (ring.material as any).opacity) * .035;
+            const rs = ring.scale.x + (world.ring - ring.scale.x) * .035;
+            ring.scale.set(rs, rs, rs);
+            (dust.material as any).color.lerp(tintTarget, .035);
+            nebSprites.forEach((sp) => sp.material.color.lerp(tintTarget, .035));
             camera.position.x = mx * 2.4 + Math.sin(prog * Math.PI * 2) * 1.6;
             camera.position.y = 2.6 - my * 1.4 + prog * 1.8;
             camera.position.z = 11 - prog * 5.5;

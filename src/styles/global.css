@@ -964,3 +964,6 @@ body { touch-action: pan-y; overscroll-behavior-y: auto; }
   #home .hero-ctas .btn::after { content: "→"; font-size: 1rem; }
   #home .scroll-row { justify-content: center; }
 }
+
+/* Hero name always visible (desktop safeguard) */
+#home .hero-name { opacity: 1 !important; visibility: visible !important; }
