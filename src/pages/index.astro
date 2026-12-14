@@ -27,7 +27,7 @@ const journey = [
     <div class="photo-stage">
       <i class="photo-orbit" aria-hidden="true"><b></b></i><i class="photo-glow" aria-hidden="true"></i>
       <img src="/images/sahed-full.jpg" alt="Md Golam Rosul Khan (Sahed)" width="375" height="420" loading="eager" fetchpriority="high" class="hero-photo" />
-      <canvas class="frost-orb" aria-hidden="true"></canvas><i class="photo-net" aria-hidden="true"></i>
+      <canvas class="frost-orb" aria-hidden="true"></canvas><i class="dither-veil" aria-hidden="true"></i><i class="photo-net" aria-hidden="true"></i>
       <i class="photo-ring" aria-hidden="true"></i>
       <span class="sparkle" style="left:8%;top:18%" aria-hidden="true">✦</span>
       <span class="sparkle" style="right:6%;top:30%;animation-delay:.7s" aria-hidden="true">✦</span>
@@ -225,7 +225,7 @@ const journey = [
     </div>
     <div class="cert-strip reveal mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-6">
       {certificates.map(c => (
-        <article class="w-[72vw] max-w-[340px] flex-none snap-center overflow-hidden rounded-3xl border border-[var(--color-line)] bg-[rgba(13,18,28,.85)] sm:w-[340px]">
+        <article class="holo-card w-[72vw] max-w-[340px] flex-none snap-center overflow-hidden rounded-3xl border border-[var(--color-line)] bg-[rgba(13,18,28,.85)] sm:w-[340px]">
           <img src={c.img} alt={c.title + " certificate"} width="800" height="600" class="h-[300px] w-full bg-[#f8fafc] object-contain p-2" loading="lazy" />
           <div class="p-6">
           <span class="grid h-11 w-11 place-items-center rounded-full border border-[var(--color-coral-deep)] text-[var(--color-coral)]" aria-hidden="true">
@@ -243,7 +243,12 @@ const journey = [
     <p class="eyebrow reveal scramble">006 / Students</p>
     <h2 class="section-title reveal mt-3">My <em class="accent">students</em></h2>
     <p class="reveal mt-4 max-w-2xl leading-relaxed text-[var(--color-muted)]">200+ students have learned web design, IT support and digital marketing with me. Real moments from my classroom — learning by building, together.</p>
-    <div class="carousel-viewport" aria-label="Training photos carousel, drag to rotate"><div class="carousel-cylinder"><figure class="training-card carousel-card" style="--i:0"><img src="/images/training/class-wide.jpg" alt="Inside the classroom — Sahed training" width="900" height="620" loading="lazy" draggable="false" /><figcaption>■ Inside the classroom</figcaption></figure><figure class="training-card carousel-card" style="--i:1"><img src="/images/training/class-teaching.jpg" alt="Teaching the class — Sahed training" width="900" height="620" loading="lazy" draggable="false" /><figcaption>■ Teaching the class</figcaption></figure><figure class="training-card carousel-card" style="--i:2"><img src="/images/training/with-student.jpg" alt="With my student — Sahed training" width="900" height="620" loading="lazy" draggable="false" /><figcaption>■ With my student</figcaption></figure><figure class="training-card carousel-card" style="--i:3"><img src="/images/training/class-aisle.jpg" alt="Learning by doing — Sahed training" width="900" height="620" loading="lazy" draggable="false" /><figcaption>■ Learning by doing</figcaption></figure><figure class="training-card carousel-card" style="--i:4"><img src="/images/training/class-teaching.jpg" alt="Teaching the class — Sahed training" width="900" height="620" loading="lazy" draggable="false" /><figcaption>■ Teaching the class</figcaption></figure><figure class="training-card carousel-card" style="--i:5"><img src="/images/training/with-student.jpg" alt="With my student — Sahed training" width="900" height="620" loading="lazy" draggable="false" /><figcaption>■ With my student</figcaption></figure></div><p class="carousel-hint">Drag to rotate ✦</p></div>
+    <div class="flex-carousel" aria-label="Training photos">
+      <figure class="flex-panel" tabindex="0"><img src="/images/training/class-wide.jpg" alt="Inside the classroom — Sahed training" loading="lazy" draggable="false" /><figcaption>■ Inside the classroom</figcaption></figure>
+      <figure class="flex-panel" tabindex="0"><img src="/images/training/hardware.jpg" alt="Teaching the class — Sahed training" loading="lazy" draggable="false" /><figcaption>■ Hands-on hardware</figcaption></figure>
+      <figure class="flex-panel" tabindex="0"><img src="/images/training/with-student.jpg" alt="With my student — Sahed training" loading="lazy" draggable="false" /><figcaption>■ With my student</figcaption></figure>
+      <figure class="flex-panel" tabindex="0"><img src="/images/training/class-aisle.jpg" alt="Learning by doing — Sahed training" loading="lazy" draggable="false" /><figcaption>■ Learning by doing</figcaption></figure>
+    </div>
   </section>
 
   <section id="contact" class="glow mx-auto shell scroll-mt-20 border-t border-[var(--color-line)]/60 py-16 sm:py-20">
@@ -651,7 +656,7 @@ const journey = [
         const P=Array.from({length:N},(_,i)=>({a:Math.random()*6.283,r:.72+Math.random()*.34,s:.15+Math.random()*.85,p:Math.random()*6.283,sz:.7+Math.random()*1.8}));
         const resize=()=>{const r=stage.getBoundingClientRect();W=cv.width=Math.max(200,r.width*1.16);H=cv.height=W};
         resize();addEventListener('resize',resize);
-        stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height;target=1});
+        stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height;target=1;stage.style.setProperty('--dx',(mx*100)+'%');stage.style.setProperty('--dy',(my*100)+'%')});
         stage.addEventListener('pointerleave',()=>target=0);
         new IntersectionObserver(es=>run=es[0].isIntersecting).observe(stage);
         let last=0;
@@ -688,6 +693,13 @@ const journey = [
       }
     })();
 
+    // HoloCard certificates (foil + glare + tilt, light)
+    document.querySelectorAll('.holo-card').forEach(card=>{
+      card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+        card.style.setProperty('--mx',(x*100)+'%');card.style.setProperty('--my',(y*100)+'%');
+        card.style.transform=`perspective(900px) rotateY(${(x-.5)*10}deg) rotateX(${(.5-y)*8}deg) scale(1.02)`});
+      card.addEventListener('pointerleave',()=>{card.style.transform=''});
+    });
     // GhostFibers-style journey background (vanilla canvas, light)
     (()=>{const cv=document.querySelector('.ghost-fibers');if(!cv||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
       const ctx=cv.getContext('2d');let W,H,run=false,mx=.5,my=.5,t=0;

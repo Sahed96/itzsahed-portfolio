@@ -1126,3 +1126,66 @@ main section:not(#home){transform-origin:50% 0;will-change:transform,opacity}
 @media(max-width:639px){#home .hero-name{font-size:15.5vw}}
 #journey{position:relative;isolation:isolate}
 .ghost-fibers{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.38;pointer-events:none;mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent)}
+/* Rampart One 3D SAHED (Sahed chose 2026-12-14) */
+@font-face{font-family:'Rampart One';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/RampartOne-400.woff2') format('woff2')}
+#home .hero-name,.footer-name{font-family:'Rampart One',sans-serif;letter-spacing:-.02em}
+#home .hero-name .letter{margin-right:-.015em}
+@media(min-width:1024px){#home .hero-name{font-size:min(11.5vw,25vh);max-width:60vw}}
+@media(max-width:639px){#home .hero-name{font-size:23vw;letter-spacing:-.02em}}
+/* Carousel hover shake fix + top room (2026-12-14) */
+.carousel-card{transition:none!important}
+.carousel-card:hover{transform:rotateY(calc(var(--i)*60deg)) translateZ(300px)!important}
+.carousel-card img{animation:none!important}
+.carousel-card::before{display:none!important}
+.carousel-viewport{height:410px}
+.carousel-cylinder{top:52px}
+@media(max-width:639px){.carousel-viewport{height:370px}.carousel-cylinder{top:46px}.carousel-card:hover{transform:rotateY(calc(var(--i)*60deg)) translateZ(230px)!important}}
+/* HoloCard certificates */
+.holo-card{position:relative;transition:transform .35s cubic-bezier(.22,1,.36,1);will-change:transform}
+.holo-card::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.28),transparent 45%),linear-gradient(115deg,transparent 30%,rgba(186,230,253,.20) 45%,rgba(232,121,249,.14) 55%,transparent 70%);mix-blend-mode:screen}
+.holo-card::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(226,230,236,.25),inset 0 0 22px rgba(125,211,252,.12)}
+.holo-card:hover::before{opacity:1}
+@media(prefers-reduced-motion:reduce){.holo-card{transition:none}}
+/* DitherVeil-like hero photo veil (light, CSS dots + pointer reveal) */
+#home .dither-veil{position:absolute;inset:2%;z-index:3;pointer-events:none;border-radius:50%;opacity:.5;background-image:radial-gradient(rgba(191,230,255,.55) 1px,transparent 1.4px);background-size:5px 5px;-webkit-mask-image:radial-gradient(190px circle at var(--dx,50%) var(--dy,40%),transparent 55%,#000 78%);mask-image:radial-gradient(190px circle at var(--dx,50%) var(--dy,40%),transparent 55%,#000 78%);transition:opacity .4s}
+#home .photo-stage:hover .dither-veil{opacity:.85}
+@media(max-width:639px){#home .dither-veil{opacity:.35;background-size:6px 6px}}
+@media(prefers-reduced-motion:reduce){#home .dither-veil{display:none}}
+/* Hero photo full background big, not circle (Sahed 2026-12-14) */
+#home .photo-orbit,#home .photo-ring{display:none!important}
+#home .photo-stage{z-index:1;pointer-events:auto}
+#home .photo-stage .hero-photo{border-radius:0;border:none;box-shadow:none;object-fit:cover}
+#home .photo-stage::after{inset:0;border-radius:0;box-shadow:none;background:linear-gradient(90deg,#0a0f1a 0%,transparent 38%),linear-gradient(to top,#0a0f1a 2%,transparent 34%),radial-gradient(50% 40% at 68% 24%,rgba(191,230,255,.16),transparent 65%)}
+#home .dither-veil{inset:0;border-radius:0}
+#home .frost-orb{width:72%;left:62%;top:46%}
+#home .hero-content{z-index:3}
+#home .hero-name{text-shadow:0 6px 34px rgba(0,0,0,.65)}
+@media(min-width:1024px){
+ #home .photo-stage{right:0;top:0;width:54vw;height:100%;aspect-ratio:auto;transform:none}
+ #home .photo-stage .hero-photo{width:100%;height:100%;object-position:50% 16%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%);mask-image:linear-gradient(90deg,transparent 0,#000 30%)}
+ #home .hero-text{max-width:34vw}
+}
+@media(max-width:639px){
+ #home .photo-stage{left:0;right:0;top:0;width:100%;height:64svh;aspect-ratio:auto;transform:none}
+ #home .photo-stage .hero-photo{width:100%;height:100%;object-position:50% 22%;-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 98%);mask-image:linear-gradient(to bottom,#000 62%,transparent 98%)}
+ #home .photo-stage::after{background:linear-gradient(to bottom,rgba(6,10,18,.55),transparent 34%),linear-gradient(to top,#0a0f1a 4%,transparent 42%)}
+ #home .hero-text{margin-top:calc(64svh - 15rem)}
+ #home .frost-orb{width:96%;left:50%;top:44%}
+}
+#home .dither-veil{opacity:.26}
+#home .photo-stage:hover .dither-veil{opacity:.5}
+@media(min-width:1024px){#home .photo-stage{width:58vw}#home .photo-stage .hero-photo{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 42%);mask-image:linear-gradient(90deg,transparent 0,#000 42%)}}
+@media(max-width:639px){
+ #home .photo-stage{top:19svh;height:50svh}
+ #home .photo-stage .hero-photo{object-position:50% 18%}
+ #home .hero-text{margin-top:calc(50svh - 9.5rem)}
+ #home .dither-veil{opacity:.18}
+}
+/* FlexCarousel training photos (no shake, top fully visible) */
+.flex-carousel{display:flex;gap:12px;height:400px;margin-top:2.5rem}
+.flex-panel{position:relative;flex:1 1 0;min-width:0;margin:0;overflow:hidden;border-radius:20px;border:1px solid var(--color-line);cursor:pointer;transition:flex .7s cubic-bezier(.22,1,.36,1)}
+.flex-panel:hover,.flex-panel:focus-visible{flex:2.7 1 0;outline:none}
+.flex-panel img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;filter:saturate(1.15) contrast(1.06)}
+.flex-panel figcaption{position:absolute;left:0;right:0;bottom:0;padding:.8rem 1rem;font-family:ui-monospace,monospace;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#e0f2fe;background:linear-gradient(to top,rgba(4,8,16,.82),transparent);white-space:nowrap}
+@media(max-width:639px){.flex-carousel{flex-direction:column;height:520px}.flex-panel:hover,.flex-panel:focus-visible{flex:2.4 1 0}}
+@media(prefers-reduced-motion:reduce){.flex-panel{transition:none}}
