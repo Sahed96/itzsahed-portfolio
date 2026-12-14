@@ -237,8 +237,23 @@ export default function Home() {
       // together -- D is NOT held/pinned or morphed. From the middle a
       // Doctor-Strange spark portal starts small, spinning as it grows,
       // and About emerges from inside it before it fully opens.
+      let portalJumping = false;
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: ".hero", start: "top top", end: "+=175%", pin: true, scrub: 0.85, anticipatePin: 1, invalidateOnRefresh: true },
+        scrollTrigger: {
+          trigger: ".hero", start: "top top", end: "+=175%", pin: true, scrub: 0.85, anticipatePin: 1, invalidateOnRefresh: true,
+          // Sahed 2026-12-15: scrolling back UP skips the reverse portal —
+          // jump straight to the hero. Scrolling down again replays it.
+          onUpdate: (self) => {
+            if (portalJumping || self.direction !== -1) return;
+            if (self.progress < 0.92 && self.progress > 0.01) {
+              portalJumping = true;
+              self.animation?.progress(0);
+              if (lenis) lenis.scrollTo(self.start, { immediate: true });
+              else window.scrollTo(0, self.start);
+              window.setTimeout(() => { portalJumping = false; ScrollTrigger.refresh(); }, 120);
+            }
+          },
+        },
       });
       tl.to(".hero-photo", { opacity: 0.1, scale: 1.05, filter: "blur(6px)", duration: 1.1, ease: "none" }, 0)
         .to(".hero-sub", { opacity: 0, y: -30, duration: 0.55, ease: "none" }, 0)
@@ -335,20 +350,65 @@ export default function Home() {
       {/* SKILLS MARQUEE */}
       <div className="marquee" aria-label="Skills"><div className="marquee-track"><div className="marquee-row"><span className="marquee-item">Web Design <span className="text-sky-300">✦</span></span><span className="marquee-item">HTML <span className="text-sky-300">✦</span></span><span className="marquee-item">CSS <span className="text-sky-300">✦</span></span><span className="marquee-item">JavaScript <span className="text-sky-300">✦</span></span><span className="marquee-item">IT Support <span className="text-sky-300">✦</span></span><span className="marquee-item">Networking <span className="text-sky-300">✦</span></span><span className="marquee-item">Digital Marketing <span className="text-sky-300">✦</span></span><span className="marquee-item">SEO <span className="text-sky-300">✦</span></span><span className="marquee-item">WordPress <span className="text-sky-300">✦</span></span><span className="marquee-item">Troubleshooting <span className="text-sky-300">✦</span></span><span className="marquee-item">Live Projects <span className="text-sky-300">✦</span></span><span className="marquee-item">Hands-on Training <span className="text-sky-300">✦</span></span></div><div className="marquee-row" aria-hidden="true"><span className="marquee-item">Web Design <span className="text-sky-300">✦</span></span><span className="marquee-item">HTML <span className="text-sky-300">✦</span></span><span className="marquee-item">CSS <span className="text-sky-300">✦</span></span><span className="marquee-item">JavaScript <span className="text-sky-300">✦</span></span><span className="marquee-item">IT Support <span className="text-sky-300">✦</span></span><span className="marquee-item">Networking <span className="text-sky-300">✦</span></span><span className="marquee-item">Digital Marketing <span className="text-sky-300">✦</span></span><span className="marquee-item">SEO <span className="text-sky-300">✦</span></span><span className="marquee-item">WordPress <span className="text-sky-300">✦</span></span><span className="marquee-item">Troubleshooting <span className="text-sky-300">✦</span></span><span className="marquee-item">Live Projects <span className="text-sky-300">✦</span></span><span className="marquee-item">Hands-on Training <span className="text-sky-300">✦</span></span></div></div></div>
 
-      {/* ABOUT */}
-      <section id="about" className="relative mx-auto max-w-6xl px-5 py-24 sm:px-10">
-        <p className="reveal font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 01 — About</p>
-        <h2 className="reveal mt-4 text-4xl font-bold leading-tight sm:text-6xl">I teach people to <span className="font-serif-i text-sky-300">build</span> with computers — patiently, practically.</h2>
-        <div className="mt-10 grid gap-10 md:grid-cols-[1.4fr_1fr]">
-          <div className="reveal space-y-4 text-sky-100/85">
-            <p>Quick learner, curious, patient teacher and problem-solver. MSc in Mathematics (National University, 2022–2023); BSc (Hons) in Mathematics, Govt. Azizul Haque College, Bogura, 2021.</p>
-            <div className="flex flex-wrap gap-2">{["Quick learner", "Loves learning", "Curious", "Patient teacher", "Problem-solver"].map((t) => <span key={t} className="glass rounded-full px-4 py-1.5 text-sm">{t}</span>)}</div>
+      {/* ABOUT — fusion: big type (demo 1) + mission-file header (2) + education timeline (4) + glass cards (5) */}
+      <section id="about" className="relative overflow-hidden py-20 sm:py-24">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(800px_500px_at_85%_20%,rgba(56,189,248,.12),transparent_60%)]" />
+        <p aria-hidden="true" className="outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">ABOUT</p>
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-10">
+          <div className="reveal flex items-center justify-between border-b border-sky-200/15 pb-3 font-mono text-[11px] uppercase tracking-[0.3em] text-sky-200/60">
+            <span>■ File 001 — About</span><span className="text-sky-300">● Logged</span>
           </div>
-          <figure className="reveal relative mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-sky-200/15">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/training/with-student.jpg" alt="Sahed mentoring a student in class" className="aspect-[4/3] w-full object-cover" />
-            <figcaption className="absolute bottom-3 left-3 glass rounded-full px-4 py-1.5 text-xs">Mentoring in class</figcaption>
-          </figure>
+          <div className="mt-10 grid items-start gap-10 lg:grid-cols-[1.35fr_1fr]">
+            <div>
+              <p className="reveal font-mono text-xs uppercase tracking-[0.35em] text-sky-300">{"// Who I am"}</p>
+              <h2 className="reveal mt-4 text-4xl font-bold leading-[1.08] sm:text-6xl">I teach people to <span className="font-serif-i text-sky-300">build</span> with computers — patiently, practically.</h2>
+              <p className="reveal mt-6 max-w-2xl text-base leading-relaxed text-sky-100/85 sm:text-lg">I&apos;m Md Golam Rosul Khan — Sahed — an IT trainer from Bogura. I teach Web Design &amp; Development, IT Support Service and Digital Marketing the way I learned them: by doing real work, step by step, until it clicks. 200+ students trained so far.</p>
+              <div className="reveal mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                {["Quick learner", "Loves learning", "Curious", "Patient teacher", "Problem-solver"].map((t) => <span key={t} className="glass rounded-full px-4 py-2 text-center text-sm sm:text-left">{t}</span>)}
+              </div>
+              <div className="reveal mt-10 space-y-0 border-l border-sky-200/20 pl-6">
+                {[["2022–2023", "MSc in Mathematics — National University"], ["2021", "BSc (Hons) in Mathematics — Govt. Azizul Haque College, Bogura"]].map(([y, d]) => (
+                  <div key={y} className="relative pb-6 last:pb-0">
+                    <span aria-hidden="true" className="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full bg-sky-300" />
+                    <p className="font-mono text-xs tracking-[0.25em] text-sky-300">{y}</p>
+                    <p className="mt-1 text-sky-100/90">{d}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            {/* Photo slots: Sahed will supply 2–3 training photos himself.
+                Slot 1 (main, landscape): him teaching/mentoring with main
+                students visible. Slots 2–3 (landscape): classroom wide /
+                group with students. Interim image is a placeholder only. */}
+            <div className="reveal space-y-3">
+              <figure className="group relative w-full overflow-hidden rounded-3xl border border-sky-200/15">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/training/with-student.jpg" alt="Sahed mentoring a student in class" className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                <figcaption className="glass absolute bottom-3 left-3 rounded-full px-4 py-1.5 text-xs">Mentoring in class · Bogura</figcaption>
+                <span aria-hidden="true" className="absolute right-4 top-4 text-sky-200/70">✦</span>
+              </figure>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  ["/images/training/class-teaching.jpg", "Sahed teaching in the classroom", "Teaching in class"],
+                  ["/images/training/class-wide.jpg", "Sahed presenting to students in class", "With my students"],
+                ].map(([src, alt, label]) => (
+                  <figure key={src} className="group relative overflow-hidden rounded-3xl border border-sky-200/15">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={alt} className="aspect-[900/620] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                    <figcaption className="glass absolute bottom-2 left-2 rounded-full px-3 py-1 text-[11px]">{label}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="mt-10 grid grid-cols-1 gap-3 min-[480px]:grid-cols-3 sm:gap-4">
+            {[["Education", "MSc + BSc (Hons) in Mathematics — a teacher's patience, a mathematician's logic."], ["How I teach", "Patient, practical, learning by doing — real projects, not just theory."], ["Base", "Bogura, Bangladesh — training students in class and online."]].map(([h, d]) => (
+              <div key={h} className="reveal glass rounded-3xl p-5 transition-transform duration-300 hover:-translate-y-1 sm:p-6">
+                <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-sky-300">{h}</p>
+                <p className="mt-2 text-sm leading-relaxed text-sky-100/85">{d}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
