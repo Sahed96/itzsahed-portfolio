@@ -294,7 +294,7 @@ export default function Home() {
       <section className="hero relative h-[100svh] overflow-hidden">
         <div className="hero-photo absolute inset-0">
           <div className="hero-stars absolute inset-0 bg-[radial-gradient(1100px_600px_at_18%_20%,rgba(56,189,248,.16),transparent_60%),radial-gradient(900px_700px_at_85%_85%,rgba(37,99,235,.18),transparent_60%),linear-gradient(180deg,#0a1420,#070b12)]" />
-          <div className="absolute bottom-0 right-[-1%] top-[1%] hidden w-[54%] sm:block">
+          <div className="absolute bottom-[-6%] right-[6%] top-[-2%] hidden w-[60%] sm:block">
             {desktop && <DitherVeil src="/images/sahed-cutout.webp" fit="contain" pattern="floyd" pixelSize={2} inkColor="#0a1420" paperColor="#e8f4ff" revealRadius={240} softness={0.6} linger={1.2} palette="duotone" levels={3} contrast={1.3} brightness={0.03} rimColor="#7dd3fc" rim={0.35} clickBurst />}
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -303,7 +303,7 @@ export default function Home() {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070b12] via-transparent to-[#070b12]/35" />
         </div>
         <p className="hero-eyebrow hero-sub absolute left-4 top-[19%] z-10 font-grotesk text-[11px] uppercase leading-loose tracking-[0.45em] text-sky-300 sm:left-8 sm:top-[20%] sm:text-sm lg:left-12">Md Golam Rosul Khan<br />Bogura, Bangladesh</p>
-        <p aria-hidden="true" className="trainer-backdrop font-display pointer-events-none absolute right-6 top-1/2 z-[1] hidden -translate-y-1/2 rotate-90 whitespace-nowrap text-[12vh] leading-none tracking-[0.08em] text-sky-200/[0.09] md:block">TRAINER</p>
+        <p aria-hidden="true" style={{ writingMode: "vertical-rl" }} className="trainer-backdrop font-display pointer-events-none absolute right-2 top-1/2 z-[1] hidden -translate-y-1/2 whitespace-nowrap text-[10.5vh] leading-none tracking-[0.04em] text-sky-200/[0.09] md:block">TRAINER</p>
         <div className="hero-content pointer-events-none relative z-10 flex h-full w-full flex-col justify-center px-4 sm:px-8 lg:px-12">
           <h1 className="hero-name font-display pointer-events-auto w-fit origin-left leading-[0.92]" aria-label="SAHED">
             <span className="letter-sahe inline-block"><span className="spring-letter inline-block">S</span></span><span className="letter-sahe inline-block"><span className="spring-letter inline-block">A</span></span>

@@ -40,7 +40,7 @@ html{background:var(--void)}body{background:var(--void);color:#eef6ff;font-famil
  .hero-eyebrow{position:static;order:0;padding:10px 16px 0}
  .hero-content{display:contents}
  .hero-name{order:1;width:100%;padding:2px 6px 0;text-align:center}
- .hero-photo{position:relative;order:2;height:35svh;flex:none;inset:auto}
+ .hero-photo{position:relative;order:2;height:37svh;flex:none;inset:auto}
  .hero-photo img{top:0;height:100%}
  .hero-content .hero-sub{order:3;padding:10px 16px 0;margin-top:0}
  .hero-cta{order:4;padding:12px 16px 0;margin-top:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}.hero-cta>*{text-align:center;padding-left:8px;padding-right:8px}
