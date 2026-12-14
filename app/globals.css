@@ -24,3 +24,10 @@ html{background:var(--void)}body{background:var(--void);color:#eef6ff;font-famil
 @media(min-width:1024px){.hero-name{font-size:11.2vw}}
 @keyframes orbit-slow{to{transform:rotate(360deg)}}
 .hero-orbit{animation:orbit-slow 26s linear infinite}
+
+.marquee{overflow:hidden;border-block:1px solid rgba(191,230,255,.16);background:rgba(255,255,255,.03);padding:14px 0}
+.marquee-track{display:flex;width:max-content;animation:marquee-move 34s linear infinite;will-change:transform}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-row{display:flex;flex-shrink:0}
+.marquee-item{white-space:nowrap;padding:0 22px;font-family:"Space Grotesk",sans-serif;font-size:15px;color:rgba(238,246,255,.88)}
+@keyframes marquee-move{to{transform:translateX(-50%)}}
