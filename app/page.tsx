@@ -414,7 +414,7 @@ export default function Home() {
             <div className="reveal space-y-3">
               <figure className="group relative w-full overflow-hidden rounded-3xl border border-sky-200/15">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/images/training/about-teaching-projector.jpg" alt="Sahed teaching with a projector in class" className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                <img src="/images/training/about-teaching-projector.jpg" alt="Sahed teaching with a projector in class" className="h-64 w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] sm:h-80 lg:h-[400px]" />
                 <figcaption className="glass absolute bottom-3 left-3 rounded-full px-4 py-1.5 text-xs">Teaching in class · Bogura</figcaption>
                 <span aria-hidden="true" className="absolute right-4 top-4 text-sky-200/70">✦</span>
               </figure>
@@ -425,7 +425,7 @@ export default function Home() {
                 ].map(([src, alt, label]) => (
                   <figure key={src} className="group relative overflow-hidden rounded-3xl border border-sky-200/15">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt={alt} className="aspect-[3/4] w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]" />
+                    <img src={src} alt={alt} className="h-52 w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04] sm:h-64 lg:h-[290px]" />
                     <figcaption className="glass absolute bottom-2 left-2 rounded-full px-3 py-1 text-[11px]">{label}</figcaption>
                   </figure>
                 ))}
