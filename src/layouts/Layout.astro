@@ -417,26 +417,23 @@ const canonical = new URL(path, 'https://itzsahed.cv').href;
         // Orbit progress rail + hero camera parallax
         gsap.to('#orbitRail i', { scaleY: 1, ease: 'none',
           scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.4 } });
-        // Hero scroll fade — explicit progress mapping so scrolling back up ALWAYS restores
-        const heroShell = document.querySelector<HTMLElement>('#home .shell');
-        const heroPhoto = document.querySelector<HTMLElement>('#home .photo-stage');
-        const backdrop = document.querySelector<HTMLElement>('#home .backdrop-word');
-        const heroName = document.querySelector<HTMLElement>('#home .hero-name');
-        const heroD = document.querySelector<HTMLElement>('#home .hero-name .letter:last-child');
-        const photoBaseOpacity = () => 1;
-        const applyHero = (p: number) => {
-          if (heroShell) gsap.set(heroShell, { y: -70 * p, opacity: 1 - 0.75 * p });
-          if (heroPhoto) gsap.set(heroPhoto, { y: 0, x: 0, yPercent: 6 * p, scale: 1 + 0.08 * p,
-            opacity: photoBaseOpacity() * (1 - 0.72 * p) });
-          if (backdrop) gsap.set(backdrop, { y: 0, x: 0, yPercent: -50 + 30 * p, xPercent: -8 * p, opacity: 1 - 0.75 * p });
-          // Tunnel bend: name curves toward the D, D opens like a portal
-          if (heroName) gsap.set(heroName, { scale: 1 + 0.38 * p, rotateX: 16 * p, rotateY: -10 * p, transformPerspective: 900, transformOrigin: '82% 50%' });
-          if (heroD) gsap.set(heroD, { scale: 1 + 2.1 * p, rotateY: -38 * p, x: 60 * p, transformPerspective: 700, transformOrigin: '50% 50%' });
-          if (p <= 0.001) [heroShell, heroPhoto, backdrop, heroName, heroD].forEach(el => el && gsap.set(el, { clearProps: 'transform,opacity' }));
-        };
-        ScrollTrigger.create({ trigger: '#home', start: 'top top', end: 'bottom top', scrub: 0.6,
-          onUpdate: (self) => applyHero(self.progress),
-          onLeaveBack: () => applyHero(0), onEnterBack: (self) => applyHero(self.progress) });
+        // Sadid pinned scrub: photo fades, SAHE splits away, D travels to
+        // centre morphing into a ring, circular aperture reveals About.
+        const letters = gsap.utils.toArray<HTMLElement>('#home .hero-name .letter');
+        const heroD = letters[letters.length - 1];
+        const dRect = () => { const r = heroD.getBoundingClientRect(); return { x: innerWidth/2 - (r.left + r.width/2), y: innerHeight/2 - (r.top + r.height/2) }; };
+        const sadid = gsap.timeline({ defaults: { ease: 'none' },
+          scrollTrigger: { trigger: '#home', start: 'top top', end: '+=170%', scrub: 0.7, pin: true, anticipatePin: 1, invalidateOnRefresh: true } });
+        sadid
+          .to('#home .hero-fade, #home .hero-text, #home .backdrop-word, #home .corner-label, #home .badge-spin', { opacity: 0, y: -60, duration: 0.35 }, 0)
+          .to('#home .photo-stage', { opacity: 0, scale: 1.18, filter: 'blur(6px)', duration: 0.55 }, 0)
+          .to(letters.slice(0, 4), { x: (i) => -innerWidth * (0.55 - i * 0.08), y: (i) => -120 + i * 40, rotate: (i) => -14 + i * 7, opacity: 0, duration: 0.6, stagger: 0.04 }, 0.05)
+          .to(heroD, { x: () => dRect().x, y: () => dRect().y, scale: 1.6, rotateY: 360, duration: 0.65 }, 0.05)
+          .to(heroD, { scale: 0.4, opacity: 0, duration: 0.2 }, 0.7)
+          .fromTo('#dRing', { scale: 0.4, opacity: 0 }, { scale: 3.2, opacity: 1, duration: 0.35 }, 0.62)
+          .to('#dRing', { scale: 14, opacity: 0, duration: 0.35 }, 0.85)
+          .fromTo('#aperture', { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(78% at 50% 50%)', duration: 0.45 }, 0.68)
+          .fromTo('.aperture-inner', { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4 }, 0.78);
         // Each section emerges from previous world (KPR card feel): transform-only
         gsap.utils.toArray<HTMLElement>('main section:not(#home)').forEach((sec) => {
           gsap.fromTo(sec, { scale: 0.94, y: 90, opacity: 0.35, borderRadius: 44, rotateX: 7, transformPerspective: 1100, transformOrigin: '50% 0%' },
