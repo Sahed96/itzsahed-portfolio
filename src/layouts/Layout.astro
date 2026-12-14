@@ -45,20 +45,21 @@ const canonical = new URL(path, 'https://itzsahed.cv').href;
     (function(){ if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var pre=document.getElementById('preloader'), c=document.getElementById('preCount');
       pre.style.display='flex'; var t0=performance.now();
-      (function step(t){ var k=Math.min(1,(t-t0)/850); c.textContent=Math.round(k*100); document.getElementById('preBar').style.width=(k*100)+'%';
+      addEventListener('touchstart',function(){pre.classList.add('done');setTimeout(function(){pre.remove()},350)},{once:true,passive:true});
+      (function step(t){ var k=Math.min(1,(t-t0)/450); c.textContent=Math.round(k*100); document.getElementById('preBar').style.width=(k*100)+'%';
         if(k<1) requestAnimationFrame(step);
-        else { pre.classList.add('done'); setTimeout(function(){pre.remove()},650); } })(t0);
+        else { pre.classList.add('done'); setTimeout(function(){pre.remove()},400); } })(t0);
     })();
   </script>
   <header class="fixed inset-x-0 top-0 z-50">
     <div class="shell flex items-center justify-between py-4">
-      <a href="#home" class="avatar-logo flex min-h-11 items-center gap-3 font-extrabold tracking-tight" aria-label="Sahed — back to top">
+      <a href="#home" class="avatar-logo flex min-h-11 items-center gap-2 font-extrabold tracking-tight sm:gap-3" aria-label="Sahed — back to top">
         <span class="avatar-orbit" aria-hidden="true">
           <span class="avatar-ring"></span>
           <span class="avatar-satellite"></span>
           <img src="/images/sahed-avatar.jpg" alt="" width="44" height="44" loading="eager" />
         </span>
-        <span class="wordmark hidden sm:inline" aria-hidden="true">{'SAHED'.split('').map((ch, i) => <span class="wm-letter" style={`--i:${i}`}>{ch}</span>)}<span class="wm-dot"><i></i></span></span>
+        <span class="wordmark inline" aria-hidden="true">{'SAHED'.split('').map((ch, i) => <span class="wm-letter" style={`--i:${i}`}>{ch}</span>)}<span class="wm-dot"><i></i></span></span>
       </a>
       <button id="menuBtn" class="btn btn-ghost !min-h-11 !px-5 text-sm backdrop-blur-none" aria-label="Open menu" aria-expanded="false">Menu ☰</button>
     </div>
@@ -147,19 +148,25 @@ const canonical = new URL(path, 'https://itzsahed.cv').href;
       document.documentElement.classList.add('reduced-motion');
     } else {
       (async () => {
-        const [{ gsap }, { ScrollTrigger }, { default: Lenis }] = await Promise.all([
-          import('gsap'), import('gsap/ScrollTrigger'), import('lenis'),
+        const coarse = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+        const [{ gsap }, { ScrollTrigger }] = await Promise.all([
+          import('gsap'), import('gsap/ScrollTrigger'),
         ]);
         gsap.registerPlugin(ScrollTrigger);
-        const lenis = new Lenis({ duration: 0.9, smoothWheel: true, wheelMultiplier: 0.95 });
-        lenis.on('scroll', ScrollTrigger.update);
-        gsap.ticker.add((time) => lenis.raf(time * 1000));
+        // Mobile/touch: 100% native scroll (no Lenis) so first swipe moves instantly.
+        let lenis: any = null;
+        if (!coarse) {
+          const { default: Lenis } = await import('lenis');
+          lenis = new Lenis({ duration: 0.9, smoothWheel: true, wheelMultiplier: 0.95, syncTouch: false });
+          lenis.on('scroll', ScrollTrigger.update);
+          gsap.ticker.add((time) => lenis.raf(time * 1000));
+        }
         gsap.ticker.lagSmoothing(500, 33);
         document.querySelectorAll('a[href^="/#"], a[href^="#"]').forEach((a) => {
           a.addEventListener('click', (e) => {
             const id = a.getAttribute('href')?.split('#')[1];
             const target = id && document.getElementById(id);
-            if (target) { e.preventDefault(); lenis.scrollTo(target, { offset: -72 }); }
+            if (target) { e.preventDefault(); if (lenis) lenis.scrollTo(target, { offset: -72 }); else target.scrollIntoView({ behavior: 'smooth' }); }
           });
         });
         // Headings: clip-slide in
@@ -176,11 +183,11 @@ const canonical = new URL(path, 'https://itzsahed.cv').href;
           onEnter: (batch) => batch.forEach((el, i) => {
             const dir = i % 2 === 0 ? -1 : 1;
             gsap.fromTo(el,
-              { opacity: 0, y: 60, x: dir * 46, rotation: dir * 3.2, scale: 0.97 },
-              { opacity: 1, y: 0, x: 0, rotation: 0, scale: 1, duration: 0.95, delay: i * 0.09,
-                ease: 'back.out(1.25)', overwrite: true,
+              coarse ? { opacity: 0, y: 24 } : { opacity: 0, y: 60, x: dir * 46, rotation: dir * 3.2, scale: 0.97 },
+              { opacity: 1, y: 0, x: 0, rotation: 0, scale: 1, duration: coarse ? 0.55 : 0.95, delay: coarse ? 0 : i * 0.09,
+                ease: coarse ? 'power2.out' : 'back.out(1.25)', overwrite: true,
                 onComplete: () => {
-                  if (el.classList.contains('card')) {
+                  if (!coarse && el.classList.contains('card')) {
                     const float = gsap.to(el, { y: dir * -5, rotation: dir * 0.35, duration: 2.6 + i * 0.3,
                       yoyo: true, repeat: -1, ease: 'sine.inOut' });
                     new IntersectionObserver(([e]) => { e.isIntersecting ? float.resume() : float.pause(); })
@@ -463,14 +470,16 @@ const canonical = new URL(path, 'https://itzsahed.cv').href;
           clone.querySelectorAll('a, button').forEach(a => { a.setAttribute('tabindex', '-1'); });
           document.body.appendChild(clone);
           let wrapping = false;
-          lenis.on('scroll', ({ scroll }: any) => {
+          const onWrapScroll = (scroll: number) => {
             if (wrapping) return;
             if (scroll >= clone.offsetTop - 2) {
               wrapping = true;
-              lenis.scrollTo(0, { immediate: true });
+              if (lenis) lenis.scrollTo(0, { immediate: true }); else window.scrollTo(0, 0);
               requestAnimationFrame(() => { wrapping = false; });
             }
-          });
+          };
+          if (lenis) lenis.on('scroll', ({ scroll }: any) => onWrapScroll(scroll));
+          else window.addEventListener('scroll', () => onWrapScroll(window.scrollY), { passive: true });
         }
         // Expedition checklist: mark sections visited
         const stops = document.querySelectorAll('#expedition li');

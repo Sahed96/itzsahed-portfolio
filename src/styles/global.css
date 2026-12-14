@@ -715,3 +715,252 @@ html, body { overflow-x: clip; }
 .portrait-fx { right: 4%; }
 @media (min-width: 640px) { .portrait-fx { right: 8%; } }
 @media (min-width: 1024px) { .portrait-fx { right: 13%; width: 32%; } }
+
+/* --- Mobile scroll/perf fix 2026-12-14 --- */
+#preloader { pointer-events: none !important; }
+html { touch-action: pan-y; -webkit-text-size-adjust: 100%; }
+body { touch-action: pan-y; overscroll-behavior-y: auto; }
+@media (max-width: 767px) {
+  html { scroll-behavior: auto; }
+  .hero-name .letter, .portrait-fx .smoke { will-change: auto; }
+  .portrait-fx .smoke { animation: none; opacity: .5; }
+  .card { clip-path: none; }
+  .backdrop-word { -webkit-text-stroke-width: 1px; }
+}
+
+/* --- Particle bust readability 2026-12-14: slightly larger on phones so
+   the face reads; desktop placement (right:13%, width:32%) unchanged. --- */
+@media (max-width: 639px) {
+  .portrait-fx { right: 2%; top: 32%; width: 63vw; max-width: 360px; }
+}
+
+/* --- Avatar+SAHED pill on mobile too (Sahed 2026-12-14): compact so it
+   never overlaps Menu at 360px. --- */
+@media (max-width: 639px) {
+  header .avatar-logo { padding: .3rem .75rem .3rem .35rem; }
+  header .wordmark { font-size: .82rem; letter-spacing: .03em; white-space: nowrap; }
+  header #menuBtn { padding-inline: .95rem; }
+}
+
+/* Figure receives finger drags (scatter) above hero text, below buttons. */
+.portrait-fx { z-index: 3; }
+#home .btn, #holdBtn { position: relative; z-index: 5; }
+
+/* PC: bigger bust centered in the empty space between left text and the
+   right TRAINER backdrop, equal air both sides + subtle pedestal ring. */
+@media (min-width: 1024px) {
+  .portrait-fx {
+    left: 68.5%; right: auto; top: 7%;
+    width: min(36vw, 660px); height: 86%; max-width: 660px;
+    transform: translateX(-50%);
+  }
+  .portrait-fx::after {
+    content: ""; position: absolute; left: 50%; bottom: 4%;
+    width: 72%; height: 9%; transform: translateX(-50%);
+    border: 1px solid rgba(125, 211, 252, .28); border-radius: 50%;
+    box-shadow: 0 0 34px rgba(125, 211, 252, .14), inset 0 0 26px rgba(125, 211, 252, .08);
+    pointer-events: none;
+  }
+}
+
+/* --- Mobile hero order (Sahed 2026-12-14): name at top, particle figure
+   in the middle, text below it. Figure gets a reserved flow slot (via
+   .hero-text margin) so it can never fall over the copy. --- */
+@media (max-width: 639px) {
+  #home { --figw: min(68vw, 270px); }
+  #home .hero-content {
+    justify-content: flex-start;
+    padding-top: 5.5rem; padding-bottom: 2.25rem;
+  }
+  #home .hero-name { font-size: 18.5vw; }
+  #home .portrait-fx {
+    left: 50%; right: auto;
+    top: calc(7.6rem + 16.3vw);
+    width: var(--figw); max-width: 270px;
+    transform: translateX(-50%);
+  }
+  #home .hero-photo.bust-fallback {
+    left: 50%; right: auto; top: calc(7.6rem + 16.3vw);
+    width: var(--figw); transform: translateX(-50%);
+  }
+  #home .hero-text { margin-top: calc(var(--figw) / 0.86 + 1.1rem); }
+  #home .scroll-row { margin-top: 1.6rem; }
+  #home .orbit-rings {
+    left: 50%; right: auto; top: calc(6.9rem + 16.3vw);
+    width: 86vw; transform: translateX(-50%); opacity: .5;
+  }
+  #home .backdrop-word { top: 30%; opacity: .55; }
+  #home #holdBtn {
+    top: calc(7.6rem + 16.3vw + var(--figw) / 0.86 - 4.4rem);
+    bottom: auto; right: .9rem; height: 4.4rem; width: 4.4rem;
+  }
+}
+
+/* Mobile first-screen balance + Igloo pedestal (2026-12-14) */
+@media (max-width: 639px) {
+  #home { --figw: min(63vw, 255px); }
+  #home .hero-text > div > p:first-child { font-size: 1.06rem; line-height: 1.45; }
+  #home .hero-text > div > p:nth-child(2) { font-size: .95rem; margin-top: .55rem; }
+  #home .hero-ctas { flex-wrap: nowrap; margin-top: 1.15rem; gap: .6rem; }
+  #home .hero-ctas .btn {
+    flex: 1 1 0; min-height: 3.25rem; padding-inline: .5rem;
+    font-size: .85rem; text-align: center; justify-content: center;
+  }
+  #home #holdBtn { position: absolute; }
+  #home .portrait-fx::before, #home .portrait-fx::after {
+    content: ""; position: absolute; left: 50%; transform: translateX(-50%);
+    pointer-events: none; border-radius: 50%;
+  }
+  #home .portrait-fx::before {
+    bottom: -3.5%; width: 84%; height: 13%;
+    border: 1px solid rgba(125,211,252,.16);
+    background: repeating-linear-gradient(90deg, rgba(125,211,252,.10) 0 1px, transparent 1px 14px);
+    -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 98%);
+            mask-image: radial-gradient(closest-side, #000 55%, transparent 98%);
+  }
+  #home .portrait-fx::after {
+    bottom: -1.5%; width: 72%; height: 9%;
+    border: 1px solid rgba(125,211,252,.34);
+    box-shadow: 0 0 30px rgba(125,211,252,.18), inset 0 0 24px rgba(125,211,252,.10);
+  }
+}
+@media (min-width: 1024px) {
+  .portrait-fx::before {
+    content: ""; position: absolute; left: 50%; bottom: 1.5%;
+    width: 84%; height: 12%; transform: translateX(-50%);
+    border: 1px solid rgba(125,211,252,.14); border-radius: 50%;
+    background: repeating-linear-gradient(90deg, rgba(125,211,252,.09) 0 1px, transparent 1px 18px);
+    -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 98%);
+            mask-image: radial-gradient(closest-side, #000 55%, transparent 98%);
+    pointer-events: none;
+  }
+}
+
+/* --- KPR-style mobile mission-file cards (Sahed 2026-12-14) ---
+   Mobile only: single column, hairline frames, mono meta, folder-tab
+   silhouette. No blur/heavy shadow (lag-free); desktop untouched. */
+@media (max-width: 639px) {
+  #courses, #work, #journey, #certificates { padding-block: 3.25rem; }
+  #courses .course-list, #work, #certificates .cert-strip { counter-reset: kprfile; }
+
+  /* Shared mission-file card */
+  #courses .course-row,
+  #work > article,
+  #work > div > article,
+  #journey .journey-file,
+  #certificates .cert-strip > article {
+    position: relative;
+    counter-increment: kprfile;
+    margin-top: 1.9rem;
+    padding: 1.35rem 1.15rem 1.25rem;
+    border: 1px solid rgba(186,230,253,.22);
+    border-radius: 4px 14px 14px 14px;
+    background: linear-gradient(165deg, rgba(244,247,250,.06), rgba(244,247,250,.02) 55%);
+  }
+  /* Folder tab with mono meta */
+  #courses .course-row::before,
+  #work > article::before,
+  #work > div > article::before,
+  #certificates .cert-strip > article::before {
+    content: "■ FILE " counter(kprfile, decimal-leading-zero);
+    position: absolute; left: -1px; top: -1.35rem;
+    padding: .32rem .8rem .28rem;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: .6rem; letter-spacing: .24em; color: #7dd3fc;
+    border: 1px solid rgba(186,230,253,.22); border-bottom: none;
+    border-radius: 8px 10px 0 0;
+    background: rgba(16,24,38,.92);
+    white-space: nowrap;
+  }
+  /* Corner tick */
+  #courses .course-row::after,
+  #work > article::after,
+  #work > div > article::after,
+  #certificates .cert-strip > article::after {
+    content: ""; position: absolute; right: .55rem; top: .55rem;
+    width: .65rem; height: .65rem;
+    border-top: 1px solid rgba(125,211,252,.55);
+    border-right: 1px solid rgba(125,211,252,.55);
+    pointer-events: none;
+  }
+
+  /* Courses: number becomes small mono meta, title leads */
+  #courses .course-row { gap: .7rem; }
+  #courses .course-row > p:first-child {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: .72rem; letter-spacing: .3em; color: var(--color-muted);
+    -webkit-text-stroke: 0;
+  }
+  #courses .course-row h3 { font-size: 1.55rem; }
+  #courses .course-preview { border-radius: 8px; margin-bottom: .85rem; }
+  #courses .course-row .flex.flex-wrap {
+    border-top: 1px solid rgba(226,234,242,.12);
+    margin-top: .95rem; padding-top: .9rem;
+  }
+
+  /* Work */
+  #work > article { gap: 1.4rem; }
+  #work > div { margin-top: 0; }
+  #work > div > article h3 { font-size: 1.3rem; line-height: 1.2; }
+  #work video { border-radius: 8px; }
+  #work .grid.grid-cols-2 {
+    border: none; border-top: 1px solid rgba(226,234,242,.12);
+    border-radius: 0; background: transparent; padding: 1rem 0 0;
+  }
+
+  /* Journey: keep rail, file cards full width */
+  #journey .journey-track { margin-top: 2.4rem; }
+  #journey .journey-item { padding-left: 1.9rem; }
+  #journey .journey-file { margin-top: 0; }
+  #journey .space-y-8 > * + * { margin-top: 1.6rem; }
+
+  /* Certificates: horizontal strip -> single-column files */
+  #certificates .cert-strip {
+    flex-direction: column; overflow: visible;
+    gap: 0; padding-bottom: 0; margin-top: 1.2rem;
+    scroll-snap-type: none;
+  }
+  #certificates .cert-strip > article {
+    width: 100%; max-width: none; flex: none;
+    overflow: visible; padding: 0;
+  }
+  #certificates .cert-strip img {
+    height: 210px; border-radius: 4px 14px 0 0;
+  }
+  #certificates .cert-strip article > div {
+    padding: 1.05rem 1.15rem 1.2rem;
+    border-top: 1px solid rgba(226,234,242,.12);
+  }
+}
+
+/* Mobile hero v2 (Sahed): SAHED centered, bigger, edge-to-edge */
+@media (max-width: 639px) {
+  #home .hero-content { padding-top: 5.25rem; }
+  #home .eyebrow { text-align: center; justify-content: center; }
+  #home .hero-name {
+    display: flex; justify-content: space-between; align-items: baseline;
+    width: 100vw; margin-left: calc(50% - 50vw);
+    padding-inline: .35rem; font-size: 23.5vw; line-height: .9;
+    text-align: center;
+  }
+  #home { --figw: min(60vw, 245px); }
+  #home .portrait-fx, #home .hero-photo.bust-fallback {
+    top: calc(7.3rem + 21.5vw);
+  }
+  #home .orbit-rings { top: calc(6.6rem + 21.5vw); }
+  #home #holdBtn {
+    top: calc(7.3rem + 21.5vw + var(--figw) / 0.86 - 4.4rem);
+  }
+  #home .hero-text { text-align: center; }
+  #home .hero-text p { margin-inline: auto; }
+  /* Buttons: mission-file bars */
+  #home .hero-ctas { flex-direction: column; gap: .65rem; margin-top: 1.35rem; }
+  #home .hero-ctas .btn {
+    width: 100%; min-height: 3.4rem; border-radius: 4px 14px 14px 14px;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: .8rem; letter-spacing: .14em; text-transform: uppercase;
+    justify-content: space-between; padding-inline: 1.15rem;
+  }
+  #home .hero-ctas .btn::after { content: "→"; font-size: 1rem; }
+  #home .scroll-row { justify-content: center; }
+}

@@ -38,14 +38,14 @@ const journey = [
       <text><textPath href="#circ">TEACH • BUILD • LEARN • TEACH • BUILD • LEARN • </textPath></text></svg>
       <span>↓</span>
     </div>
-    <div class="relative mx-auto flex w-full shell flex-1 flex-col justify-center pb-16 pt-32 sm:pb-20">
+    <div class="hero-content relative mx-auto flex w-full shell flex-1 flex-col justify-center pb-16 pt-32 sm:pb-20">
       <p class="eyebrow hero-fade">Md Golam Rosul Khan</p>
       <h1 class="hero-name mt-2 text-[clamp(4.2rem,19.5vw,21rem)] leading-[.88]" aria-label="Sahed"><span class="letter">S</span><span class="letter">A</span><span class="letter outline">H</span><span class="letter outline">E</span><span class="letter outline">D</span></h1>
-      <div class="mt-10 max-w-2xl">
+      <div class="hero-text mt-10 max-w-2xl">
         <div>
           <p class="hero-fade max-w-2xl text-lg font-semibold leading-relaxed sm:text-2xl">Web Design &amp; Development · IT Support · Digital Marketing Trainer</p>
           <p class="hero-fade mt-3 max-w-xl leading-relaxed text-[var(--color-muted)] xl:text-lg">I teach by building — not theory alone, but real projects taken all the way to launch, like the Bogura Helpline website.</p>
-          <div class="hero-fade mt-7 flex flex-wrap gap-3">
+          <div class="hero-ctas hero-fade mt-7 flex flex-wrap gap-3">
             <a href="#courses" class="btn btn-primary magnetic">See my courses</a>
             <a href="https://wa.me/8801521404818" target="_blank" rel="noopener" class="btn btn-ghost magnetic">Message on WhatsApp</a>
           </div>
@@ -79,7 +79,7 @@ const journey = [
         <p id="speechText" aria-live="polite"></p>
         <button id="speechSkip" class="mt-2 text-xs font-bold uppercase tracking-widest text-sky-600">Skip →</button>
       </div>
-      <p class="hero-fade mt-14 flex items-center gap-3 text-xs font-bold uppercase tracking-[.25em] text-[var(--color-muted)]"><span class="scroll-cue inline-block h-8 w-px bg-[var(--color-coral)]"></span> Scroll to enter</p>
+      <p class="scroll-row hero-fade mt-14 flex items-center gap-3 text-xs font-bold uppercase tracking-[.25em] text-[var(--color-muted)]"><span class="scroll-cue inline-block h-8 w-px bg-[var(--color-coral)]"></span> Scroll to enter</p>
     </div>
   </section>
 
@@ -361,8 +361,9 @@ const journey = [
         prog = gl.createProgram()!;
         gl.attachShader(prog, compile(gl.VERTEX_SHADER, `
           attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aColor; attribute vec4 aMisc;
-          uniform float uTime, uIntro, uProg, uRot, uPoint, uAspect, uStrength, uScale;
+          uniform float uTime, uIntro, uProg, uRot, uPoint, uAspect, uStrength, uScale, uYOffset;
           uniform vec2 uMouse, uMouseVel;
+          uniform vec4 uTrail[8]; uniform float uTrailT;
           varying vec3 vColor; varying float vAlpha, vGlow;
           mat3 rotY(float a){ float c=cos(a), s=sin(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }
           mat3 rotX(float a){ float c=cos(a), s=sin(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
@@ -377,42 +378,117 @@ const journey = [
             p = rotY(local * (1.2 + drift)) * p;
             p += vec3(-.25 * drift, -.55 * drift, .3 * drift) * local;
             p.y += sin(uTime * .8 + delay * 6.28) * .006;
-            // Idle sway + drag rotation (true 3D: back of head turns into view).
-            float rot = sin(uTime * .22) * .30 + uRot;
-            mat3 R = rotY(rot) * rotX(.05 + sin(uTime * .17) * .03);
+            // Gentle idle sway only — face stays mostly front so glasses,
+            // beard and hair read at hero size; drag still rotates in 3D.
+            float rot = sin(uTime * .55) * .22 + uRot;
+            mat3 R = rotY(rot) * rotX(.03 + sin(uTime * .15) * .015);
             vec3 rp = R * p;
             vec3 rn = R * aNor;
             float persp = 1.0 / (1.0 - rp.z * .18);
             vec2 clip = vec2(rp.x * uScale / uAspect, rp.y * uScale) * persp;
-            // Cursor scatter in screen space, tangential swirl, speed glow.
+            clip.y += uYOffset;
+            // Cursor scatter: a local soft indentation (~15-20% of figure
+            // height), tangential swirl, speed glow — not an explosion.
             vec2 mClip = vec2(uMouse.x * 2.0 - 1.0, 1.0 - uMouse.y * 2.0);
             vec2 delta = (clip - mClip) * vec2(uAspect, 1.0);
             float dist = length(delta);
-            float fall = pow(smoothstep(.42, 0.0, dist), 2.0) * uStrength;
+            float fall = pow(smoothstep(.55, 0.0, dist), 1.5) * uStrength;
             vec2 dir = dist > .001 ? normalize(delta / vec2(uAspect, 1.0)) : vec2(0.0, 1.0);
             vec2 tangent = vec2(-dir.y, dir.x);
-            float wobble = .8 + .2 * sin(uTime * 7.0 + delay * 40.0);
-            clip += (dir * .13 + tangent * .075 + uMouseVel * .02) * fall * wobble;
-            vGlow = clamp(abs(fall) * 1.7, 0.0, 1.0);
-            // Normal-based ice shading: key light top-right, fresnel rim.
-            float diff = max(dot(rn, normalize(vec3(.55, .75, .65))), 0.0);
-            float fres = pow(1.0 - abs(rn.z), 2.2);
-            vec3 base = aColor * (.78 + diff * 1.25);
-            base += vec3(.55, .78, 1.0) * fres * .28;
-            base += vec3(.35, .55, .8) * max(rn.y, 0.0) * .12;
+            float wobble = .85 + .15 * sin(uTime * 7.0 + delay * 40.0);
+            float speed = clamp(length(uMouseVel), 0.0, 1.4);
+            clip += (dir * (.15 + speed * .12) + tangent * (.12 + speed * .1)
+              + uMouseVel * vec2(.09, -.09)) * fall * wobble;
+            // Wake trail: past cursor/finger positions keep pushing with a
+            // ~1s springy decay, so particles fly out along the swipe path
+            // and heal behind it (Igloo Pudgy feel), not a static dent.
+            float wakeGlow = 0.0;
+            for (int i = 0; i < 8; i++) {
+              vec4 tr = uTrail[i];
+              float age = uTrailT - tr.z;
+              if (tr.w > 0.01 && age >= 0.0 && age < 4.2) {
+                vec2 tm = vec2(tr.x * 2.0 - 1.0, 1.0 - tr.y * 2.0);
+                vec2 td = (clip - tm) * vec2(uAspect, 1.0);
+                float tdist = length(td);
+                float tfall = pow(smoothstep(.55, 0.0, tdist), 1.5)
+                  * tr.w * exp(-age * .85) * sin(min(age * 3.2, 1.57));
+                vec2 tdir = tdist > .001 ? normalize(td / vec2(uAspect, 1.0)) : vec2(0.0, 1.0);
+                vec2 ttan = vec2(-tdir.y, tdir.x);
+                clip += (tdir * .16 + ttan * .13) * tfall
+                  * (.8 + .35 * sin(uTime * 6.0 + delay * 34.0 + float(i)));
+                wakeGlow += tfall;
+              }
+            }
+            vGlow = clamp(abs(fall) * 1.5 + wakeGlow * 1.2, 0.0, 1.0);
+            // Colour-faithful shading with highlight compression: the
+            // Rodin texture blows forehead/lenses to near-white while suit
+            // and beard sit dark — compress brights, lift darks a touch,
+            // keep skin warm, only a whisper of ice fresnel on the rim.
+            float lum = dot(aColor, vec3(.333));
+            vec3 albedo = aColor * (1.28 - .5 * lum);
+            float warmth = clamp((aColor.r - aColor.b) * 4.0, 0.0, 1.0);
+            albedo = mix(albedo, albedo * vec3(1.2, .95, .78), warmth * .55);
+            // Region grading (model space): the Rodin texture bakes grey-
+            // blue shadow into the cheeks and blows the forehead out, so
+            // the face never read. Re-grade by region — warm skin modulated
+            // by the texture's own luminance (features survive), dark hair
+            // and beard, deep navy suit — with soft masks, no hard edges.
+            float faceMask = smoothstep(.21, .14, abs(aPos.x - .01))
+              * smoothstep(.26, .36, aPos.y) * smoothstep(.94, .85, aPos.y)
+              * smoothstep(.02, .35, aNor.z);
+            vec3 skin = vec3(.88, .63, .45) * (.38 + .62 * lum);
+            albedo = mix(albedo, skin, faceMask * .85);
+            float neckMask = smoothstep(.11, .07, abs(aPos.x - .01))
+              * smoothstep(.14, .22, aPos.y) * smoothstep(.38, .3, aPos.y)
+              * smoothstep(.02, .35, aNor.z);
+            albedo = mix(albedo, skin * .85, neckMask * .7);
+            float beardMask = faceMask * smoothstep(.54, .44, aPos.y)
+              * smoothstep(.52, .3, lum);
+            albedo = mix(albedo, vec3(.17, .14, .12) * (.65 + lum), beardMask * .85);
+            // Glasses band: dark frame points go near-black and (below)
+            // grow, so the frames survive among bright lens/skin points.
+            float glassesMask = faceMask * smoothstep(.57, .62, aPos.y)
+              * smoothstep(.73, .68, aPos.y) * smoothstep(.48, .24, lum);
+            albedo = mix(albedo, vec3(.05, .05, .06), glassesMask * .92);
+            float hairMask = smoothstep(.8, .87, aPos.y)
+              * smoothstep(.3, .2, abs(aPos.x - .01));
+            albedo = mix(albedo, vec3(.13, .11, .1) * (.55 + .7 * lum), hairMask * .92);
+            float suitMask = smoothstep(.3, .18, aPos.y) * smoothstep(.55, .38, lum);
+            albedo = mix(albedo, vec3(.11, .18, .34) * (.75 + lum), suitMask * .6);
+            float shirtMask = smoothstep(.3, .2, aPos.y)
+              * smoothstep(.17, .1, abs(aPos.x - .01))
+              * smoothstep(.5, .68, lum) * smoothstep(-.02, .25, aNor.z);
+            albedo = mix(albedo, vec3(.92, .95, 1.0) * (.72 + .35 * lum), shirtMask * .75);
+            float diff = max(dot(rn, normalize(vec3(.5, .65, .8))), 0.0);
+            float fres = pow(1.0 - abs(rn.z), 2.6);
+            vec3 base = albedo * (.72 + diff * .78);
+            base += vec3(.5, .72, 1.0) * fres * .17;
+            base += vec3(.3, .48, .72) * max(rn.y, 0.0) * .06;
+            // Dark face features (glasses frame, beard, hair) are a minority
+            // of points among bright skin/lens points — punch them up in
+            // size, alpha and darkness so they actually read.
+            float feature = smoothstep(.42, .16, lum) * smoothstep(.22, .38, aPos.y);
+            base *= 1.0 - feature * .45;
             vColor = base;
+            // Fade the back surface so it never clutters the face, but keep
+            // enough of it that the suit silhouette stays dense.
+            float facing = mix(.3, 1.0, smoothstep(-.5, .3, rn.z));
             float bottomFade = smoothstep(-1.0, -.55, aPos.y);
-            vAlpha = intro * (1.0 - local * .96) * (.25 + bottomFade * .75);
+            vAlpha = intro * (1.0 - local * .96) * (.45 + bottomFade * .55) * facing
+              * (1.0 + feature * .35 + glassesMask * .5);
             gl_Position = vec4(clip, -rp.z * .4, 1.0);
-            gl_PointSize = uPoint * persp * (0.75 + drift * .45) * (1.0 + vGlow * .6);
+            gl_PointSize = uPoint * persp * (0.8 + drift * .35) * (1.0 + vGlow * .25)
+              * mix(.8, 1.0, facing) * (1.0 + feature * .8 + glassesMask * 1.1);
           }`));
         gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, `
           precision mediump float; varying vec3 vColor; varying float vAlpha, vGlow;
           void main(){
             float d = length(gl_PointCoord - .5);
-            float a = smoothstep(.5, .14, d) * vAlpha;
+            // Crisp core, soft edge: overlapping points build density
+            // without turning features into mush.
+            float a = pow(smoothstep(.5, .08, d), 1.1) * vAlpha;
             if (a < .01) discard;
-            vec3 col = mix(vColor, vec3(.92, .98, 1.0), vGlow * .8);
+            vec3 col = mix(vColor, vec3(.93, .98, 1.0), vGlow * .62) * (1.0 + vGlow * .35);
             gl_FragColor = vec4(col, a);
           }`));
         gl.linkProgram(prog);
@@ -420,17 +496,22 @@ const journey = [
       } catch { showFallback(); return; }
       gl.useProgram(prog);
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+      // No depth write/test: soft round points writing depth occluded each
+      // other in draw order, punching speckle holes in the face. Back-face
+      // fading in the shader handles occlusion instead.
+      gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
       const U = (n: string) => gl.getUniformLocation(prog, n);
       const uTime = U('uTime'), uIntro = U('uIntro'), uProg = U('uProg'), uRot = U('uRot'),
         uPoint = U('uPoint'), uAspect = U('uAspect'), uStrength = U('uStrength'),
-        uScale = U('uScale'), uMouse = U('uMouse'), uMouseVel = U('uMouseVel');
+        uScale = U('uScale'), uYOffset = U('uYOffset'), uMouse = U('uMouse'), uMouseVel = U('uMouseVel'),
+        uTrail = U('uTrail[0]'), uTrailT = U('uTrailT');
       let count = 0, ready = false, visible = true, raf = 0, lastFrame = 0;
       let progTarget = 0, progCur = 0, introStart = 0;
       let mx = -2, my = -2, tx = -2, ty = -2, mvx = 0, mvy = 0;
       let strength = 0, strengthVel = 0, strengthTarget = 0;
       let dragRot = 0, dragTarget = 0, dragging = false, lastDragX = 0;
       let hostRect: DOMRect | null = null;
+      const trail = new Float32Array(32); let trailIdx = 0, lastTrail = 0;
       const bind = (name: string, arr: Float32Array, size: number) => {
         const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
         gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
@@ -443,14 +524,39 @@ const journey = [
           if (!res.ok) throw new Error('asset');
           const buf = await res.arrayBuffer();
           const total = Math.floor(buf.byteLength / 15);
-          count = isMobile ? Math.min(6000, total) : total;
           const i16 = new Int16Array(buf), u8 = new Uint8Array(buf);
+          // Stride-sample on mobile (first-N biased coverage) with a much
+          // denser set — GPU points are cheap, DPR cap stays. Then add
+          // jittered duplicate copies of face-region points so glasses,
+          // beard and hair hold up at hero size; dark face features
+          // (glasses/beard/hair) get one extra copy again.
+          const baseCount = isMobile ? Math.min(9000, total) : total;
+          const picks: Array<[number, number]> = []; // [source index, jitter]
+          for (let i = 0; i < baseCount; i++) {
+            const src = Math.floor((i * total) / baseCount);
+            picks.push([src, 0]);
+            const y = i16[(src * 15) / 2 + 1] / 32767;
+            const nz = i16[(src * 15) / 2 + 5] / 32767;
+            if (y > 0.3 && nz > 0.05) {
+              picks.push([src, 0.004]);
+              picks.push([src, 0.0016]);
+              const b = src * 15;
+              const lum = (u8[b + 12] + u8[b + 13] + u8[b + 14]) / 765;
+              if (lum < 0.38) picks.push([src, 0.0025]);
+            } else if (y <= 0.3) {
+              // Torso copy: suit/shirt surface is sparse, silhouette needs
+              // the density to read as a solid figure like Igloo's.
+              picks.push([src, 0.006]);
+            }
+          }
+          count = picks.length;
           const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3),
             col = new Float32Array(count * 3), misc = new Float32Array(count * 4);
           for (let i = 0; i < count; i++) {
-            const b = i * 15, s = b / 2;
+            const [src, jitter] = picks[i];
+            const b = src * 15, s = b / 2;
             for (let k = 0; k < 3; k++) {
-              pos[i * 3 + k] = i16[s + k] / 32767;
+              pos[i * 3 + k] = i16[s + k] / 32767 + (jitter ? (Math.random() - 0.5) * 2 * jitter : 0);
               nor[i * 3 + k] = i16[s + 3 + k] / 32767;
               col[i * 3 + k] = u8[b + 12 + k] / 255;
             }
@@ -464,7 +570,7 @@ const journey = [
       };
       const resize = () => {
         const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 1.15);
+        const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 0.75 : 1.15);
         cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
         gl.viewport(0, 0, cv.width, cv.height);
         hostRect = null;
@@ -474,13 +580,14 @@ const journey = [
         if (!ready || !visible || document.hidden) return;
         const interacting = strengthTarget > 0 || Math.abs(strength) > 0.01 || dragging ||
           Math.abs(progTarget - progCur) > 0.001 || now - introStart < 1800;
-        if (!interacting && now - lastFrame < 33) { raf = requestAnimationFrame(draw); return; }
+        if (!interacting && now - lastFrame < (isMobile ? 66 : 33)) { raf = requestAnimationFrame(draw); return; }
         lastFrame = now;
         const intro = Math.min(1, (now - introStart) / 1600);
         progCur += (progTarget - progCur) * 0.085;
         mx += (tx - mx) * 0.22; my += (ty - my) * 0.22;
         mvx *= 0.86; mvy *= 0.86;
-        strengthVel += ((strengthTarget - strength) * 0.045 - strengthVel * 0.16);
+        // Springy heal: underdamped, settles in ~1s after the cursor leaves.
+        strengthVel += ((strengthTarget - strength) * 0.028 - strengthVel * 0.11);
         strength += strengthVel;
         dragRot += (dragTarget - dragRot) * 0.08;
         const aspect = cv.width / Math.max(1, cv.height);
@@ -488,9 +595,13 @@ const journey = [
         gl.uniform1f(uTime, now / 1000); gl.uniform1f(uIntro, intro);
         gl.uniform1f(uProg, progCur); gl.uniform1f(uRot, dragRot);
         gl.uniform1f(uAspect, aspect); gl.uniform1f(uStrength, strength);
-        gl.uniform1f(uScale, 0.98);
+        // Model y spans ~[-1,1]: mobile scale must stay <1 or the head
+        // clips at the canvas top. 0.88 + slight drop = clear margin.
+        gl.uniform1f(uScale, isMobile ? 0.88 : 1.02);
+        gl.uniform1f(uYOffset, isMobile ? -0.03 : 0);
         gl.uniform2f(uMouse, mx, my); gl.uniform2f(uMouseVel, mvx, mvy);
-        gl.uniform1f(uPoint, Math.max(2.0, cv.height / (isMobile ? 250 : 285)));
+        gl.uniform4fv(uTrail, trail); gl.uniform1f(uTrailT, now / 1000);
+        gl.uniform1f(uPoint, Math.max(1.35, cv.height / (isMobile ? 92 : 210)));
         gl.drawArrays(gl.POINTS, 0, count);
         raf = requestAnimationFrame(draw);
       };
@@ -504,24 +615,61 @@ const journey = [
           mvx = Math.max(-1, Math.min(1, (x - tx) * 6)); mvy = Math.max(-1, Math.min(1, (y - ty) * 6));
           tx = x; ty = y; if (mx < -1) { mx = x; my = y; }
           strengthTarget = 1;
+          const tNow = performance.now();
+          if (tNow - lastTrail > 110) {
+            lastTrail = tNow;
+            trail.set([x, y, tNow / 1000, Math.min(1.2, 0.45 + Math.hypot(mvx, mvy))], trailIdx * 4);
+            trailIdx = (trailIdx + 1) % 8;
+          }
         } else strengthTarget = 0;
         wake();
       };
       window.addEventListener('pointermove', setPointer, { passive: true });
       window.addEventListener('pointerdown', setPointer, { passive: true });
       window.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') strengthTarget = 0; }, { passive: true });
+      // Vertical scroll takes over the touch (touch-action: pan-y) and fires
+      // pointercancel — heal the scatter instead of leaving it stuck.
+      window.addEventListener('pointercancel', () => { strengthTarget = 0; dragging = false; }, { passive: true });
       window.addEventListener('scroll', () => { hostRect = null; }, { passive: true });
-      host.style.pointerEvents = 'auto'; host.style.touchAction = 'pan-y';
-      host.addEventListener('pointerdown', (e) => { dragging = true; lastDragX = e.clientX; });
-      window.addEventListener('pointermove', (e) => {
-        if (dragging) { dragTarget = Math.max(-1.1, Math.min(1.1, dragTarget + (e.clientX - lastDragX) * 0.005)); lastDragX = e.clientX; wake(); }
-      }, { passive: true });
-      window.addEventListener('pointerup', () => { dragging = false; }, { passive: true });
+      // Finger drag ON the figure scatters like a touchpad (touch-action
+      // none only on the figure); a long vertical swipe is forwarded to
+      // page scroll, and everywhere outside the figure scroll is native.
+      host.style.pointerEvents = 'auto'; host.style.touchAction = 'none';
+      let touchMode = '', touchStartX = 0, touchStartY = 0, touchLastY = 0;
+      host.addEventListener('pointerdown', (e) => {
+        dragging = true; lastDragX = e.clientX;
+        touchMode = e.pointerType === 'mouse' ? 'mouse' : 'scatter';
+        touchStartX = e.clientX; touchStartY = e.clientY; touchLastY = e.clientY;
+        try { host.setPointerCapture(e.pointerId); } catch {}
+      });
+      host.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        if (touchMode === 'scatter') {
+          const dx = e.clientX - touchStartX, dy = e.clientY - touchStartY;
+          if (Math.abs(dy) > 72 && Math.abs(dy) > Math.abs(dx) * 1.5) {
+            touchMode = 'scroll'; strengthTarget = 0;
+            document.scrollingElement.scrollTop += -(e.clientY - touchLastY);
+          }
+        } else if (touchMode === 'scroll') {
+          document.scrollingElement.scrollTop += -(e.clientY - touchLastY);
+        }
+        touchLastY = e.clientY;
+        if (touchMode !== 'scroll') {
+          dragTarget = Math.max(-1.1, Math.min(1.1, dragTarget + (e.clientX - lastDragX) * 0.005));
+          setPointer(e);
+        }
+        lastDragX = e.clientX; wake();
+      });
+      const endTouch = () => { dragging = false; touchMode = ''; strengthTarget = 0; };
+      host.addEventListener('pointerup', endTouch);
+      host.addEventListener('pointercancel', endTouch);
       new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake(); }, { rootMargin: '80px' }).observe(host);
       document.addEventListener('visibilitychange', wake);
       let resizeT = 0;
       new ResizeObserver(() => { clearTimeout(resizeT); resizeT = setTimeout(() => { resize(); wake(); }, 160) as any; }).observe(host);
-      build();
+      // Defer fetch+parse until browser idle so first touch/scroll is never blocked.
+      if ('requestIdleCallback' in window) (window as any).requestIdleCallback(build, { timeout: isMobile ? 2500 : 1200 });
+      else setTimeout(build, isMobile ? 900 : 300);
     })();
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -560,7 +708,7 @@ const journey = [
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
         tl          .fromTo('.hero-name .letter',
             { scale: 0.92, y: -190, opacity: 0, rotateX: -38, transformOrigin: '50% 0%' },
-            { scale: 1, y: 0, opacity: 1, rotateX: 0, duration: 1.25, ease: 'elastic.out(1, .55)', stagger: 0.11 }, 0.15)
+            { scale: 1, y: 0, opacity: 1, rotateX: 0, duration: window.innerWidth < 768 ? 0.7 : 1.25, ease: window.innerWidth < 768 ? 'power3.out' : 'elastic.out(1, .55)', stagger: 0.06 }, 0.05)
           .fromTo('.hero-fade', { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.85, stagger: 0.12 }, 0.75);
       }).catch(() => {});
     }
@@ -574,7 +722,7 @@ const journey = [
           const { WebGLRenderer, Scene, FogExp2, PerspectiveCamera, BufferGeometry, BufferAttribute, Points, ShaderMaterial, PointsMaterial, Color, IcosahedronGeometry, Mesh, MeshBasicMaterial, TorusGeometry, Group, BoxGeometry, CanvasTexture, Sprite, SpriteMaterial, AdditiveBlending, Clock, Vector3 } = await import('three');
           const isMobile = window.innerWidth < 768;
           const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, stencil: false, powerPreference: 'high-performance' });
-          let pixelRatio = Math.min(window.devicePixelRatio || 1, isMobile ? 0.6 : 0.68);
+          let pixelRatio = Math.min(window.devicePixelRatio || 1, isMobile ? 0.45 : 0.68);
           renderer.setPixelRatio(pixelRatio);
           const scene = new Scene();
           scene.fog = new FogExp2(0x17181c, 0.045);
@@ -583,7 +731,7 @@ const journey = [
           camera.lookAt(0, 0.4, 0);
 
           // Particle wave floor
-          const cols = isMobile ? 48 : 88, rows = isMobile ? 24 : 38;
+          const cols = isMobile ? 34 : 88, rows = isMobile ? 16 : 38;
           const count = cols * rows;
           const pos = new Float32Array(count * 3);
           const col = new Float32Array(count * 3);
@@ -624,7 +772,7 @@ const journey = [
           scene.add(wave);
 
           // Floating dust for depth
-          const dustN = isMobile ? 90 : 240;
+          const dustN = isMobile ? 40 : 240;
           const dPos = new Float32Array(dustN * 3);
           for (let i = 0; i < dustN; i++) {
             dPos[i * 3] = (Math.random() - 0.5) * 22;
@@ -661,7 +809,7 @@ const journey = [
           scene.add(ring);
           // Orbiting blocks around the planet core
           const blocks = new Group();
-          for (let i = 0; i < (isMobile ? 6 : 12); i++) {
+          for (let i = 0; i < (isMobile ? 3 : 12); i++) {
             const b = new Mesh(new BoxGeometry(0.09, 0.09, 0.09),
               new MeshBasicMaterial({ color: i % 3 ? 0x7dd3fc : 0xf6f1e9, transparent: true, opacity: 0.85 }));
             const a = (i / 22) * Math.PI * 2, r = 2.5 + Math.random() * 0.7;
@@ -677,7 +825,7 @@ const journey = [
           grad.addColorStop(0, 'rgba(125,211,252,.55)'); grad.addColorStop(1, 'rgba(125,211,252,0)');
           nx.fillStyle = grad; nx.fillRect(0, 0, 128, 128);
           const nebTex = new CanvasTexture(nc);
-          [[-7,4,-4,8],[6.5,3.4,-5,9]].forEach(([x,y,z,sc]) => {
+          (isMobile ? [[6.5,3.4,-5,9]] : [[-7,4,-4,8],[6.5,3.4,-5,9]]).forEach(([x,y,z,sc]) => {
             const sp = new Sprite(new SpriteMaterial({ map: nebTex, transparent: true, opacity: 0.14, depthWrite: false, blending: AdditiveBlending }));
             sp.position.set(x, y, z); sp.scale.setScalar(sc); scene.add(sp);
           });
@@ -711,7 +859,7 @@ const journey = [
           }, { passive: true });
           // Distant planets the scroll journey passes
           const farPlanets = new Group();
-          [[7.5,2.5,-14,1.1],[-9,-1,-20,1.7],[5,-3,-27,2.3],[-6,4,-34,1.4]].forEach(([x,y,z,r],idx) => {
+          (isMobile ? [[7.5,2.5,-14,1.1],[-9,-1,-20,1.7]] : [[7.5,2.5,-14,1.1],[-9,-1,-20,1.7],[5,-3,-27,2.3],[-6,4,-34,1.4]]).forEach(([x,y,z,r],idx) => {
             const pl = new Mesh(new IcosahedronGeometry(r,1),
               new MeshBasicMaterial({ color: idx%2?0x2dd4bf:0x7dd3fc, wireframe:true, transparent:true, opacity:.22 }));
             pl.position.set(x,y,z); farPlanets.add(pl);
@@ -722,13 +870,13 @@ const journey = [
           const tick = () => {
             raf = requestAnimationFrame(tick);
             if (!visible || document.hidden) { lastT = performance.now(); return; }
-            if (performance.now() - lastRender < 42) return;
+            if (performance.now() - lastRender < (isMobile ? 80 : 42)) return;
             lastRender = performance.now();
             const nowT = performance.now();
             frameEma = frameEma * 0.95 + Math.min(100, nowT - lastT) * 0.05; lastT = nowT;
             if (++frameCount % 120 === 0) {
-              if (frameEma > 24 && pixelRatio > 0.55) { pixelRatio = Math.max(0.55, pixelRatio - 0.15); renderer.setPixelRatio(pixelRatio); resize(); }
-              else if (frameEma < 12 && pixelRatio < Math.min(window.devicePixelRatio || 1, isMobile ? 0.6 : 0.68)) { pixelRatio = Math.min(pixelRatio + 0.08, isMobile ? 0.6 : 0.68); renderer.setPixelRatio(pixelRatio); resize(); }
+              if (frameEma > 24 && pixelRatio > 0.35) { pixelRatio = Math.max(0.35, pixelRatio - 0.1); renderer.setPixelRatio(pixelRatio); resize(); }
+              else if (frameEma < 12 && pixelRatio < Math.min(window.devicePixelRatio || 1, isMobile ? 0.45 : 0.68)) { pixelRatio = Math.min(pixelRatio + 0.08, isMobile ? 0.45 : 0.68); renderer.setPixelRatio(pixelRatio); resize(); }
             }
             const t = clock.getElapsedTime();
             mx += (tx - mx) * 0.045; my += (ty - my) * 0.045;
@@ -756,8 +904,8 @@ const journey = [
           window.addEventListener('pagehide', () => cancelAnimationFrame(raf), { once: true });
         } catch { /* hero still looks fine without WebGL */ }
       };
-      if ('requestIdleCallback' in window) (window as any).requestIdleCallback(start, { timeout: 1500 });
-      else setTimeout(start, 500);
+      if ('requestIdleCallback' in window) (window as any).requestIdleCallback(start, { timeout: window.innerWidth < 768 ? 4000 : 1500 });
+      else setTimeout(start, window.innerWidth < 768 ? 1800 : 500);
     }
   </script>
 </Layout>
