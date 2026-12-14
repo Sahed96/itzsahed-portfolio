@@ -118,15 +118,11 @@ export default function Home() {
           y: () => { const d = document.querySelector(".letter-d")!.getBoundingClientRect(); return window.innerHeight / 2 - (d.top + d.height / 2); },
           scale: 1.2, duration: 1, ease: "sine.inOut",
         }, 0.3)
-        // Single bold D itself morphs smoothly into O (no double/extrude layer)
-        .to(".d-outer", { attr: { d: "M27,16 C34,9 42,6 50,6 C72,6 88,26 88,50 C88,74 72,94 50,94 C42,94 34,91 27,84 C18,75 12,63 12,50 C12,37 18,25 27,16 Z" }, duration: 0.7, ease: "sine.inOut" }, 1.2)
-        .to(".d-inner", { attr: { d: "M38,31 C42,28 46,27 50,27 C63,27 71,37 71,50 C71,63 63,73 50,73 C46,73 42,72 38,69 C33,64 30,57 30,50 C30,43 33,36 38,31 Z" }, duration: 0.7, ease: "sine.inOut" }, 1.2)
-        // Ring grows while the next section (About) is already visible inside it
-        .fromTo(".aperture", { clipPath: "circle(0% at 50% 50%)", opacity: 1 }, { clipPath: "circle(82% at 50% 50%)", duration: 1.05, ease: "sine.inOut" }, 1.75)
-        .fromTo(".aperture-inner", { scale: 0.9, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 1.05, ease: "sine.inOut" }, 1.75)
-        .to(".d-inner", { opacity: 0, duration: 0.4, ease: "none" }, 1.75)
-        .to(".letter-d", { scale: 8, duration: 1.05, ease: "sine.inOut" }, 1.75)
-        .to(".letter-d", { opacity: 0, duration: 0.3, ease: "none" }, 2.55);
+        // 3D D travels to centre; aperture circle then opens from centre
+        // with About already visible inside it (Sahed accepted this flow)
+        .fromTo(".aperture", { clipPath: "circle(0% at 50% 50%)", opacity: 1 }, { clipPath: "circle(82% at 50% 50%)", duration: 1.05, ease: "sine.inOut" }, 1.45)
+        .fromTo(".aperture-inner", { scale: 0.9, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 1.05, ease: "sine.inOut" }, 1.45)
+        .to(".letter-d", { scale: 1.9, opacity: 0, duration: 0.85, ease: "sine.inOut" }, 1.45);
       gsap.utils.toArray<HTMLElement>(".reveal").forEach((el) => {
         gsap.fromTo(el, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
       });
@@ -166,11 +162,11 @@ export default function Home() {
       <section className="hero relative h-[100svh] overflow-hidden">
         <div className="hero-photo absolute inset-0">
           <div className="hero-stars absolute inset-0 bg-[radial-gradient(1100px_600px_at_18%_20%,rgba(56,189,248,.16),transparent_60%),radial-gradient(900px_700px_at_85%_85%,rgba(37,99,235,.18),transparent_60%),linear-gradient(180deg,#0a1420,#070b12)]" />
-          <div className="absolute bottom-0 right-[1%] top-[7%] hidden w-[40%] sm:block lg:w-[38%] [mask-image:radial-gradient(ellipse_68%_86%_at_50%_48%,black_54%,transparent_92%)]">
+          <div className="absolute bottom-0 right-0 top-[4%] hidden w-[50%] sm:block lg:w-[50%] [mask-image:radial-gradient(ellipse_68%_86%_at_50%_48%,black_54%,transparent_92%)]">
             {desktop && <DitherVeil src="/images/sahed-full.jpg" fit="contain" pattern="floyd" pixelSize={2} inkColor="#0a1420" paperColor="#e8f4ff" revealRadius={240} softness={0.6} linger={1.2} palette="duotone" levels={3} contrast={1.08} rimColor="#7dd3fc" rim={0.35} clickBurst />}
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/sahed-full.jpg" alt="Md Golam Rosul Khan" className="absolute bottom-0 right-0 top-[7%] h-[93%] w-full object-cover object-[50%_12%] opacity-70 [mask-image:linear-gradient(to_bottom,black_88%,transparent)] sm:hidden" />
+          <img src="/images/sahed-full.jpg" alt="Md Golam Rosul Khan" className="absolute bottom-0 right-0 top-[7%] h-[93%] w-full object-cover object-[32%_12%] opacity-70 [mask-image:linear-gradient(to_bottom,black_88%,transparent)] sm:hidden" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070b12] via-[#070b12]/40 to-transparent sm:via-[#070b12]/25" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070b12] via-transparent to-[#070b12]/35" />
         </div>
@@ -180,18 +176,15 @@ export default function Home() {
           <h1 className="hero-name font-display origin-left leading-[0.92] tracking-[-0.02em]" aria-label="SAHED">
             <span className="letter-sahe inline-block"><span className="spring-letter inline-block">S</span></span><span className="letter-sahe inline-block"><span className="spring-letter inline-block">A</span></span>
             <span className="letter-sahe outline-text inline-block"><span className="spring-letter inline-block">H</span></span><span className="letter-sahe outline-text inline-block"><span className="spring-letter inline-block">E</span></span>
-            <span className="letter-d inline-block align-baseline" role="img" aria-label="D"><span className="spring-letter inline-block"><svg viewBox="0 0 100 100" className="block h-[0.86em] w-[0.76em] translate-y-[0.06em]" fill="none" stroke="#bfe6ff" strokeWidth="7" strokeLinejoin="round">
-              <path className="d-outer" fill="rgba(191,230,255,0.08)" d="M16,8 C28,8 40,8 50,8 C72,8 86,26 86,50 C86,74 72,92 50,92 C40,92 28,92 16,92 C16,78 16,64 16,50 C16,36 16,22 16,8 Z" />
-              <path className="d-inner" d="M36,30 C41,30 46,30 50,30 C62,30 68,39 68,50 C68,61 62,70 50,70 C46,70 41,70 36,70 C36,63 36,57 36,50 C36,43 36,37 36,30 Z" />
-            </svg></span></span>
+            <span className="letter-d outline-text inline-block"><span className="spring-letter inline-block">D</span></span>
           </h1>
           <div className="hero-sub mt-3 max-w-xl">
             <p className="text-lg text-sky-100/90 sm:text-xl">IT Trainer — Web Design &amp; Development, IT Support, Digital Marketing.</p>
             <p className="font-serif-i mt-1 text-sky-200/80">200+ students trained, learning by doing.</p>
           </div>
           <div className="hero-cta pointer-events-auto mt-6 flex w-fit flex-wrap gap-3">
-            <button onClick={() => go("#courses")} className="rounded-full bg-sky-300 px-7 py-3.5 font-grotesk font-bold text-[#071018]">See my courses</button>
-            <a href={WA} target="_blank" rel="noreferrer" className="glass rounded-full px-7 py-3.5 font-grotesk">Message on WhatsApp</a>
+            <button onClick={() => go("#courses")} className="rounded-full bg-sky-300 px-5 py-3.5 font-grotesk font-bold text-[#071018] sm:px-7">See my courses</button>
+            <a href={WA} target="_blank" rel="noreferrer" className="glass rounded-full px-5 py-3.5 font-grotesk sm:px-7">Message on WhatsApp</a>
           </div>
         </div>
         <div className="aperture pointer-events-none absolute inset-0 z-[5] overflow-hidden bg-[radial-gradient(900px_600px_at_50%_40%,rgba(56,189,248,.18),transparent_60%),linear-gradient(180deg,#0a1420,#070b12)] opacity-0" style={{ clipPath: "circle(0% at 50% 50%)" }}>
