@@ -60,12 +60,14 @@ export default function Home() {
   const root = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState(false);
   const [desktop, setDesktop] = useState(false);
+  const [webgl, setWebgl] = useState(false);
   const [sent, setSent] = useState(false);
   const [top, setTop] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px) and (pointer: fine)");
     setDesktop(mq.matches);
+    try { setWebgl(!!document.createElement("canvas").getContext("webgl2")); } catch { setWebgl(false); }
     const onScroll = () => setTop(window.scrollY > 900);
     window.addEventListener("scroll", onScroll, { passive: true });
     gsap.registerPlugin(ScrollTrigger);
@@ -88,17 +90,17 @@ export default function Home() {
         const vx = e.clientX - pmx, vy = e.clientY - pmy; pmx = e.clientX; pmy = e.clientY;
         letters.forEach((el, i) => { const r = el.getBoundingClientRect();
           const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
-          const f = Math.max(0, 1 - d / 420);
-          state[i].vx += vx * 0.028 * f; state[i].vy += vy * 0.028 * f; });
+          const f = Math.max(0, 1 - d / 560);
+          state[i].vx += vx * 0.075 * f; state[i].vy += vy * 0.075 * f; });
       };
       window.addEventListener("pointermove", onMove, { passive: true });
       springTick = () => {
         const t = (performance.now() - t0) / 1000;
         letters.forEach((el, i) => { const st = state[i];
-          st.vx += -st.x * 0.055; st.vy += -st.y * 0.055; st.vx *= 0.86; st.vy *= 0.86;
+          st.vx += -st.x * 0.016; st.vy += -st.y * 0.016; st.vx *= 0.93; st.vy *= 0.93;
           st.x += st.vx; st.y += st.vy;
-          const wave = Math.sin(t * 2.1 + i * 0.85) * (el.classList.contains("logo-letter") ? 1.6 : 5);
-          el.style.transform = `translate(${st.x.toFixed(2)}px,${(st.y + wave).toFixed(2)}px) rotate(${(st.x * 0.14).toFixed(2)}deg)`;
+          const wave = Math.sin(t * 1.7 + i * 0.85) * (el.classList.contains("logo-letter") ? 2.4 : 9);
+          el.style.transform = `translate(${st.x.toFixed(2)}px,${(st.y + wave).toFixed(2)}px) rotate(${(st.x * 0.32).toFixed(2)}deg)`;
         });
       };
       gsap.ticker.add(springTick);
@@ -162,8 +164,8 @@ export default function Home() {
       <section className="hero relative h-[100svh] overflow-hidden">
         <div className="hero-photo absolute inset-0">
           <div className="hero-stars absolute inset-0 bg-[radial-gradient(1100px_600px_at_18%_20%,rgba(56,189,248,.16),transparent_60%),radial-gradient(900px_700px_at_85%_85%,rgba(37,99,235,.18),transparent_60%),linear-gradient(180deg,#0a1420,#070b12)]" />
-          <div className="absolute bottom-0 right-0 top-[4%] hidden w-[50%] sm:block lg:w-[50%] [mask-image:radial-gradient(ellipse_68%_86%_at_50%_48%,black_54%,transparent_92%)]">
-            {desktop && <DitherVeil src="/images/sahed-full.jpg" fit="contain" pattern="floyd" pixelSize={2} inkColor="#0a1420" paperColor="#e8f4ff" revealRadius={240} softness={0.6} linger={1.2} palette="duotone" levels={3} contrast={1.08} rimColor="#7dd3fc" rim={0.35} clickBurst />}
+          <div className="absolute bottom-0 right-0 top-[4%] hidden w-[50%] sm:block lg:w-[50%] [mask-image:radial-gradient(ellipse_52%_88%_at_50%_46%,black_62%,transparent_88%)]">
+            {desktop && <DitherVeil src="/images/sahed-full.jpg" fit="contain" pattern="floyd" pixelSize={2} inkColor="#0a1420" paperColor="#e8f4ff" revealRadius={240} softness={0.6} linger={1.2} palette="duotone" levels={3} contrast={1.3} brightness={-0.075} rimColor="#7dd3fc" rim={0.35} clickBurst />}
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/sahed-full.jpg" alt="Md Golam Rosul Khan" className="absolute bottom-0 right-0 top-[7%] h-[93%] w-full object-cover object-[32%_12%] opacity-70 [mask-image:linear-gradient(to_bottom,black_88%,transparent)] sm:hidden" />
@@ -284,11 +286,12 @@ export default function Home() {
       <section id="students" className="relative overflow-hidden py-24">{desktop && <SectionBg color="#2dd4bf" secondary="#0f766e" />}<div className="relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="reveal font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 06 — My students</p>
         <h2 className="reveal mt-4 text-4xl font-bold sm:text-6xl">Learning by doing</h2>
-        <div className="reveal relative mt-10 h-[420px] overflow-hidden rounded-3xl">
-          <div className="absolute inset-0 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {training.map((t) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={t.src} src={t.src} alt={t.alt} className="h-full w-full object-cover" />)}
-          </div>
-          {desktop && <div className="absolute inset-0"><FlexCarousel items={training} preset="liquid" captions focusOnClick gap={12} /></div>}
+        <div className="reveal relative mt-10 h-[340px] overflow-hidden rounded-3xl sm:h-[420px]">
+          {desktop && webgl ? <FlexCarousel items={training} preset="liquid" captions focusOnClick gap={12} /> : (
+            <div className="flex h-full snap-x snap-mandatory gap-3 overflow-x-auto">
+              {training.map((t) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={t.src} src={t.src} alt={t.alt} className="h-full w-[82%] shrink-0 snap-center rounded-3xl object-cover" />)}
+            </div>
+          )}
         </div>
         <p className="mt-4 text-sm text-sky-100/60">Real class moments — hover or tap a panel.</p>
       </div>
