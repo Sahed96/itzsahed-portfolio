@@ -414,19 +414,21 @@ export default function Home() {
             <div className="reveal space-y-3">
               <figure className="group relative w-full overflow-hidden rounded-3xl border border-sky-200/15">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/images/training/class-teaching.jpg" alt="Sahed teaching in the classroom" className="aspect-[900/620] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                <img src="/images/training/about-teaching-projector.jpg" alt="Sahed teaching with a projector in class" className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
                 <figcaption className="glass absolute bottom-3 left-3 rounded-full px-4 py-1.5 text-xs">Teaching in class · Bogura</figcaption>
                 <span aria-hidden="true" className="absolute right-4 top-4 text-sky-200/70">✦</span>
               </figure>
               <div className="grid grid-cols-2 gap-3">
-                <figure className="group relative overflow-hidden rounded-3xl border border-sky-200/15">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/images/training/class-wide.jpg" alt="Sahed presenting to students in class" className="aspect-[900/620] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
-                  <figcaption className="glass absolute bottom-2 left-2 rounded-full px-3 py-1 text-[11px]">With my students</figcaption>
-                </figure>
-                <div className="grid aspect-[900/620] place-items-center rounded-3xl border border-dashed border-sky-200/25 bg-sky-200/[0.03] px-3 text-center">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-sky-200/50">Training photo<br /><span className="normal-case tracking-normal">coming soon</span></p>
-                </div>
+                {[
+                  ["/images/training/about-class-standing.jpg", "Sahed standing with students in class", "With my students"],
+                  ["/images/training/about-class-wide.jpg", "Sahed in a full computer class", "In the classroom"],
+                ].map(([src, alt, label]) => (
+                  <figure key={src} className="group relative overflow-hidden rounded-3xl border border-sky-200/15">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={alt} className="aspect-[3/4] w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]" />
+                    <figcaption className="glass absolute bottom-2 left-2 rounded-full px-3 py-1 text-[11px]">{label}</figcaption>
+                  </figure>
+                ))}
               </div>
             </div>
           </div>
