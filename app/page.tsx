@@ -9,7 +9,8 @@ const GhostFibers = dynamic(() => import("@/components/reactbits/GhostFibers"), 
 const FlexCarousel = dynamic(() => import("@/components/reactbits/FlexCarousel"), { ssr: false });
 const HoloCard = dynamic(() => import("@/components/reactbits/HoloCard"), { ssr: false });
 const CrystalizedBall = dynamic(() => import("@/components/reactbits/CrystalizedBall"), { ssr: false });
-const HalftoneReveal = dynamic(() => import("@/components/reactbits/HalftoneReveal"), { ssr: false });
+const DitherVeil = dynamic(() => import("@/components/reactbits/DitherVeil"), { ssr: false });
+const TargetCursor = dynamic(() => import("@/components/reactbits/TargetCursor"), { ssr: false });
 
 const WA = "https://wa.me/8801521404818";
 const courses: [string, string, string, string[]][] = [
@@ -92,25 +93,56 @@ export default function Home() {
       const loop = (t: number) => { lenis?.raf(t); raf = requestAnimationFrame(loop); };
       raf = requestAnimationFrame(loop);
     }
+    // Spring-wave name letters: idle wave + mouse-velocity impulse, elastic settle.
+    // Runs on inner spans so the scroll timeline (outer spans) never fights it.
+    let springTick: (() => void) | null = null;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const letters = gsap.utils.toArray<HTMLElement>(".spring-letter, .logo-letter");
+      const state = letters.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 }));
+      let pmx = 0, pmy = 0, t0 = performance.now();
+      const onMove = (e: PointerEvent) => {
+        const vx = e.clientX - pmx, vy = e.clientY - pmy; pmx = e.clientX; pmy = e.clientY;
+        letters.forEach((el, i) => { const r = el.getBoundingClientRect();
+          const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+          const f = Math.max(0, 1 - d / 420);
+          state[i].vx += vx * 0.028 * f; state[i].vy += vy * 0.028 * f; });
+      };
+      window.addEventListener("pointermove", onMove, { passive: true });
+      springTick = () => {
+        const t = (performance.now() - t0) / 1000;
+        letters.forEach((el, i) => { const st = state[i];
+          st.vx += -st.x * 0.055; st.vy += -st.y * 0.055; st.vx *= 0.86; st.vy *= 0.86;
+          st.x += st.vx; st.y += st.vy;
+          const wave = Math.sin(t * 2.1 + i * 0.85) * (el.classList.contains("logo-letter") ? 1.6 : 5);
+          el.style.transform = `translate(${st.x.toFixed(2)}px,${(st.y + wave).toFixed(2)}px) rotate(${(st.x * 0.14).toFixed(2)}deg)`;
+        });
+      };
+      gsap.ticker.add(springTick);
+      (window as unknown as { __springCleanup?: () => void }).__springCleanup = () => window.removeEventListener("pointermove", onMove);
+    }
     const ctx = gsap.context(() => {
       // Sadid-style pinned hero: photo fades, SAHE splits away, D -> O ring, aperture opens
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: ".hero", start: "top top", end: "+=160%", pin: true, scrub: 0.6, anticipatePin: 1 },
+        scrollTrigger: { trigger: ".hero", start: "top top", end: "+=160%", pin: true, scrub: 0.85, anticipatePin: 1 },
       });
-      tl.to(".hero-photo", { opacity: 0.08, scale: 1.06, filter: "blur(6px)", duration: 1, ease: "none" }, 0)
+      tl.to(".hero-photo", { opacity: 0.08, scale: 1.05, filter: "blur(6px)", duration: 1, ease: "none" }, 0)
         .to(".hero-sub", { opacity: 0, y: -30, duration: 0.5, ease: "none" }, 0)
         .to(".hero-cta", { opacity: 0, y: 30, duration: 0.5, ease: "none" }, 0)
-        .to(".letter-sahe", { x: () => -window.innerWidth * 0.45, opacity: 0, rotate: -6, stagger: 0.06, duration: 1, ease: "power1.in" }, 0.35)
+        .to(".letter-sahe", { x: () => -window.innerWidth * 0.45, opacity: 0, rotate: -6, stagger: 0.06, duration: 1, ease: "power1.in" }, 0.3)
         .to(".letter-d", {
           x: () => { const d = document.querySelector(".letter-d")!.getBoundingClientRect(); return window.innerWidth / 2 - (d.left + d.width / 2); },
           y: () => { const d = document.querySelector(".letter-d")!.getBoundingClientRect(); return window.innerHeight / 2 - (d.top + d.height / 2); },
-          scale: 1.15, duration: 1, ease: "power1.inOut",
-        }, 0.35)
-        .to(".d-outer", { attr: { d: "M50,5 C75,5 92,22 92,50 C92,78 75,95 50,95 C25,95 8,78 8,50 C8,22 25,5 40,5 C43,5 47,5 50,5 Z" }, duration: 0.55, ease: "power1.inOut" }, 1.35)
-        .to(".d-inner", { attr: { d: "M50,28 C63,28 72,37 72,50 C72,63 63,72 50,72 C37,72 28,63 28,50 C28,37 37,28 43,28 C45,28 48,28 50,28 Z" }, duration: 0.55, ease: "power1.inOut" }, 1.35)
-        .to(".letter-d", { scale: 9, opacity: 0, duration: 0.9, ease: "power2.in" }, 1.95)
-        .fromTo(".aperture", { clipPath: "circle(0% at 50% 50%)", opacity: 1 }, { clipPath: "circle(85% at 50% 50%)", duration: 0.9, ease: "power2.in" }, 1.85)
-        .to(".aperture", { opacity: 0, duration: 0.2 }, 2.75);
+          scale: 1.2, duration: 1, ease: "sine.inOut",
+        }, 0.3)
+        // D itself morphs into O: identical segment counts, symmetric control points
+        .to(".d-outer", { attr: { d: "M50,5 C75,5 92,22 92,50 C92,78 75,95 50,95 C25,95 8,78 8,50 C8,22 25,5 50,5 Z" }, duration: 0.7, ease: "sine.inOut" }, 1.2)
+        .to(".d-inner", { attr: { d: "M50,28 C63,28 72,37 72,50 C72,63 63,72 50,72 C37,72 28,63 28,50 C28,37 37,28 50,28 Z" }, duration: 0.7, ease: "sine.inOut" }, 1.2)
+        // Ring grows while the next section (About) is already visible inside it
+        .fromTo(".aperture", { clipPath: "circle(0% at 50% 50%)", opacity: 1 }, { clipPath: "circle(82% at 50% 50%)", duration: 1.05, ease: "sine.inOut" }, 1.75)
+        .fromTo(".aperture-inner", { scale: 0.9, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 1.05, ease: "sine.inOut" }, 1.75)
+        .to(".d-inner", { opacity: 0, duration: 0.4, ease: "none" }, 1.75)
+        .to(".letter-d", { scale: 8, duration: 1.05, ease: "sine.inOut" }, 1.75)
+        .to(".letter-d", { opacity: 0, duration: 0.3, ease: "none" }, 2.55);
       // KPR card-flip world transitions: card flips open, world rises, title lands.
       // Transform/opacity only, scrubbed both ways, no pin (mobile stays smooth).
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -137,13 +169,14 @@ export default function Home() {
         gsap.fromTo(el, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
       });
     }, root);
-    return () => { ctx.revert(); cancelAnimationFrame(raf); lenis?.destroy(); window.removeEventListener("scroll", onScroll); };
+    return () => { if (springTick) gsap.ticker.remove(springTick); (window as unknown as { __springCleanup?: () => void }).__springCleanup?.(); ctx.revert(); cancelAnimationFrame(raf); lenis?.destroy(); window.removeEventListener("scroll", onScroll); };
   }, []);
 
   const go = (id: string) => { setMenu(false); document.querySelector(id)?.scrollIntoView({ behavior: "smooth" }); };
 
   return (
     <div ref={root} className="relative">
+      {desktop && <TargetCursor />}
       {/* HUD */}
       <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-3 sm:px-8">
         <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="glass flex items-center gap-2 rounded-full py-1 pl-1 pr-4 backdrop-blur-md">
@@ -153,7 +186,7 @@ export default function Home() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/sahed-avatar.jpg" alt="Sahed" className="absolute inset-[3px] h-[34px] w-[34px] rounded-full object-cover" />
           </span>
-          <span className="logo-word font-grotesk text-sm font-bold tracking-wide">SAHED.</span>
+          <span className="logo-word font-grotesk text-sm font-bold tracking-wide" aria-label="SAHED.">{"SAHED.".split("").map((c, i) => <span key={i} className="logo-letter inline-block">{c}</span>)}</span>
         </button>
         <button onClick={() => setMenu(true)} className="glass rounded-full px-5 py-2.5 font-grotesk text-sm backdrop-blur-md">Menu ☰</button>
       </header>
@@ -171,21 +204,21 @@ export default function Home() {
       <section className="hero relative h-[100svh] overflow-hidden">
         <div className="hero-photo absolute inset-0">
           <div className="hero-stars absolute inset-0 bg-[radial-gradient(1100px_600px_at_18%_20%,rgba(56,189,248,.16),transparent_60%),radial-gradient(900px_700px_at_85%_85%,rgba(37,99,235,.18),transparent_60%),linear-gradient(180deg,#0a1420,#070b12)]" />
-          <div className="absolute inset-y-0 right-0 hidden w-[60%] sm:block lg:w-[56%] [mask-image:linear-gradient(to_right,transparent,black_18%)]">
-            {desktop && <HalftoneReveal src="/images/sahed-full.jpg" fit="cover" mode="color" inkColor="#0a1420" accentColor="#7dd3fc" paperColor="#070b12" cellSize={4} angle={45} revealRadius={260} clickBurst />}
+          <div className="absolute bottom-0 right-[-4%] top-[9%] hidden w-[54%] sm:block lg:w-[52%] [mask-image:linear-gradient(to_right,transparent,black_14%)]">
+            {desktop && <DitherVeil src="/images/sahed-full.jpg" fit="contain" pattern="floyd" pixelSize={2} inkColor="#0a1420" paperColor="#e8f4ff" revealRadius={240} softness={0.6} linger={1.2} palette="duotone" levels={3} contrast={1.08} rimColor="#7dd3fc" rim={0.35} clickBurst />}
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/sahed-full.jpg" alt="Md Golam Rosul Khan" className="absolute inset-y-0 right-0 h-full w-full object-cover object-[50%_6%] opacity-70 [mask-image:linear-gradient(to_bottom,black_88%,transparent)] sm:hidden" />
+          <img src="/images/sahed-full.jpg" alt="Md Golam Rosul Khan" className="absolute bottom-0 right-0 top-[7%] h-[93%] w-full object-cover object-[50%_12%] opacity-70 [mask-image:linear-gradient(to_bottom,black_88%,transparent)] sm:hidden" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#070b12] via-[#070b12]/40 to-transparent sm:via-[#070b12]/25" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#070b12] via-transparent to-[#070b12]/35" />
         </div>
-        <p className="hero-sub absolute left-4 top-24 z-10 font-grotesk text-[11px] uppercase leading-loose tracking-[0.45em] text-sky-300 sm:left-8 sm:top-28 sm:text-sm lg:left-12">Md Golam Rosul Khan<br />Bogura, Bangladesh</p>
+        <p className="hero-sub absolute left-4 top-[19%] z-10 font-grotesk text-[11px] uppercase leading-loose tracking-[0.45em] text-sky-300 sm:left-8 sm:top-[20%] sm:text-sm lg:left-12">Md Golam Rosul Khan<br />Bogura, Bangladesh</p>
         <p className="absolute right-3 top-1/2 hidden -translate-y-1/2 rotate-90 font-grotesk text-xs tracking-[0.6em] text-sky-200/50 md:block">TRAINER</p>
-        <div className="relative z-10 flex h-full w-full flex-col justify-end px-4 pb-9 sm:px-8 lg:px-12">
+        <div className="relative z-10 flex h-full w-full flex-col justify-end px-4 pb-14 sm:px-8 lg:px-12">
           <h1 className="hero-name font-display w-full origin-left leading-[0.92] tracking-[-0.02em] lg:scale-x-[1.14]" aria-label="SAHED">
-            <span className="letter-sahe inline-block">S</span><span className="letter-sahe inline-block">A</span>
-            <span className="letter-sahe outline-text inline-block">H</span><span className="letter-sahe outline-text inline-block">E</span>
-            <span className="letter-d inline-block align-baseline" role="img" aria-label="D"><svg viewBox="0 0 100 100" className="block h-[0.94em] w-[0.82em] translate-y-[0.07em]" fill="rgba(191,230,255,0.07)" stroke="#bfe6ff" strokeWidth="3.2"><path className="d-outer" d="M50,5 C75,5 92,22 92,50 C92,78 75,95 50,95 C40,95 28,95 18,95 C18,65 18,35 18,5 C28,5 40,5 50,5 Z" /><path className="d-inner" d="M50,28 C63,28 72,37 72,50 C72,63 63,72 50,72 C45,72 40,72 36,72 C36,57 36,43 36,28 C40,28 45,28 50,28 Z" /></svg></span>
+            <span className="letter-sahe inline-block"><span className="spring-letter inline-block">S</span></span><span className="letter-sahe inline-block"><span className="spring-letter inline-block">A</span></span>
+            <span className="letter-sahe outline-text inline-block"><span className="spring-letter inline-block">H</span></span><span className="letter-sahe outline-text inline-block"><span className="spring-letter inline-block">E</span></span>
+            <span className="letter-d inline-block align-baseline" role="img" aria-label="D"><svg viewBox="0 0 100 100" className="block h-[0.94em] w-[0.82em] translate-y-[0.07em]" fill="rgba(191,230,255,0.07)" stroke="#bfe6ff" strokeWidth="3.2"><path className="d-outer" d="M50,5 C75,5 92,22 92,50 C92,78 75,95 50,95 C38,95 26,95 18,92 C14,62 14,38 18,8 C26,5 38,5 50,5 Z" /><path className="d-inner" d="M50,28 C63,28 72,37 72,50 C72,63 63,72 50,72 C44,72 39,72 36,71 C34,56 34,44 36,29 C39,28 44,28 50,28 Z" /></svg></span>
           </h1>
           <div className="hero-sub mt-3 max-w-xl">
             <p className="text-lg text-sky-100/90 sm:text-xl">IT Trainer — Web Design &amp; Development, IT Support, Digital Marketing.</p>
@@ -196,7 +229,12 @@ export default function Home() {
             <a href={WA} target="_blank" rel="noreferrer" className="glass rounded-full px-7 py-3.5 font-grotesk">Message on WhatsApp</a>
           </div>
         </div>
-        <div className="aperture pointer-events-none absolute inset-0 z-10 bg-[#0a1420] opacity-0" style={{ clipPath: "circle(0% at 50% 50%)" }} />
+        <div className="aperture pointer-events-none absolute inset-0 z-[5] overflow-hidden bg-[radial-gradient(900px_600px_at_50%_40%,rgba(56,189,248,.18),transparent_60%),linear-gradient(180deg,#0a1420,#070b12)] opacity-0" style={{ clipPath: "circle(0% at 50% 50%)" }}>
+          <div className="aperture-inner flex h-full flex-col items-center justify-center px-6 text-center">
+            <p className="font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 01 — About</p>
+            <p className="mt-4 max-w-3xl text-4xl font-bold leading-tight sm:text-6xl">I teach people to <span className="font-serif-i text-sky-300">build</span> with computers — patiently, practically.</p>
+          </div>
+        </div>
         <p className="absolute bottom-4 right-6 z-10 font-grotesk text-[11px] tracking-[0.4em] text-sky-200/60">SCROLL ↓</p>
       </section>
 
