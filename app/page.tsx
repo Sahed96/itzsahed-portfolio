@@ -50,7 +50,6 @@ function SectionBg({ color, secondary }: { color: string; secondary: string }) {
 }
 
 const training = [
-  { src: "/images/training/with-student.jpg", alt: "Sahed mentoring a student", title: "Mentoring" },
   { src: "/images/training/class-teaching.jpg", alt: "Sahed teaching in class", title: "In the classroom" },
   { src: "/images/training/class-wide.jpg", alt: "Full class at computers", title: "Learning by doing" },
   { src: "/images/training/class-aisle.jpg", alt: "Sahed with students", title: "With my students" },
@@ -380,24 +379,25 @@ export default function Home() {
                 Slot 1 (main, landscape): him teaching/mentoring with main
                 students visible. Slots 2–3 (landscape): classroom wide /
                 group with students. Interim image is a placeholder only. */}
+            {/* Chosen photos pending Sahed's approval. The earlier selfie was
+                removed: the person beside him is his classmate, not a student.
+                Third frame stays empty until Sahed supplies a photo. */}
             <div className="reveal space-y-3">
               <figure className="group relative w-full overflow-hidden rounded-3xl border border-sky-200/15">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/images/training/with-student.jpg" alt="Sahed mentoring a student in class" className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
-                <figcaption className="glass absolute bottom-3 left-3 rounded-full px-4 py-1.5 text-xs">Mentoring in class · Bogura</figcaption>
+                <img src="/images/training/class-teaching.jpg" alt="Sahed teaching in the classroom" className="aspect-[900/620] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                <figcaption className="glass absolute bottom-3 left-3 rounded-full px-4 py-1.5 text-xs">Teaching in class · Bogura</figcaption>
                 <span aria-hidden="true" className="absolute right-4 top-4 text-sky-200/70">✦</span>
               </figure>
               <div className="grid grid-cols-2 gap-3">
-                {[
-                  ["/images/training/class-teaching.jpg", "Sahed teaching in the classroom", "Teaching in class"],
-                  ["/images/training/class-wide.jpg", "Sahed presenting to students in class", "With my students"],
-                ].map(([src, alt, label]) => (
-                  <figure key={src} className="group relative overflow-hidden rounded-3xl border border-sky-200/15">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt={alt} className="aspect-[900/620] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
-                    <figcaption className="glass absolute bottom-2 left-2 rounded-full px-3 py-1 text-[11px]">{label}</figcaption>
-                  </figure>
-                ))}
+                <figure className="group relative overflow-hidden rounded-3xl border border-sky-200/15">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/images/training/class-wide.jpg" alt="Sahed presenting to students in class" className="aspect-[900/620] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                  <figcaption className="glass absolute bottom-2 left-2 rounded-full px-3 py-1 text-[11px]">With my students</figcaption>
+                </figure>
+                <div className="grid aspect-[900/620] place-items-center rounded-3xl border border-dashed border-sky-200/25 bg-sky-200/[0.03] px-3 text-center">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-sky-200/50">Training photo<br /><span className="normal-case tracking-normal">coming soon</span></p>
+                </div>
               </div>
             </div>
           </div>
