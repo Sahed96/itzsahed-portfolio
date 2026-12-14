@@ -1074,3 +1074,28 @@ body { touch-action: pan-y; overscroll-behavior-y: auto; }
 #home .hero-name{transform-style:preserve-3d;will-change:transform}
 #home .hero-name .letter{display:inline-block;transform-style:preserve-3d}
 main section:not(#home){transform-origin:50% 0;will-change:transform,opacity}
+
+/* Hero gap fix measured 1920 (Sahed 2026-12-14): name wider, photo toward centre */
+@media(min-width:1024px){
+ #home .hero-content{padding-inline:4vw}
+ #home .hero-name{font-size:min(15.5vw,32vh);letter-spacing:.09em;max-width:62vw}
+ #home .hero-text{max-width:38vw}
+ #home .photo-stage{right:4.5vw;width:min(30vw,60vh)}
+ #home #speech{left:49vw;top:9%}
+ #home .backdrop-word{right:.6vw}
+}
+@media(min-width:1024px){
+ #home .hero-name{font-size:min(16.5vw,34vh);letter-spacing:.16em}
+ #home .photo-stage{right:11vw;width:min(29vw,58vh)}
+ #home #speech{left:46vw}
+}
+
+/* Training photos: Sahed present, smaller, animated shine/float, full head uncropped */
+.training-grid{max-width:720px}
+.student-track .training-card{width:min(58vw,260px)!important;max-width:260px!important}
+.training-card img{object-fit:contain;animation:trainingFloat 6s ease-in-out infinite alternate}
+.training-card::before{content:"";position:absolute;inset:-40% -60%;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(186,230,253,.22) 50%,transparent 58%);animation:trainingShine 5.5s ease-in-out infinite}
+@keyframes trainingFloat{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@keyframes trainingShine{0%,55%{transform:translateX(-55%)}85%,100%{transform:translateX(55%)}}
+@media(prefers-reduced-motion:reduce){.training-card img,.training-card::before{animation:none}}
+@media(min-width:1024px){#home #speech{left:57vw;top:6%}}
