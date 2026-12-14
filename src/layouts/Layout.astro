@@ -440,6 +440,19 @@ const canonical = new URL(path, 'https://itzsahed.cv').href;
             { scale: 1, y: 0, opacity: 1, borderRadius: 0, rotateX: 0, ease: 'none',
               scrollTrigger: { trigger: sec, start: 'top 96%', end: 'top 42%', scrub: 0.5 } });
         });
+        // Pinned card sections (Sadid style): section stays fixed while
+        // cards finish, only then next section comes.
+        const certStrip = document.querySelector<HTMLElement>('#certificates .cert-strip');
+        if (certStrip) {
+          const dist = () => Math.max(0, certStrip.scrollWidth - certStrip.clientWidth + 40);
+          gsap.to(certStrip, { x: () => -dist(), ease: 'none',
+            scrollTrigger: { trigger: '#certificates', start: 'top top', end: () => '+=' + dist(), scrub: 0.6, pin: true, anticipatePin: 1, invalidateOnRefresh: true } });
+        }
+        const courseSec = document.querySelector<HTMLElement>('#courses');
+        if (courseSec && courseSec.offsetHeight <= innerHeight * 1.02) {
+          gsap.fromTo('#courses .course-row', { opacity: 0.15, y: 70, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, stagger: 0.35, ease: 'none',
+            scrollTrigger: { trigger: '#courses', start: 'top top', end: '+=900', scrub: 0.6, pin: true, anticipatePin: 1, invalidateOnRefresh: true } });
+        }
         // Manifesto word-by-word fill
         const man = document.querySelector('.manifesto');
         if (man) {
