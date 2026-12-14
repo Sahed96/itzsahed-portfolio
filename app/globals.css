@@ -13,3 +13,14 @@ html{background:var(--void)}body{background:var(--void);color:#eef6ff;font-famil
 .hairline{border-color:rgba(191,230,255,.16)}
 ::selection{background:#7dd3fc;color:#071018}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@keyframes logo-spin{to{transform:rotate(360deg)}}
+@keyframes logo-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:.55}}
+@keyframes logo-shine{0%{background-position:-120% 0}55%,100%{background-position:220% 0}}
+.logo-orbit{animation:logo-spin 7s linear infinite}
+.logo-dot{animation:logo-pulse 2.2s ease-in-out infinite}
+.logo-word{background:linear-gradient(100deg,#eef6ff 35%,#7dd3fc 50%,#eef6ff 65%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:logo-shine 4.5s ease-in-out infinite}
+.hero-stars{background-image:radial-gradient(1.5px 1.5px at 12% 22%,#bfe6ffcc 50%,transparent 51%),radial-gradient(1px 1px at 28% 64%,#ffffff99 50%,transparent 51%),radial-gradient(1.5px 1.5px at 44% 14%,#7dd3fccc 50%,transparent 51%),radial-gradient(1px 1px at 58% 38%,#ffffff88 50%,transparent 51%),radial-gradient(1.5px 1.5px at 76% 10%,#bfe6ffbb 50%,transparent 51%),radial-gradient(1px 1px at 88% 52%,#ffffff99 50%,transparent 51%),radial-gradient(1px 1px at 6% 82%,#7dd3fc99 50%,transparent 51%),radial-gradient(1.5px 1.5px at 36% 86%,#ffffff77 50%,transparent 51%)}
+.hero-name{font-size:24.5vw}
+@media(min-width:1024px){.hero-name{font-size:19.5vw}}
+@keyframes orbit-slow{to{transform:rotate(360deg)}}
+.hero-orbit{animation:orbit-slow 26s linear infinite}
