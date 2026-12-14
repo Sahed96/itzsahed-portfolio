@@ -1035,3 +1035,42 @@ body { touch-action: pan-y; overscroll-behavior-y: auto; }
 #home .hero-ctas .btn:hover{transform:translateY(-2px)}
 #home .backdrop-word{display:none}
 @media(min-width:1024px){#home #holdBtn{right:5%;bottom:6%;left:auto;top:auto}}
+
+/* Training photos smaller, full uncropped, upright (Sahed 2026-12-14) */
+.training-grid{max-width:860px;margin-inline:auto}
+.training-card{border-radius:18px}
+.training-card img{object-fit:contain;object-position:center;background:#0b111c;animation:none;aspect-ratio:45/31}
+.training-card figcaption{padding:.65rem .9rem}
+.student-track .training-card{width:min(62vw,300px)!important;max-width:300px!important}
+@media(max-width:639px){.training-grid{max-width:420px}.student-track .training-card{width:68vw!important;max-width:280px!important}}
+
+/* Hero desktop rebalance + measured layout rules (2026-12-14) */
+@media(min-width:1024px){
+ #home .hero-content{width:100%;max-width:none;padding-inline:7vw;padding-top:6.5rem;padding-bottom:4rem;justify-content:center}
+ #home .hero-name{font-size:min(10.5vw,21vh);line-height:.9;max-width:42vw}
+ #home .hero-text{max-width:34vw;margin-top:2rem}
+ #home .hero-ctas{flex-wrap:nowrap}
+ #home .hero-ctas .btn{min-height:52px;height:52px;display:inline-flex;align-items:center;white-space:nowrap}
+ #home .photo-stage{right:9vw;top:50%;transform:translateY(-50%);width:min(27vw,52vh);aspect-ratio:1}
+ #home .backdrop-word{display:block;right:1.2vw;top:50%;transform:translateY(-50%);font-size:min(8.5vw,17vh);opacity:.5;z-index:1}
+ #home #speech{right:auto;left:44vw;top:13%}
+ #home #holdBtn{right:7vw;bottom:5%}
+}
+/* Training photos animated art-style, still full/uncropped/upright */
+.training-card{position:relative;transition:transform .45s cubic-bezier(.22,1,.36,1),border-color .45s}
+.training-card:hover{transform:translateY(-4px);border-color:rgba(125,211,252,.55)}
+.training-card img{filter:saturate(1.18) contrast(1.07) brightness(1.03);animation:trainingGlow 7s ease-in-out infinite alternate}
+.training-card::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(160deg,rgba(125,211,252,.14),transparent 45%,rgba(2,6,16,.28));mix-blend-mode:screen}
+@keyframes trainingGlow{from{filter:saturate(1.1) contrast(1.05) brightness(1)}to{filter:saturate(1.28) contrast(1.1) brightness(1.07)}}
+@media(prefers-reduced-motion:reduce){.training-card img{animation:none}.training-card{transition:none}}
+@media(min-width:1024px){
+ #home .photo-stage{right:10.5vw}
+ #home .backdrop-word{right:2vw;font-size:min(7.2vw,15vh)}
+}
+@media(min-width:1024px){
+ #home .hero-name{font-size:min(12.8vw,26vh);max-width:52vw}
+ #home .photo-stage{right:10vw;width:min(26vw,50vh)}
+}
+#home .hero-name{transform-style:preserve-3d;will-change:transform}
+#home .hero-name .letter{display:inline-block;transform-style:preserve-3d}
+main section:not(#home){transform-origin:50% 0;will-change:transform,opacity}

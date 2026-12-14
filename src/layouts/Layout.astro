@@ -421,17 +421,28 @@ const canonical = new URL(path, 'https://itzsahed.cv').href;
         const heroShell = document.querySelector<HTMLElement>('#home .shell');
         const heroPhoto = document.querySelector<HTMLElement>('#home .photo-stage');
         const backdrop = document.querySelector<HTMLElement>('#home .backdrop-word');
+        const heroName = document.querySelector<HTMLElement>('#home .hero-name');
+        const heroD = document.querySelector<HTMLElement>('#home .hero-name .letter:last-child');
         const photoBaseOpacity = () => 1;
         const applyHero = (p: number) => {
           if (heroShell) gsap.set(heroShell, { y: -70 * p, opacity: 1 - 0.75 * p });
-          if (heroPhoto) gsap.set(heroPhoto, { yPercent: 10 * p, scale: 1 + 0.07 * p,
+          if (heroPhoto) gsap.set(heroPhoto, { y: 0, x: 0, yPercent: -50 + 10 * p, scale: 1 + 0.07 * p,
             opacity: photoBaseOpacity() * (1 - 0.72 * p) });
-          if (backdrop) gsap.set(backdrop, { yPercent: 30 * p, xPercent: -8 * p, opacity: 1 - 0.75 * p });
-          if (p <= 0.001) [heroShell, heroPhoto, backdrop].forEach(el => el && gsap.set(el, { clearProps: 'transform,opacity' }));
+          if (backdrop) gsap.set(backdrop, { y: 0, x: 0, yPercent: -50 + 30 * p, xPercent: -8 * p, opacity: 1 - 0.75 * p });
+          // Tunnel bend: name curves toward the D, D opens like a portal
+          if (heroName) gsap.set(heroName, { scale: 1 + 0.38 * p, rotateX: 16 * p, rotateY: -10 * p, transformPerspective: 900, transformOrigin: '82% 50%' });
+          if (heroD) gsap.set(heroD, { scale: 1 + 2.1 * p, rotateY: -38 * p, x: 60 * p, transformPerspective: 700, transformOrigin: '50% 50%' });
+          if (p <= 0.001) [heroShell, heroPhoto, backdrop, heroName, heroD].forEach(el => el && gsap.set(el, { clearProps: 'transform,opacity' }));
         };
         ScrollTrigger.create({ trigger: '#home', start: 'top top', end: 'bottom top', scrub: 0.6,
           onUpdate: (self) => applyHero(self.progress),
           onLeaveBack: () => applyHero(0), onEnterBack: (self) => applyHero(self.progress) });
+        // Each section emerges from previous world (KPR card feel): transform-only
+        gsap.utils.toArray<HTMLElement>('main section:not(#home)').forEach((sec) => {
+          gsap.fromTo(sec, { scale: 0.965, y: 56, opacity: 0.55, borderRadius: 36 },
+            { scale: 1, y: 0, opacity: 1, borderRadius: 0, ease: 'none',
+              scrollTrigger: { trigger: sec, start: 'top 96%', end: 'top 42%', scrub: 0.5 } });
+        });
         // Manifesto word-by-word fill
         const man = document.querySelector('.manifesto');
         if (man) {
