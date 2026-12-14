@@ -24,12 +24,15 @@ const journey = [
     <canvas id="heroCanvas" class="pointer-events-none fixed inset-0 z-0 h-[100svh] w-full" aria-hidden="true"></canvas>
     <p id="worldLabel" class="pointer-events-none fixed bottom-5 left-5 z-[3] hidden font-mono text-[.65rem] uppercase tracking-[.3em] text-sky-200/70 lg:block" aria-hidden="true">■ Earth</p>
     <div class="pointer-events-none absolute inset-0" style="background: radial-gradient(55% 45% at 78% 22%, rgba(125,211,252,.16), transparent 70%), radial-gradient(40% 40% at 8% 90%, rgba(125,211,252,.08), transparent 70%), linear-gradient(to top, #17181c 4%, transparent 40%);"></div>
-    <img src="/images/sahed-bust.png" alt="Md Golam Rosul Khan (Sahed)" width="375" height="420" loading="eager" fetchpriority="high"
-      class="hero-photo hidden" aria-hidden="true"
-/>
-    <div class="portrait-fx" aria-hidden="true">
-      <i class="smoke smoke-a"></i><i class="smoke smoke-b"></i><i class="smoke smoke-c"></i>
-      <canvas id="portraitFx"></canvas>
+    <div class="photo-stage">
+      <i class="photo-glow" aria-hidden="true"></i>
+      <img src="/images/sahed-bust.png" alt="Md Golam Rosul Khan (Sahed)" width="375" height="420" loading="eager" fetchpriority="high" class="hero-photo" />
+      <i class="photo-net" aria-hidden="true"></i>
+      <i class="photo-ring" aria-hidden="true"></i>
+      <span class="sparkle" style="left:8%;top:18%" aria-hidden="true">✦</span>
+      <span class="sparkle" style="right:6%;top:30%;animation-delay:.7s" aria-hidden="true">✦</span>
+      <span class="sparkle" style="left:14%;bottom:22%;animation-delay:1.3s" aria-hidden="true">✦</span>
+      <span class="sparkle" style="right:12%;bottom:14%;animation-delay:1.9s" aria-hidden="true">✦</span>
     </div>
     <div class="orbit-rings" aria-hidden="true"><span></span><span></span><span></span></div>
     <p class="backdrop-word" aria-hidden="true">TRAINER</p>
@@ -336,350 +339,39 @@ const journey = [
       }, { threshold: 0.25 }).observe(v);
     })();
 
-    // Particle bust (Igloo style): surface-sampled from Sahed's own Rodin
-    // 3D model at build time into /data/bust-points.bin (15k points, 225KB —
-    // the 39MB GLB is never shipped). GPU vertex shader does rotation,
-    // normal-based ice shading, cursor scatter and scroll dissolve; CPU
-    // only updates uniforms. Drag rotates; a spring reforms after scatter.
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Photo stage effects (React-Bits-like, vanilla + light): tilt toward
+    // pointer, ice-net glow follows hover/finger, gentle float.
     (() => {
-      const cv = document.getElementById('portraitFx') as HTMLCanvasElement | null;
-      const host = cv?.parentElement;
-      const img = document.querySelector<HTMLImageElement>('.hero-photo');
-      if (!cv || !host || !img) return;
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const showFallback = () => { cv.style.display = 'none'; img.classList.remove('hidden'); img.classList.add('bust-fallback'); };
-      if (reducedMotion) { showFallback(); return; }
-      const gl = cv.getContext('webgl', { alpha: true, antialias: false, depth: true, stencil: false, powerPreference: 'high-performance' });
-      if (!gl) { showFallback(); return; }
-      const isMobile = window.innerWidth < 768;
-      const compile = (type: number, src: string) => {
-        const sh = gl.createShader(type)!; gl.shaderSource(sh, src); gl.compileShader(sh);
-        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) || 'shader');
-        return sh;
+      const stage = document.querySelector<HTMLElement>('.photo-stage');
+      const img = stage?.querySelector<HTMLElement>('.hero-photo');
+      if (!stage || !img || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      let rx = 0, ry = 0, trx = 0, try_ = 0, net = 0, netT = 0, raf = 0, visible = true;
+      const loop = (now: number) => {
+        raf = 0; if (!visible || document.hidden) return;
+        rx += (trx - rx) * .07; ry += (try_ - ry) * .07;
+        net += (netT - net) * .12; netT *= .94;
+        const floatY = Math.sin(now / 1600) * 7;
+        img.style.transform = `perspective(900px) translateY(${floatY}px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+        stage.style.setProperty('--net', net.toFixed(3));
+        raf = requestAnimationFrame(loop);
       };
-      let prog: WebGLProgram;
-      try {
-        prog = gl.createProgram()!;
-        gl.attachShader(prog, compile(gl.VERTEX_SHADER, `
-          attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aColor; attribute vec4 aMisc;
-          uniform float uTime, uIntro, uProg, uRot, uPoint, uAspect, uStrength, uScale, uYOffset;
-          uniform vec2 uMouse, uMouseVel;
-          uniform vec4 uTrail[8]; uniform float uTrailT;
-          varying vec3 vColor; varying float vAlpha, vGlow, vNet;
-          mat3 rotY(float a){ float c=cos(a), s=sin(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }
-          mat3 rotX(float a){ float c=cos(a), s=sin(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
-          void main(){
-            float delay = aMisc.x, drift = aMisc.y;
-            float intro = smoothstep(delay * .45, delay * .45 + .55, uIntro);
-            float back = 1.0 + 2.2 * pow(intro - 1.0, 3.0) + 1.2 * pow(intro - 1.0, 2.0);
-            vec3 seed = vec3(aMisc.z, aMisc.w, sin(delay * 39.0));
-            vec3 p = mix(aPos + seed * .9, aPos, clamp(back, 0.0, 1.08));
-            // Scroll dissolve: swirl outward + sink, staggered per particle.
-            float local = smoothstep(delay * .35, delay * .35 + .6, uProg);
-            p = rotY(local * (1.2 + drift)) * p;
-            p += vec3(-.25 * drift, -.55 * drift, .3 * drift) * local;
-            p.y += sin(uTime * .8 + delay * 6.28) * .006;
-            // Gentle idle sway only — face stays mostly front so glasses,
-            // beard and hair read at hero size; drag still rotates in 3D.
-            float rot = sin(uTime * .55) * .22 + uRot;
-            mat3 R = rotY(rot) * rotX(.03 + sin(uTime * .15) * .015);
-            vec3 rp = R * p;
-            vec3 rn = R * aNor;
-            float persp = 1.0 / (1.0 - rp.z * .18);
-            vec2 clip = vec2(rp.x * uScale / uAspect, rp.y * uScale) * persp;
-            clip.y += uYOffset;
-            // Cursor scatter: a local soft indentation (~15-20% of figure
-            // height), tangential swirl, speed glow — not an explosion.
-            vec2 mClip = vec2(uMouse.x * 2.0 - 1.0, 1.0 - uMouse.y * 2.0);
-            vec2 delta = (clip - mClip) * vec2(uAspect, 1.0);
-            float dist = length(delta);
-            float fall = pow(smoothstep(.55, 0.0, dist), 1.5) * uStrength;
-            vec2 dir = dist > .001 ? normalize(delta / vec2(uAspect, 1.0)) : vec2(0.0, 1.0);
-            vec2 tangent = vec2(-dir.y, dir.x);
-            float wobble = .85 + .15 * sin(uTime * 7.0 + delay * 40.0);
-            float speed = clamp(length(uMouseVel), 0.0, 1.4);
-            clip += (dir * (.15 + speed * .12) + tangent * (.12 + speed * .1)
-              + uMouseVel * vec2(.09, -.09)) * fall * wobble;
-            // Wake trail: past cursor/finger positions keep pushing with a
-            // ~1s springy decay, so particles fly out along the swipe path
-            // and heal behind it (Igloo Pudgy feel), not a static dent.
-            float wakeGlow = 0.0; float netGlow = 0.0;
-            for (int i = 0; i < 8; i++) {
-              vec4 tr = uTrail[i];
-              float age = uTrailT - tr.z;
-              if (tr.w > 0.01 && age >= 0.0 && age < 4.2) {
-                vec2 tm = vec2(tr.x * 2.0 - 1.0, 1.0 - tr.y * 2.0);
-                vec2 td = (clip - tm) * vec2(uAspect, 1.0);
-                float tdist = length(td);
-                float tfall = pow(smoothstep(.55, 0.0, tdist), 1.5)
-                  * tr.w * exp(-age * .85) * sin(min(age * 3.2, 1.57));
-                vec2 tdir = tdist > .001 ? normalize(td / vec2(uAspect, 1.0)) : vec2(0.0, 1.0);
-                vec2 ttan = vec2(-tdir.y, tdir.x);
-                clip += (tdir * .16 + ttan * .13) * tfall
-                  * (.8 + .35 * sin(uTime * 6.0 + delay * 34.0 + float(i)));
-                wakeGlow += tfall;
-                netGlow += pow(smoothstep(.5, 0.0, tdist), 1.2) * tr.w * exp(-age * 4.5);
-              }
-            }
-            vGlow = clamp(abs(fall) * 1.5 + wakeGlow * 1.2, 0.0, 1.0);
-            // Ice net: triangulated wireframe patch revealed along the
-            // cursor trail on the surface, fades <1s after stopping.
-            vec3 g = vec3(fract((aPos.x + aPos.y) * 26.0), fract((aPos.x - aPos.y) * 26.0), fract(aPos.y * 26.0));
-            float line = smoothstep(.10, .0, min(min(g.x, 1.0 - g.x), min(min(g.y, 1.0 - g.y), min(g.z, 1.0 - g.z))));
-            vNet = line * clamp(netGlow + abs(fall) * .8, 0.0, 1.0);
-            // Colour-faithful shading with highlight compression: the
-            // Rodin texture blows forehead/lenses to near-white while suit
-            // and beard sit dark — compress brights, lift darks a touch,
-            // keep skin warm, only a whisper of ice fresnel on the rim.
-            float lum = dot(aColor, vec3(.333));
-            vec3 albedo = aColor * (1.28 - .5 * lum);
-            float warmth = clamp((aColor.r - aColor.b) * 4.0, 0.0, 1.0);
-            albedo = mix(albedo, albedo * vec3(1.2, .95, .78), warmth * .55);
-            // Region grading (model space): the Rodin texture bakes grey-
-            // blue shadow into the cheeks and blows the forehead out, so
-            // the face never read. Re-grade by region — warm skin modulated
-            // by the texture's own luminance (features survive), dark hair
-            // and beard, deep navy suit — with soft masks, no hard edges.
-            float faceMask = smoothstep(.21, .14, abs(aPos.x - .01))
-              * smoothstep(.26, .36, aPos.y) * smoothstep(.94, .85, aPos.y)
-              * smoothstep(.02, .35, aNor.z);
-            vec3 skin = vec3(.88, .63, .45) * (.38 + .62 * lum);
-            albedo = mix(albedo, skin, faceMask * .30);
-            float neckMask = smoothstep(.11, .07, abs(aPos.x - .01))
-              * smoothstep(.14, .22, aPos.y) * smoothstep(.38, .3, aPos.y)
-              * smoothstep(.02, .35, aNor.z);
-            albedo = mix(albedo, skin * .85, neckMask * .7);
-            float beardMask = faceMask * smoothstep(.54, .44, aPos.y)
-              * smoothstep(.52, .3, lum);
-            albedo = mix(albedo, vec3(.17, .14, .12) * (.65 + lum), beardMask * .85);
-            // Glasses band: dark frame points go near-black and (below)
-            // grow, so the frames survive among bright lens/skin points.
-            float glassesMask = faceMask * smoothstep(.57, .62, aPos.y)
-              * smoothstep(.73, .68, aPos.y) * smoothstep(.48, .24, lum);
-            albedo = mix(albedo, vec3(.05, .05, .06), glassesMask * .92);
-            float hairMask = smoothstep(.8, .87, aPos.y)
-              * smoothstep(.3, .2, abs(aPos.x - .01));
-            albedo = mix(albedo, vec3(.13, .11, .1) * (.55 + .7 * lum), hairMask * .92);
-            float suitMask = smoothstep(.3, .18, aPos.y) * smoothstep(.55, .38, lum);
-            albedo = mix(albedo, vec3(.11, .18, .34) * (.75 + lum), suitMask * .6);
-            float shirtMask = smoothstep(.3, .2, aPos.y)
-              * smoothstep(.17, .1, abs(aPos.x - .01))
-              * smoothstep(.5, .68, lum) * smoothstep(-.02, .25, aNor.z);
-            albedo = mix(albedo, vec3(.92, .95, 1.0) * (.72 + .35 * lum), shirtMask * .75);
-            float diff = max(dot(rn, normalize(vec3(.5, .65, .8))), 0.0);
-            float fres = pow(1.0 - abs(rn.z), 2.6);
-            vec3 base = albedo * (.72 + diff * .78);
-            base += vec3(.5, .72, 1.0) * fres * .17;
-            base += vec3(.3, .48, .72) * max(rn.y, 0.0) * .06;
-            // Dark face features (glasses frame, beard, hair) are a minority
-            // of points among bright skin/lens points — punch them up in
-            // size, alpha and darkness so they actually read.
-            float feature = smoothstep(.42, .16, lum) * smoothstep(.22, .38, aPos.y);
-            base *= 1.0 - feature * .45;
-            vColor = base;
-            // Fade the back surface so it never clutters the face, but keep
-            // enough of it that the suit silhouette stays dense.
-            float facing = mix(.3, 1.0, smoothstep(-.5, .3, rn.z));
-            float bottomFade = smoothstep(-1.0, -.55, aPos.y);
-            vAlpha = intro * (1.0 - local * .96) * (.45 + bottomFade * .55) * facing
-              * (1.0 + feature * .35 + glassesMask * .5);
-            gl_Position = vec4(clip, -rp.z * .4, 1.0);
-            gl_PointSize = uPoint * persp * (0.8 + drift * .35) * (1.0 + vGlow * .25)
-              * mix(.8, 1.0, facing) * (1.0 + feature * .8 + glassesMask * 1.1);
-          }`));
-        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, `
-          precision mediump float; varying vec3 vColor; varying float vAlpha, vGlow, vNet;
-          void main(){
-            float d = length(gl_PointCoord - .5);
-            // Crisp core, soft edge: overlapping points build density
-            // without turning features into mush.
-            float a = pow(smoothstep(.5, .08, d), 1.1) * vAlpha;
-            if (a < .01) discard;
-            vec3 col = mix(vColor, vec3(.93, .98, 1.0), vGlow * .62) * (1.0 + vGlow * .35);
-            col = mix(col, vec3(.75, .93, 1.0), vNet * .85);
-            gl_FragColor = vec4(col, a);
-          }`));
-        gl.linkProgram(prog);
-        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link');
-      } catch { showFallback(); return; }
-      gl.useProgram(prog);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      // No depth write/test: soft round points writing depth occluded each
-      // other in draw order, punching speckle holes in the face. Back-face
-      // fading in the shader handles occlusion instead.
-      gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
-      const U = (n: string) => gl.getUniformLocation(prog, n);
-      const uTime = U('uTime'), uIntro = U('uIntro'), uProg = U('uProg'), uRot = U('uRot'),
-        uPoint = U('uPoint'), uAspect = U('uAspect'), uStrength = U('uStrength'),
-        uScale = U('uScale'), uYOffset = U('uYOffset'), uMouse = U('uMouse'), uMouseVel = U('uMouseVel'),
-        uTrail = U('uTrail[0]'), uTrailT = U('uTrailT');
-      let count = 0, ready = false, visible = true, raf = 0, lastFrame = 0;
-      let progTarget = 0, progCur = 0, introStart = 0;
-      let mx = -2, my = -2, tx = -2, ty = -2, mvx = 0, mvy = 0;
-      let strength = 0, strengthVel = 0, strengthTarget = 0;
-      let dragRot = 0, dragTarget = 0, dragging = false, lastDragX = 0;
-      let hostRect: DOMRect | null = null;
-      const trail = new Float32Array(32); let trailIdx = 0, lastTrail = 0;
-      const bind = (name: string, arr: Float32Array, size: number) => {
-        const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-        gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
-        const loc = gl.getAttribLocation(prog, name);
-        gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
-      };
-      const build = async () => {
-        try {
-          const [res, faceRes] = await Promise.all([fetch('/data/bust-points.bin'), fetch('/data/face-points.bin')]);
-          if (!res.ok) throw new Error('asset');
-          const buf = await res.arrayBuffer();
-          const faceBuf = faceRes.ok ? await faceRes.arrayBuffer() : new ArrayBuffer(0);
-          const faceTotal = Math.floor(faceBuf.byteLength / 15);
-          const faceI16 = new Int16Array(faceBuf), faceU8 = new Uint8Array(faceBuf);
-          const total = Math.floor(buf.byteLength / 15);
-          const i16 = new Int16Array(buf), u8 = new Uint8Array(buf);
-          // Stride-sample on mobile (first-N biased coverage) with a much
-          // denser set — GPU points are cheap, DPR cap stays. Then add
-          // jittered duplicate copies of face-region points so glasses,
-          // beard and hair hold up at hero size; dark face features
-          // (glasses/beard/hair) get one extra copy again.
-          const baseCount = isMobile ? Math.min(9000, total) : total;
-          const picks: Array<[number, number, number]> = []; // [index, jitter, source 0=body 1=face]
-          for (let i = 0; i < baseCount; i++) {
-            const src = Math.floor((i * total) / baseCount);
-            const y = i16[(src * 15) / 2 + 1] / 32767;
-            const nz = i16[(src * 15) / 2 + 5] / 32767;
-            // Photo-particle face replaces the Rodin head front (its
-            // texture made the face unrecognisable); body stays 3D.
-            if (y > 0.3 && nz > -0.35 && faceTotal) continue;
-            picks.push([src, 0, 0]);
-            if (y <= 0.3) picks.push([src, 0.006, 0]);
-          }
-          const faceCount = isMobile ? Math.min(9500, faceTotal) : faceTotal;
-          for (let i = 0; i < faceCount; i++) picks.push([Math.floor((i * faceTotal) / faceCount), 0, 1]);
-          count = picks.length;
-          const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3),
-            col = new Float32Array(count * 3), misc = new Float32Array(count * 4);
-          for (let i = 0; i < count; i++) {
-            const [src, jitter, source] = picks[i];
-            const sI16 = source ? faceI16 : i16, sU8 = source ? faceU8 : u8;
-            const b = src * 15, s = b / 2;
-            for (let k = 0; k < 3; k++) {
-              pos[i * 3 + k] = sI16[s + k] / 32767 + (jitter ? (Math.random() - 0.5) * 2 * jitter : 0);
-              nor[i * 3 + k] = sI16[s + 3 + k] / 32767;
-              col[i * 3 + k] = sU8[b + 12 + k] / 255;
-            }
-            const a = Math.random() * Math.PI * 2;
-            misc.set([Math.random(), 0.4 + Math.random() * 0.9, Math.cos(a), Math.sin(a) - 0.3], i * 4);
-          }
-          (window as any).__particleCount = count;
-          bind('aPos', pos, 3); bind('aNor', nor, 3); bind('aColor', col, 3); bind('aMisc', misc, 4);
-          ready = true; introStart = performance.now(); resize(); wake();
-        } catch { showFallback(); }
-      };
-      const resize = () => {
-        const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 0.75 : 1.15);
-        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-        gl.viewport(0, 0, cv.width, cv.height);
-        hostRect = null;
-      };
-      const draw = (now: number) => {
-        raf = 0;
-        if (!ready || !visible || document.hidden) return;
-        const interacting = strengthTarget > 0 || Math.abs(strength) > 0.01 || dragging ||
-          Math.abs(progTarget - progCur) > 0.001 || now - introStart < 1800;
-        if (!interacting && now - lastFrame < (isMobile ? 66 : 33)) { raf = requestAnimationFrame(draw); return; }
-        lastFrame = now;
-        const intro = Math.min(1, (now - introStart) / 1600);
-        progCur += (progTarget - progCur) * 0.085;
-        mx += (tx - mx) * 0.22; my += (ty - my) * 0.22;
-        mvx *= 0.86; mvy *= 0.86;
-        // Springy heal: underdamped, settles in ~1s after the cursor leaves.
-        strengthVel += ((strengthTarget - strength) * 0.028 - strengthVel * 0.11);
-        strength += strengthVel;
-        dragRot += (dragTarget - dragRot) * 0.08;
-        const aspect = cv.width / Math.max(1, cv.height);
-        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        gl.uniform1f(uTime, now / 1000); gl.uniform1f(uIntro, intro);
-        gl.uniform1f(uProg, progCur); gl.uniform1f(uRot, dragRot);
-        gl.uniform1f(uAspect, aspect); gl.uniform1f(uStrength, strength);
-        // Model y spans ~[-1,1]: mobile scale must stay <1 or the head
-        // clips at the canvas top. 0.88 + slight drop = clear margin.
-        gl.uniform1f(uScale, isMobile ? 0.88 : 1.02);
-        gl.uniform1f(uYOffset, isMobile ? -0.03 : 0);
-        gl.uniform2f(uMouse, mx, my); gl.uniform2f(uMouseVel, mvx, mvy);
-        gl.uniform4fv(uTrail, trail); gl.uniform1f(uTrailT, now / 1000);
-        gl.uniform1f(uPoint, Math.max(1.35, cv.height / (isMobile ? 92 : 210)));
-        gl.drawArrays(gl.POINTS, 0, count);
-        raf = requestAnimationFrame(draw);
-      };
-      const wake = () => { if (!raf && ready && visible) raf = requestAnimationFrame(draw); };
-      (window as any).__portraitFx = (p: number) => { progTarget = p; wake(); };
-      const setPointer = (e: PointerEvent) => {
-        if (!hostRect) hostRect = host.getBoundingClientRect();
-        const x = (e.clientX - hostRect.left) / Math.max(1, hostRect.width);
-        const y = (e.clientY - hostRect.top) / Math.max(1, hostRect.height);
-        if (x > -0.15 && x < 1.15 && y > -0.1 && y < 1.1) {
-          mvx = Math.max(-1, Math.min(1, (x - tx) * 6)); mvy = Math.max(-1, Math.min(1, (y - ty) * 6));
-          tx = x; ty = y; if (mx < -1) { mx = x; my = y; }
-          strengthTarget = 1;
-          const tNow = performance.now();
-          if (tNow - lastTrail > 110) {
-            lastTrail = tNow;
-            trail.set([x, y, tNow / 1000, Math.min(1.2, 0.45 + Math.hypot(mvx, mvy))], trailIdx * 4);
-            trailIdx = (trailIdx + 1) % 8;
-          }
-        } else strengthTarget = 0;
+      const wake = () => { if (!raf && visible) raf = requestAnimationFrame(loop); };
+      window.addEventListener('pointermove', (e) => {
+        const r = stage.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        if (x > -.25 && x < 1.25 && y > -.15 && y < 1.15) {
+          try_ = (x - .5) * 10; trx = (.5 - y) * 7; netT = 1;
+          stage.style.setProperty('--mx', (x * 100) + '%');
+          stage.style.setProperty('--my', (y * 100) + '%');
+        } else { trx = 0; try_ = 0; }
         wake();
-      };
-      window.addEventListener('pointermove', setPointer, { passive: true });
-      window.addEventListener('pointerdown', setPointer, { passive: true });
-      window.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') strengthTarget = 0; }, { passive: true });
-      // Vertical scroll takes over the touch (touch-action: pan-y) and fires
-      // pointercancel — heal the scatter instead of leaving it stuck.
-      window.addEventListener('pointercancel', () => { strengthTarget = 0; dragging = false; }, { passive: true });
-      window.addEventListener('scroll', () => { hostRect = null; }, { passive: true });
-      // Finger drag ON the figure scatters like a touchpad (touch-action
-      // none only on the figure); a long vertical swipe is forwarded to
-      // page scroll, and everywhere outside the figure scroll is native.
-      host.style.pointerEvents = 'auto'; host.style.touchAction = 'none';
-      let touchMode = '', touchStartX = 0, touchStartY = 0, touchLastY = 0;
-      host.addEventListener('pointerdown', (e) => {
-        dragging = true; lastDragX = e.clientX;
-        touchMode = e.pointerType === 'mouse' ? 'mouse' : 'scatter';
-        touchStartX = e.clientX; touchStartY = e.clientY; touchLastY = e.clientY;
-        try { host.setPointerCapture(e.pointerId); } catch {}
-      });
-      host.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        if (touchMode === 'scatter') {
-          const dx = e.clientX - touchStartX, dy = e.clientY - touchStartY;
-          if (Math.abs(dy) > 72 && Math.abs(dy) > Math.abs(dx) * 1.5) {
-            touchMode = 'scroll'; strengthTarget = 0;
-            document.scrollingElement.scrollTop += -(e.clientY - touchLastY);
-          }
-        } else if (touchMode === 'scroll') {
-          document.scrollingElement.scrollTop += -(e.clientY - touchLastY);
-        }
-        touchLastY = e.clientY;
-        if (touchMode !== 'scroll') {
-          dragTarget = Math.max(-1.1, Math.min(1.1, dragTarget + (e.clientX - lastDragX) * 0.005));
-          setPointer(e);
-        }
-        lastDragX = e.clientX; wake();
-      });
-      const endTouch = () => { dragging = false; touchMode = ''; strengthTarget = 0; };
-      host.addEventListener('pointerup', endTouch);
-      host.addEventListener('pointercancel', endTouch);
-      new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake(); }, { rootMargin: '80px' }).observe(host);
-      document.addEventListener('visibilitychange', wake);
-      let resizeT = 0;
-      new ResizeObserver(() => { clearTimeout(resizeT); resizeT = setTimeout(() => { resize(); wake(); }, 160) as any; }).observe(host);
-      // Defer fetch+parse until browser idle so first touch/scroll is never blocked.
-      if ('requestIdleCallback' in window) (window as any).requestIdleCallback(build, { timeout: isMobile ? 2500 : 1200 });
-      else setTimeout(build, isMobile ? 900 : 300);
+      }, { passive: true });
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake(); }).observe(stage);
+      wake();
     })();
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Press-and-hold reveal (KPR-style): charge ring, reveal hidden constellation.
     (() => {
       const btn = document.getElementById('holdBtn');
@@ -714,9 +406,9 @@ const journey = [
       import('gsap').then(({ gsap }) => {
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
         tl          .fromTo('.hero-name .letter',
-            { scale: 0.92, y: -190, opacity: 0, rotateX: -38, transformOrigin: '50% 0%' },
+            { scale: 0.96, y: -24, opacity: 1, rotateX: -12, transformOrigin: '50% 0%' },
             { scale: 1, y: 0, opacity: 1, rotateX: 0, duration: window.innerWidth < 768 ? 0.7 : 1.25, ease: window.innerWidth < 768 ? 'power3.out' : 'elastic.out(1, .55)', stagger: 0.06 }, 0.05)
-          .fromTo('.hero-fade', { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.85, stagger: 0.12 }, 0.75);
+          .fromTo('.hero-fade', { y: 24, opacity: 1 }, { y: 0, opacity: 1, duration: 0.85, stagger: 0.12 }, 0.75);
       }).catch(() => {});
     }
 

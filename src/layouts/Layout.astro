@@ -419,14 +419,13 @@ const canonical = new URL(path, 'https://itzsahed.cv').href;
           scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.4 } });
         // Hero scroll fade — explicit progress mapping so scrolling back up ALWAYS restores
         const heroShell = document.querySelector<HTMLElement>('#home .shell');
-        const heroPhoto = document.querySelector<HTMLElement>('#home .hero-photo');
+        const heroPhoto = document.querySelector<HTMLElement>('#home .photo-stage');
         const backdrop = document.querySelector<HTMLElement>('#home .backdrop-word');
-        const photoBaseOpacity = () => window.innerWidth >= 1024 ? 0.55 : window.innerWidth >= 640 ? 0.35 : 0.2;
+        const photoBaseOpacity = () => 1;
         const applyHero = (p: number) => {
           if (heroShell) gsap.set(heroShell, { y: -70 * p, opacity: 1 - 0.75 * p });
           if (heroPhoto) gsap.set(heroPhoto, { yPercent: 10 * p, scale: 1 + 0.07 * p,
             opacity: photoBaseOpacity() * (1 - 0.72 * p) });
-          (window as any).__portraitFx?.(p);
           if (backdrop) gsap.set(backdrop, { yPercent: 30 * p, xPercent: -8 * p, opacity: 1 - 0.75 * p });
           if (p <= 0.001) [heroShell, heroPhoto, backdrop].forEach(el => el && gsap.set(el, { clearProps: 'transform,opacity' }));
         };

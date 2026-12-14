@@ -966,4 +966,37 @@ body { touch-action: pan-y; overscroll-behavior-y: auto; }
 }
 
 /* Hero name always visible (desktop safeguard) */
-#home .hero-name { opacity: 1 !important; visibility: visible !important; }
+#home .hero-name, #home .hero-name .letter { opacity: 1 !important; visibility: visible !important; }
+#home .hero-name { position: relative; z-index: 5; }
+
+/* Plain real photo hero (Sahed 2026-12-14: no 3D / no particles) */
+#home .hero-photo.bust-fallback { opacity: 1; z-index: 2; filter: drop-shadow(0 24px 48px rgba(0,0,0,.45)); }
+@media (min-width: 1024px) {
+  #home .hero-photo.bust-fallback { right: 4%; top: 15%; width: min(30vw, 450px); }
+}
+
+/* Photo stage: tilt/glow-ring/sparkle/ice-net/float around plain photo */
+#home .photo-stage { position:absolute; z-index:2; right:4%; top:15%; width:min(30vw,450px); --mx:50%; --my:40%; --net:0; }
+#home .photo-stage .hero-photo { position:relative; width:100%; height:auto; display:block; opacity:1;
+  filter:drop-shadow(0 24px 48px rgba(0,0,0,.45)); will-change:transform; }
+#home .photo-glow { position:absolute; inset:2% -8% 6%; border-radius:50%; pointer-events:none;
+  background:radial-gradient(50% 50% at 50% 42%, rgba(125,211,252,.32), rgba(125,211,252,.08) 55%, transparent 72%); }
+#home .photo-ring { position:absolute; left:50%; bottom:1%; width:78%; height:11%; transform:translateX(-50%);
+  border:1px solid rgba(125,211,252,.5); border-radius:50%; pointer-events:none;
+  box-shadow:0 0 34px rgba(125,211,252,.35), inset 0 0 26px rgba(125,211,252,.18); }
+#home .photo-net { position:absolute; inset:0; pointer-events:none; opacity:var(--net);
+  background:
+    repeating-linear-gradient(60deg, rgba(224,242,254,.35) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(-60deg, rgba(224,242,254,.35) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(0deg, rgba(224,242,254,.22) 0 1px, transparent 1px 26px);
+  -webkit-mask-image:radial-gradient(180px 180px at var(--mx) var(--my), #000 0%, transparent 70%);
+  mask-image:radial-gradient(180px 180px at var(--mx) var(--my), #000 0%, transparent 70%); }
+#home .sparkle { position:absolute; color:#bae6fd; font-size:1rem; pointer-events:none;
+  text-shadow:0 0 12px rgba(125,211,252,.9); animation:sparkleTwinkle 2.8s ease-in-out infinite; }
+@keyframes sparkleTwinkle { 0%,100%{opacity:.15; transform:scale(.7) rotate(0deg)} 50%{opacity:1; transform:scale(1.25) rotate(40deg)} }
+@media (max-width:639px) {
+  #home .photo-stage { left:50%; right:auto; top:calc(7.3rem + 21.5vw); width:var(--figw); transform:translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) { #home .sparkle { animation:none; } }
+
+#home .hero-fade { opacity: 1 !important; visibility: visible !important; }
