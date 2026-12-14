@@ -48,3 +48,6 @@ html{background:var(--void)}body{background:var(--void);color:#eef6ff;font-famil
 }
 
 .badge-spin svg{animation:badge-spin 18s linear infinite}@keyframes badge-spin{to{transform:rotate(360deg)}}.sparkle-dot{animation:sparkle-pulse 2.6s ease-in-out infinite}@keyframes sparkle-pulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}@media(prefers-reduced-motion:reduce){.badge-spin svg,.sparkle-dot{animation:none}}
+
+/* Upward scroll: portal/aperture hidden instantly, no golden ring flash */
+body.portal-skip .spark-portal,body.portal-skip .aperture{opacity:0 !important;visibility:hidden !important}

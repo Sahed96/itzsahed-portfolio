@@ -244,12 +244,19 @@ export default function Home() {
           // jump straight to the hero. Scrolling down again replays it.
           onUpdate: (self) => {
             if (portalJumping || self.direction !== -1) return;
-            if (self.progress < 0.92 && self.progress > 0.01) {
+            // Trigger the instant upward scroll re-enters the pin zone, and
+            // hide portal+aperture first so no golden ring flashes on the way up.
+            if (self.progress < 0.995 && self.progress > 0.001) {
               portalJumping = true;
+              document.body.classList.add("portal-skip");
               self.animation?.progress(0);
               if (lenis) lenis.scrollTo(self.start, { immediate: true });
               else window.scrollTo(0, self.start);
-              window.setTimeout(() => { portalJumping = false; ScrollTrigger.refresh(); }, 120);
+              window.setTimeout(() => {
+                document.body.classList.remove("portal-skip");
+                portalJumping = false;
+                ScrollTrigger.refresh();
+              }, 350);
             }
           },
         },
@@ -269,6 +276,28 @@ export default function Home() {
         .to(".aperture", { clipPath: "circle(115% at 50% 50%)", duration: 1.0, ease: "sine.inOut" }, 1.6)
         .to(".aperture-inner", { scale: 1, opacity: 1, duration: 1.0, ease: "sine.inOut" }, 1.6)
         .to(".spark-portal", { opacity: 0, duration: 0.35, ease: "none" }, 2.35);
+      // Intercept upward scroll BEFORE the pinned portal zone re-enters,
+      // so the golden ring never appears on the way up (no flash, no jerk).
+      let lastY = window.scrollY;
+      const onUpScroll = () => {
+        const y = window.scrollY;
+        const pinEnd = window.innerHeight * 1.75;
+        if (!portalJumping && y < lastY && y > 10 && y < pinEnd + 350) {
+          portalJumping = true;
+          document.body.classList.add("portal-skip");
+          tl.progress(0);
+          if (lenis) lenis.scrollTo(0, { immediate: true });
+          else window.scrollTo(0, 0);
+          window.setTimeout(() => {
+            document.body.classList.remove("portal-skip");
+            portalJumping = false;
+            ScrollTrigger.refresh();
+          }, 350);
+        }
+        lastY = window.scrollY;
+      };
+      window.addEventListener("scroll", onUpScroll, { passive: true });
+      springCleanups.push(() => window.removeEventListener("scroll", onUpScroll));
       gsap.utils.toArray<HTMLElement>(".reveal").forEach((el) => {
         gsap.fromTo(el, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
       });
