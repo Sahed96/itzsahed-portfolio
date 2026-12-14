@@ -316,7 +316,8 @@ const canonical = new URL(path, 'https://itzsahed.cv').href;
               ptr.vx = (e.clientX - ptr.x) / dtMs * 16.667;
               ptr.vy = (e.clientY - ptr.y) / dtMs * 16.667;
               ptr.x = e.clientX; ptr.y = e.clientY; ptr.t = now; ptr.inside = true;
-              gsap.killTweensOf(els); wake();
+              if (host.classList.contains('hero-name') && window.scrollY > 5) return; // never fight Sadid scroll timeline
+              wake();
             }, { passive: true });
             host.addEventListener('pointerleave', () => { ptr.inside = false; wake(); });
           };
@@ -421,18 +422,24 @@ const canonical = new URL(path, 'https://itzsahed.cv').href;
         // centre morphing into a ring, circular aperture reveals About.
         const letters = gsap.utils.toArray<HTMLElement>('#home .hero-name .letter');
         const heroD = letters[letters.length - 1];
-        const dRect = () => { const r = heroD.getBoundingClientRect(); return { x: innerWidth/2 - (r.left + r.width/2), y: innerHeight/2 - (r.top + r.height/2) }; };
+        // D home centre via offset chain (immune to current transform)
+        const dHome = () => { let x = 0, y = 0; let el: HTMLElement | null = heroD;
+          while (el && el.id !== 'home') { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent as HTMLElement | null; }
+          return { cx: x + heroD.offsetWidth / 2, cy: y + heroD.offsetHeight / 2 }; };
         const sadid = gsap.timeline({ defaults: { ease: 'none' },
           scrollTrigger: { trigger: '#home', start: 'top top', end: '+=170%', scrub: 0.7, pin: true, anticipatePin: 1, invalidateOnRefresh: true } });
         sadid
           .to('#home .hero-fade, #home .hero-text, #home .backdrop-word, #home .corner-label, #home .badge-spin', { opacity: 0, y: -60, duration: 0.35 }, 0)
           .to('#home .photo-stage', { opacity: 0, scale: 1.18, filter: 'blur(6px)', duration: 0.55 }, 0)
           .to(letters.slice(0, 4), { x: (i) => -innerWidth * (0.55 - i * 0.08), y: (i) => -120 + i * 40, rotate: (i) => -14 + i * 7, opacity: 0, duration: 0.6, stagger: 0.04 }, 0.05)
-          .to(heroD, { x: () => dRect().x, y: () => dRect().y, scale: 1.6, rotateY: 360, duration: 0.65 }, 0.05)
-          .to(heroD, { scale: 0.4, opacity: 0, duration: 0.2 }, 0.7)
-          .fromTo('#dRing', { scale: 0.4, opacity: 0 }, { scale: 3.2, opacity: 1, duration: 0.35 }, 0.62)
-          .to('#dRing', { scale: 14, opacity: 0, duration: 0.35 }, 0.85)
-          .fromTo('#aperture', { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(78% at 50% 50%)', duration: 0.45 }, 0.68)
+          // D itself travels to screen centre, fills bright, then its bowl
+          // becomes the ring (ring starts exactly at D's landed size/place)
+          .to(heroD, { x: () => innerWidth / 2 - dHome().cx, y: () => innerHeight / 2 - dHome().cy - innerHeight * 0.045,
+              scale: 1.5, color: '#e0f2fe', textShadow: '0 0 70px rgba(125,211,252,.95)', duration: 0.55 }, 0.08)
+          .fromTo('#dRing', { scale: 0.62, opacity: 0 }, { scale: 0.8, opacity: 1, duration: 0.18 }, 0.63)
+          .to(heroD, { scale: 1.12, opacity: 0, filter: 'blur(3px)', duration: 0.18 }, 0.66)
+          .to('#dRing', { scale: 9, opacity: 0, duration: 0.42 }, 0.82)
+          .fromTo('#aperture', { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(78% at 50% 50%)', duration: 0.45 }, 0.72)
           .fromTo('.aperture-inner', { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4 }, 0.78);
         // Each section emerges from previous world (KPR card feel): transform-only
         gsap.utils.toArray<HTMLElement>('main section:not(#home)').forEach((sec) => {
@@ -448,11 +455,10 @@ const canonical = new URL(path, 'https://itzsahed.cv').href;
           gsap.to(certStrip, { x: () => -dist(), ease: 'none',
             scrollTrigger: { trigger: '#certificates', start: 'top top', end: () => '+=' + dist(), scrub: 0.6, pin: true, anticipatePin: 1, invalidateOnRefresh: true } });
         }
-        const courseSec = document.querySelector<HTMLElement>('#courses');
-        if (courseSec && courseSec.offsetHeight <= innerHeight * 1.02) {
-          gsap.fromTo('#courses .course-row', { opacity: 0.15, y: 70, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, stagger: 0.35, ease: 'none',
-            scrollTrigger: { trigger: '#courses', start: 'top top', end: '+=900', scrub: 0.6, pin: true, anticipatePin: 1, invalidateOnRefresh: true } });
-        }
+        // Courses rows rise in scrubbed (no pin: pin spacer left a big
+        // empty gap below Courses — Sahed caught it 2026-12-14)
+        gsap.fromTo('#courses .course-row', { opacity: 0.15, y: 70, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, stagger: 0.35, ease: 'none',
+          scrollTrigger: { trigger: '#courses', start: 'top 88%', end: 'top 28%', scrub: 0.6, invalidateOnRefresh: true } });
         // Manifesto word-by-word fill
         const man = document.querySelector('.manifesto');
         if (man) {

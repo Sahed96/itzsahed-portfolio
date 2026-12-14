@@ -1260,3 +1260,20 @@ main section:not(#home){transform-origin:50% 0;will-change:transform,opacity}
 @media(max-width:639px){#home .photo-stage .hero-photo{object-position:50% 20%}}
 #certificates{overflow:hidden}
 #certificates .cert-strip{overflow:visible;scroll-snap-type:none;will-change:transform}
+
+/* D morph ring sized to landed D + photo shifted right (Sahed 2026-12-14) */
+#dRing{width:280px;height:280px;margin:-140px;border-width:6px}
+@media(max-width:639px){#dRing{width:190px;height:190px;margin:-95px;border-width:5px}}
+@media(min-width:1024px){
+ #home .photo-stage .hero-photo{width:120%;max-width:none;transform:translateX(7%)}
+ #home .rb-dither-wrap{transform:translateX(8.4vw) scale(1.2);transform-origin:50% 50%}
+}
+@media(max-width:1023px){#home .photo-stage .hero-photo{width:112%;max-width:none;transform:translateX(4%)}}
+
+/* Crystal band removed, speech off face, photo further right (2026-12-14) */
+.rb-crystal-wrap{display:none!important}
+@media(min-width:1024px){
+ #home .photo-stage .hero-photo{transform:translateX(9%)}
+ #home .rb-dither-wrap{transform:translateX(10.8vw) scale(1.2);opacity:.16}
+ #home #speech{left:27vw;top:3%}
+}
