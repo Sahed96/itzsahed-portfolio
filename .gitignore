@@ -1,7 +1,6 @@
 node_modules/
+.next/
+out/
 dist/
-.astro/
-.env
-.env.*
+.env*
 !.env.example
-.DS_Store
