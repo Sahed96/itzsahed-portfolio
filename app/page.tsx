@@ -294,7 +294,7 @@ export default function Home() {
       <section className="hero relative h-[100svh] overflow-hidden">
         <div className="hero-photo absolute inset-0">
           <div className="hero-stars absolute inset-0 bg-[radial-gradient(1100px_600px_at_18%_20%,rgba(56,189,248,.16),transparent_60%),radial-gradient(900px_700px_at_85%_85%,rgba(37,99,235,.18),transparent_60%),linear-gradient(180deg,#0a1420,#070b12)]" />
-          <div className="absolute bottom-[-6%] right-[6%] top-[-2%] hidden w-[60%] sm:block">
+          <div className="absolute bottom-[-9%] right-[2.5%] top-[-4%] hidden w-[68%] sm:block">
             {desktop && <DitherVeil src="/images/sahed-cutout.webp" fit="contain" pattern="floyd" pixelSize={2} inkColor="#0a1420" paperColor="#e8f4ff" revealRadius={240} softness={0.6} linger={1.2} palette="duotone" levels={3} contrast={1.3} brightness={0.03} rimColor="#7dd3fc" rim={0.35} clickBurst />}
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -302,6 +302,9 @@ export default function Home() {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070b12] via-[#070b12]/40 to-transparent sm:via-[#070b12]/25" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070b12] via-transparent to-[#070b12]/35" />
         </div>
+        <p className="absolute left-5 top-24 z-10 hidden font-mono text-[11px] uppercase tracking-[0.35em] text-sky-200/50 lg:block">Sahed — Trainer</p>
+        <div aria-hidden="true" className="badge-spin pointer-events-none absolute bottom-[9%] left-[41%] z-[4] hidden h-28 w-28 text-sky-200/60 lg:block"><svg viewBox="0 0 120 120" className="h-full w-full"><defs><path id="circ" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text fill="currentColor" fontSize="10.5" letterSpacing="2.5"><textPath href="#circ">TEACH • BUILD • LEARN • TEACH • BUILD • LEARN • </textPath></text></svg><span className="absolute inset-0 grid place-items-center text-lg">↓</span></div>
+        <span aria-hidden="true" className="sparkle-dot absolute right-[38%] top-[18%] z-[4] hidden text-sky-200/70 lg:block">✦</span><span aria-hidden="true" className="sparkle-dot absolute right-[8%] top-[28%] z-[4] hidden text-sky-200/50 lg:block" style={{animationDelay:".7s"}}>✦</span>
         <p className="hero-eyebrow hero-sub absolute left-4 top-[19%] z-10 font-grotesk text-[11px] uppercase leading-loose tracking-[0.45em] text-sky-300 sm:left-8 sm:top-[20%] sm:text-sm lg:left-12">Md Golam Rosul Khan<br />Bogura, Bangladesh</p>
         <p aria-hidden="true" style={{ writingMode: "vertical-rl" }} className="trainer-backdrop font-display pointer-events-none absolute right-2 top-1/2 z-[1] hidden -translate-y-1/2 whitespace-nowrap text-[10.5vh] leading-none tracking-[0.04em] text-sky-200/[0.09] md:block">TRAINER</p>
         <div className="hero-content pointer-events-none relative z-10 flex h-full w-full flex-col justify-center px-4 sm:px-8 lg:px-12">

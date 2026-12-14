@@ -20,9 +20,9 @@ html{background:var(--void)}body{background:var(--void);color:#eef6ff;font-famil
 .logo-dot{animation:logo-pulse 2.2s ease-in-out infinite}
 .logo-word{color:#eef6ff}.logo-letter{will-change:transform}.spring-letter{will-change:transform}
 .hero-stars{background-image:radial-gradient(1.5px 1.5px at 12% 22%,#bfe6ffcc 50%,transparent 51%),radial-gradient(1px 1px at 28% 64%,#ffffff99 50%,transparent 51%),radial-gradient(1.5px 1.5px at 44% 14%,#7dd3fccc 50%,transparent 51%),radial-gradient(1px 1px at 58% 38%,#ffffff88 50%,transparent 51%),radial-gradient(1.5px 1.5px at 76% 10%,#bfe6ffbb 50%,transparent 51%),radial-gradient(1px 1px at 88% 52%,#ffffff99 50%,transparent 51%),radial-gradient(1px 1px at 6% 82%,#7dd3fc99 50%,transparent 51%),radial-gradient(1.5px 1.5px at 36% 86%,#ffffff77 50%,transparent 51%)}
-.hero-name{font-size:24.5vw;letter-spacing:-.02em;white-space:nowrap}
-.hero-name .spring-letter{margin-right:-.015em}
-@media(min-width:1024px){.hero-name{font-size:min(14.2vw,31vh)}}
+.hero-name{font-size:21.5vw;letter-spacing:-.02em;white-space:nowrap}
+.hero-name .spring-letter{margin-right:0}
+@media(min-width:1024px){.hero-name{font-size:min(14.2vw,31vh);letter-spacing:0}}
 @keyframes orbit-slow{to{transform:rotate(360deg)}}
 .hero-orbit{animation:orbit-slow 26s linear infinite}
 
@@ -39,9 +39,12 @@ html{background:var(--void)}body{background:var(--void);color:#eef6ff;font-famil
  .hero{display:flex;flex-direction:column;padding-top:60px}
  .hero-eyebrow{position:static;order:0;padding:10px 16px 0}
  .hero-content{display:contents}
+ .hero-name .spring-letter{margin-right:-.015em}
  .hero-name{order:1;width:100%;padding:2px 6px 0;text-align:center}
  .hero-photo{position:relative;order:2;height:37svh;flex:none;inset:auto}
  .hero-photo img{top:0;height:100%}
  .hero-content .hero-sub{order:3;padding:10px 16px 0;margin-top:0}
- .hero-cta{order:4;padding:12px 16px 0;margin-top:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}.hero-cta>*{text-align:center;padding-left:8px;padding-right:8px}
+ .hero-cta{order:4;width:100%;box-sizing:border-box;padding:12px 16px 0;margin-top:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}.hero-cta>*{text-align:center;padding-left:8px;padding-right:8px}
 }
+
+.badge-spin svg{animation:badge-spin 18s linear infinite}@keyframes badge-spin{to{transform:rotate(360deg)}}.sparkle-dot{animation:sparkle-pulse 2.6s ease-in-out infinite}@keyframes sparkle-pulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}@media(prefers-reduced-motion:reduce){.badge-spin svg,.sparkle-dot{animation:none}}
