@@ -79,28 +79,46 @@ export default function Home() {
       const loop = (t: number) => { lenis?.raf(t); raf = requestAnimationFrame(loop); };
       raf = requestAnimationFrame(loop);
     }
-    // Spring-wave name letters: idle wave + mouse-velocity impulse, elastic settle.
-    // Runs on inner spans so the scroll timeline (outer spans) never fights it.
+    // Flexible ping-pong name letters (same feel as the live site): loose
+    // spring, long elastic overshoot, cursor direction/velocity pushes each
+    // letter and it wobbles back slowly. Inner spans only, so the scroll
+    // timeline on the outer spans never fights it.
     let springTick: (() => void) | null = null;
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const letters = gsap.utils.toArray<HTMLElement>(".spring-letter, .logo-letter");
       const state = letters.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 }));
-      let pmx = 0, pmy = 0, t0 = performance.now();
+      let pmx = -9999, pmy = -9999, t0 = performance.now();
       const onMove = (e: PointerEvent) => {
-        const vx = e.clientX - pmx, vy = e.clientY - pmy; pmx = e.clientX; pmy = e.clientY;
+        const vx = e.clientX - pmx, vy = e.clientY - pmy;
+        const first = pmx < -9000; pmx = e.clientX; pmy = e.clientY;
+        if (first) return;
+        const speed = Math.min(Math.hypot(vx, vy), 90);
         letters.forEach((el, i) => { const r = el.getBoundingClientRect();
-          const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
-          const f = Math.max(0, 1 - d / 560);
-          state[i].vx += vx * 0.075 * f; state[i].vy += vy * 0.075 * f; });
+          const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          const dx = cx - e.clientX, dy = cy - e.clientY;
+          const d = Math.max(Math.hypot(dx, dy), 1);
+          const logo = el.classList.contains("logo-letter");
+          const radius = logo ? 260 : 820;
+          const f = Math.max(0, 1 - d / radius);
+          const fall = f * f * (3 - 2 * f);
+          // follow cursor direction + gentle push away from the cursor
+          state[i].vx += (vx * 0.16 + (dx / d) * speed * 0.10) * fall * (logo ? 0.35 : 1);
+          state[i].vy += (vy * 0.16 + (dy / d) * speed * 0.10) * fall * (logo ? 0.35 : 1); });
       };
       window.addEventListener("pointermove", onMove, { passive: true });
       springTick = () => {
         const t = (performance.now() - t0) / 1000;
         letters.forEach((el, i) => { const st = state[i];
-          st.vx += -st.x * 0.016; st.vy += -st.y * 0.016; st.vx *= 0.93; st.vy *= 0.93;
+          const logo = el.classList.contains("logo-letter");
+          // loose spring + light damping = flexible, long ping-pong settle
+          st.vx += -st.x * 0.0042; st.vy += -st.y * 0.0042;
+          st.vx *= 0.968; st.vy *= 0.968;
           st.x += st.vx; st.y += st.vy;
-          const wave = Math.sin(t * 1.7 + i * 0.85) * (el.classList.contains("logo-letter") ? 2.4 : 9);
-          el.style.transform = `translate(${st.x.toFixed(2)}px,${(st.y + wave).toFixed(2)}px) rotate(${(st.x * 0.32).toFixed(2)}deg)`;
+          const amp = logo ? 2.6 : 13;
+          const waveY = Math.sin(t * 1.45 + i * 0.9) * amp;
+          const waveX = Math.cos(t * 1.1 + i * 0.9) * amp * 0.45;
+          const rot = st.x * 0.45 + Math.sin(t * 1.45 + i * 0.9) * (logo ? 1.2 : 3.2);
+          el.style.transform = `translate(${(st.x + waveX).toFixed(2)}px,${(st.y + waveY).toFixed(2)}px) rotate(${rot.toFixed(2)}deg)`;
         });
       };
       gsap.ticker.add(springTick);
@@ -164,11 +182,11 @@ export default function Home() {
       <section className="hero relative h-[100svh] overflow-hidden">
         <div className="hero-photo absolute inset-0">
           <div className="hero-stars absolute inset-0 bg-[radial-gradient(1100px_600px_at_18%_20%,rgba(56,189,248,.16),transparent_60%),radial-gradient(900px_700px_at_85%_85%,rgba(37,99,235,.18),transparent_60%),linear-gradient(180deg,#0a1420,#070b12)]" />
-          <div className="absolute bottom-0 right-0 top-[4%] hidden w-[50%] sm:block lg:w-[50%] [mask-image:radial-gradient(ellipse_52%_88%_at_50%_46%,black_62%,transparent_88%)]">
-            {desktop && <DitherVeil src="/images/sahed-full.jpg" fit="contain" pattern="floyd" pixelSize={2} inkColor="#0a1420" paperColor="#e8f4ff" revealRadius={240} softness={0.6} linger={1.2} palette="duotone" levels={3} contrast={1.3} brightness={-0.075} rimColor="#7dd3fc" rim={0.35} clickBurst />}
+          <div className="absolute bottom-0 right-0 top-[4%] hidden w-[50%] sm:block lg:w-[50%] ">
+            {desktop && <DitherVeil src="/images/sahed-cutout.webp" fit="contain" pattern="floyd" pixelSize={2} inkColor="#0a1420" paperColor="#e8f4ff" revealRadius={240} softness={0.6} linger={1.2} palette="duotone" levels={3} contrast={1.3} brightness={0.03} rimColor="#7dd3fc" rim={0.35} clickBurst />}
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/sahed-full.jpg" alt="Md Golam Rosul Khan" className="absolute bottom-0 right-0 top-[7%] h-[93%] w-full object-cover object-[32%_12%] opacity-70 [mask-image:linear-gradient(to_bottom,black_88%,transparent)] sm:hidden" />
+          <img src="/images/sahed-cutout.webp" alt="Md Golam Rosul Khan" className="absolute bottom-0 right-0 top-[7%] h-[93%] w-full object-contain object-bottom opacity-90 sm:hidden" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070b12] via-[#070b12]/40 to-transparent sm:via-[#070b12]/25" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070b12] via-transparent to-[#070b12]/35" />
         </div>

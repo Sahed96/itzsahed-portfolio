@@ -83,7 +83,7 @@ const wanderAt = (t: number, w: number, h: number): [number, number] => [
   h * (0.5 + 0.28 * Math.sin(t * 0.71 + 1.1) + 0.07 * Math.cos(t * 1.57))
 ];
 
-const measureEdge = (context: CanvasRenderingContext2D, image: HTMLImageElement): { matte: Rgb; plain: boolean } => {
+const measureEdge = (context: CanvasRenderingContext2D, image: HTMLImageElement): { matte: Rgb; plain: boolean; hasAlpha: boolean } => {
   const size = 32;
   context.canvas.width = size;
   context.canvas.height = size;
@@ -106,7 +106,9 @@ const measureEdge = (context: CanvasRenderingContext2D, image: HTMLImageElement)
   const matte: Rgb = [sum[0] / count, sum[1] / count, sum[2] / count];
   const spread =
     matte.reduce((total, mean, c) => total + Math.sqrt(Math.max(0, squares[c] / count - mean * mean)), 0) / 3;
-  return { matte, plain: spread < 0.06 };
+  let hasAlpha = false;
+  for (let i = 3; i < data.length; i += 4) if (data[i] < 250) { hasAlpha = true; break; }
+  return { matte, plain: spread < 0.06, hasAlpha };
 };
 
 let blueNoise: Uint8Array | null = null;
@@ -390,7 +392,9 @@ void main() {
   vec3 color = mix(uInk, mix(uInk, uPaper, level), max(framed, uKey));
   vec3 backdrop = mix(uInk, uPaper, toned(uMatte));
   vec2 photoUv = imageUv(vUv);
-  vec3 raw = texture(tImage, photoUv).rgb;
+  vec4 rawTex = texture(tImage, photoUv);
+  vec3 raw = rawTex.rgb;
+  float shapeAlpha = rawTex.a * within(photoUv);
   float plain = uKey * (1.0 - smoothstep(0.05, 0.22, distance(raw, uMatte)));
   vec3 photo = mix(mix(uInk, backdrop, uKey), mix(raw, backdrop, plain), within(photoUv));
 
@@ -405,7 +409,7 @@ void main() {
   vec2 aspect = vec2(uResolution.x / uResolution.y, 1.0);
   float spread = length((cellUv - 0.5) * aspect) / length(aspect * 0.5);
   float appear = step(spread * 0.72 + bayer(cell + vec2(3.0, 5.0)) * 0.28, uIntro * 1.001);
-  fragColor = vec4(mix(uInk, color, appear), 1.0);
+  fragColor = vec4(color, shapeAlpha * appear);
 }
 `;
 
@@ -463,7 +467,7 @@ const DitherVeil = ({
     if (!container) return undefined;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio || 1, 2), alpha: false, antialias: false });
+    const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio || 1, 2), alpha: true, antialias: false });
     const gl = renderer.gl;
     const canvas = gl.canvas;
     canvas.style.display = 'block';
@@ -791,7 +795,7 @@ const DitherVeil = ({
         if (samplerContext) {
           const edge = measureEdge(samplerContext, img);
           viewUniforms.uMatte.value = edge.matte;
-          viewUniforms.uKey.value = edge.plain ? 1 : 0;
+          viewUniforms.uKey.value = edge.plain && !edge.hasAlpha ? 1 : 0;
         }
       } catch {}
       introStart = performance.now();
