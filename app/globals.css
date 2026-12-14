@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@font-face{font-family:"Rampart One";src:url("/fonts/RampartOne-400.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Carter One";src:url("/fonts/CarterOne-400.ttf") format("truetype");font-weight:400;font-display:swap}
 @font-face{font-family:"Space Grotesk";src:url("/fonts/SpaceGrotesk-500.woff2") format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"Space Grotesk";src:url("/fonts/SpaceGrotesk-700.woff2") format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:Inter;src:url("/fonts/Inter-400.woff2") format("woff2");font-display:swap}
@@ -7,7 +7,7 @@
 @font-face{font-family:"Instrument Serif";src:url("/fonts/InstrumentSerif-400-italic.woff2") format("woff2");font-style:italic;font-display:swap}
 :root{--void:#070b12;--ice:#bfe6ff;--cyan:#7dd3fc}
 html{background:var(--void)}body{background:var(--void);color:#eef6ff;font-family:Inter,system-ui,sans-serif;overflow-x:hidden}
-.font-display{font-family:"Rampart One",sans-serif}.font-grotesk{font-family:"Space Grotesk",sans-serif}.font-serif-i{font-family:"Instrument Serif",serif;font-style:italic}
+.font-display{font-family:"Carter One",sans-serif}.font-grotesk{font-family:"Space Grotesk",sans-serif}.font-serif-i{font-family:"Instrument Serif",serif;font-style:italic}
 .outline-text{color:transparent;-webkit-text-stroke:2px var(--ice)}
 .glass{background:rgba(255,255,255,.045);border:1px solid rgba(191,230,255,.16)}
 .hairline{border-color:rgba(191,230,255,.16)}
@@ -20,7 +20,7 @@ html{background:var(--void)}body{background:var(--void);color:#eef6ff;font-famil
 .logo-dot{animation:logo-pulse 2.2s ease-in-out infinite}
 .logo-word{color:#eef6ff}.logo-letter{will-change:transform}.spring-letter{will-change:transform}
 .hero-stars{background-image:radial-gradient(1.5px 1.5px at 12% 22%,#bfe6ffcc 50%,transparent 51%),radial-gradient(1px 1px at 28% 64%,#ffffff99 50%,transparent 51%),radial-gradient(1.5px 1.5px at 44% 14%,#7dd3fccc 50%,transparent 51%),radial-gradient(1px 1px at 58% 38%,#ffffff88 50%,transparent 51%),radial-gradient(1.5px 1.5px at 76% 10%,#bfe6ffbb 50%,transparent 51%),radial-gradient(1px 1px at 88% 52%,#ffffff99 50%,transparent 51%),radial-gradient(1px 1px at 6% 82%,#7dd3fc99 50%,transparent 51%),radial-gradient(1.5px 1.5px at 36% 86%,#ffffff77 50%,transparent 51%)}
-.hero-name{font-size:18.5vw}
-@media(min-width:1024px){.hero-name{font-size:12.8vw}}
+.hero-name{font-size:16.5vw}
+@media(min-width:1024px){.hero-name{font-size:11.2vw}}
 @keyframes orbit-slow{to{transform:rotate(360deg)}}
 .hero-orbit{animation:orbit-slow 26s linear infinite}

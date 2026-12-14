@@ -118,12 +118,9 @@ export default function Home() {
           y: () => { const d = document.querySelector(".letter-d")!.getBoundingClientRect(); return window.innerHeight / 2 - (d.top + d.height / 2); },
           scale: 1.2, duration: 1, ease: "sine.inOut",
         }, 0.3)
-        // 3D Rampart-style D itself morphs into O: front + extruded back layer
-        // share identical segment counts; extrusion collapses into the ring.
-        .to(".d-outer, .d-outer-back", { attr: { d: "M27,16 C34,9 42,6 50,6 C72,6 88,26 88,50 C88,74 72,94 50,94 C42,94 34,91 27,84 C18,75 12,63 12,50 C12,37 18,25 27,16 Z" }, duration: 0.7, ease: "sine.inOut" }, 1.2)
-        .to(".d-inner, .d-inner-back", { attr: { d: "M38,31 C42,28 46,27 50,27 C63,27 71,37 71,50 C71,63 63,73 50,73 C46,73 42,72 38,69 C33,64 30,57 30,50 C30,43 33,36 38,31 Z" }, duration: 0.7, ease: "sine.inOut" }, 1.2)
-        .to(".d-extrude", { x: 0, y: 0, opacity: 0, duration: 0.7, ease: "sine.inOut" }, 1.2)
-        .to(".d-connectors", { opacity: 0, duration: 0.4, ease: "none" }, 1.2)
+        // Single bold D itself morphs smoothly into O (no double/extrude layer)
+        .to(".d-outer", { attr: { d: "M27,16 C34,9 42,6 50,6 C72,6 88,26 88,50 C88,74 72,94 50,94 C42,94 34,91 27,84 C18,75 12,63 12,50 C12,37 18,25 27,16 Z" }, duration: 0.7, ease: "sine.inOut" }, 1.2)
+        .to(".d-inner", { attr: { d: "M38,31 C42,28 46,27 50,27 C63,27 71,37 71,50 C71,63 63,73 50,73 C46,73 42,72 38,69 C33,64 30,57 30,50 C30,43 33,36 38,31 Z" }, duration: 0.7, ease: "sine.inOut" }, 1.2)
         // Ring grows while the next section (About) is already visible inside it
         .fromTo(".aperture", { clipPath: "circle(0% at 50% 50%)", opacity: 1 }, { clipPath: "circle(82% at 50% 50%)", duration: 1.05, ease: "sine.inOut" }, 1.75)
         .fromTo(".aperture-inner", { scale: 0.9, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 1.05, ease: "sine.inOut" }, 1.75)
@@ -169,7 +166,7 @@ export default function Home() {
       <section className="hero relative h-[100svh] overflow-hidden">
         <div className="hero-photo absolute inset-0">
           <div className="hero-stars absolute inset-0 bg-[radial-gradient(1100px_600px_at_18%_20%,rgba(56,189,248,.16),transparent_60%),radial-gradient(900px_700px_at_85%_85%,rgba(37,99,235,.18),transparent_60%),linear-gradient(180deg,#0a1420,#070b12)]" />
-          <div className="absolute bottom-0 right-[-4%] top-[9%] hidden w-[54%] sm:block lg:w-[52%] [mask-image:linear-gradient(to_right,transparent,black_14%)]">
+          <div className="absolute bottom-0 right-[1%] top-[7%] hidden w-[40%] sm:block lg:w-[38%] [mask-image:radial-gradient(ellipse_72%_88%_at_50%_48%,black_62%,transparent_98%)]">
             {desktop && <DitherVeil src="/images/sahed-full.jpg" fit="contain" pattern="floyd" pixelSize={2} inkColor="#0a1420" paperColor="#e8f4ff" revealRadius={240} softness={0.6} linger={1.2} palette="duotone" levels={3} contrast={1.08} rimColor="#7dd3fc" rim={0.35} clickBurst />}
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -179,27 +176,20 @@ export default function Home() {
         </div>
         <p className="hero-sub absolute left-4 top-[19%] z-10 font-grotesk text-[11px] uppercase leading-loose tracking-[0.45em] text-sky-300 sm:left-8 sm:top-[20%] sm:text-sm lg:left-12">Md Golam Rosul Khan<br />Bogura, Bangladesh</p>
         <p className="absolute right-3 top-1/2 hidden -translate-y-1/2 rotate-90 font-grotesk text-xs tracking-[0.6em] text-sky-200/50 md:block">TRAINER</p>
-        <div className="relative z-10 flex h-full w-full flex-col justify-center px-4 pt-16 sm:px-8 lg:px-12">
+        <div className="pointer-events-none relative z-10 flex h-full w-full flex-col justify-center px-4 sm:px-8 lg:px-12">
           <h1 className="hero-name font-display origin-left leading-[0.92] tracking-[-0.02em]" aria-label="SAHED">
             <span className="letter-sahe inline-block"><span className="spring-letter inline-block">S</span></span><span className="letter-sahe inline-block"><span className="spring-letter inline-block">A</span></span>
             <span className="letter-sahe outline-text inline-block"><span className="spring-letter inline-block">H</span></span><span className="letter-sahe outline-text inline-block"><span className="spring-letter inline-block">E</span></span>
-            <span className="letter-d inline-block align-baseline" role="img" aria-label="D"><svg viewBox="0 0 100 100" className="block h-[0.94em] w-[0.82em] translate-y-[0.07em]" fill="none" stroke="#bfe6ff" strokeWidth="2.1">
-              <g className="d-extrude" transform="translate(7,-6)" opacity="0.55">
-                <path className="d-outer-back" d="M16,8 C28,8 40,8 50,8 C72,8 86,26 86,50 C86,74 72,92 50,92 C40,92 28,92 16,92 C16,78 16,64 16,50 C16,36 16,22 16,8 Z" />
-                <path className="d-inner-back" d="M36,30 C41,30 46,30 50,30 C62,30 68,39 68,50 C68,61 62,70 50,70 C46,70 41,70 36,70 C36,63 36,57 36,50 C36,43 36,37 36,30 Z" />
-              </g>
-              <g className="d-connectors" opacity="0.55" strokeWidth="2.4">
-                <path d="M16,8 L23,2 M50,8 L57,2 M86,50 L93,44 M50,92 L57,86 M16,92 L23,86 M36,30 L43,24 M68,50 L75,44 M36,70 L43,64" />
-              </g>
-              <path className="d-outer" fill="rgba(191,230,255,0.07)" d="M16,8 C28,8 40,8 50,8 C72,8 86,26 86,50 C86,74 72,92 50,92 C40,92 28,92 16,92 C16,78 16,64 16,50 C16,36 16,22 16,8 Z" />
+            <span className="letter-d inline-block align-baseline" role="img" aria-label="D"><span className="spring-letter inline-block"><svg viewBox="0 0 100 100" className="block h-[0.86em] w-[0.76em] translate-y-[0.06em]" fill="none" stroke="#bfe6ff" strokeWidth="7" strokeLinejoin="round">
+              <path className="d-outer" fill="rgba(191,230,255,0.08)" d="M16,8 C28,8 40,8 50,8 C72,8 86,26 86,50 C86,74 72,92 50,92 C40,92 28,92 16,92 C16,78 16,64 16,50 C16,36 16,22 16,8 Z" />
               <path className="d-inner" d="M36,30 C41,30 46,30 50,30 C62,30 68,39 68,50 C68,61 62,70 50,70 C46,70 41,70 36,70 C36,63 36,57 36,50 C36,43 36,37 36,30 Z" />
-            </svg></span>
+            </svg></span></span>
           </h1>
           <div className="hero-sub mt-3 max-w-xl">
             <p className="text-lg text-sky-100/90 sm:text-xl">IT Trainer — Web Design &amp; Development, IT Support, Digital Marketing.</p>
             <p className="font-serif-i mt-1 text-sky-200/80">200+ students trained, learning by doing.</p>
           </div>
-          <div className="hero-cta mt-6 flex flex-wrap gap-3">
+          <div className="hero-cta pointer-events-auto mt-6 flex w-fit flex-wrap gap-3">
             <button onClick={() => go("#courses")} className="rounded-full bg-sky-300 px-7 py-3.5 font-grotesk font-bold text-[#071018]">See my courses</button>
             <a href={WA} target="_blank" rel="noreferrer" className="glass rounded-full px-7 py-3.5 font-grotesk">Message on WhatsApp</a>
           </div>
