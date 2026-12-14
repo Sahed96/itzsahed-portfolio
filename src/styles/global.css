@@ -1099,3 +1099,23 @@ main section:not(#home){transform-origin:50% 0;will-change:transform,opacity}
 @keyframes trainingShine{0%,55%{transform:translateX(-55%)}85%,100%{transform:translateX(55%)}}
 @media(prefers-reduced-motion:reduce){.training-card img,.training-card::before{animation:none}}
 @media(min-width:1024px){#home #speech{left:57vw;top:6%}}
+
+/* Stylish SAHED display font (Sahed 2026-12-14): Audiowide, tight letters */
+@font-face{font-family:'Audiowide';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/Audiowide-400.woff2') format('woff2')}
+#home .hero-name,.footer-name{font-family:'Audiowide',sans-serif;letter-spacing:-.03em}
+#home .hero-name .letter{margin-right:-.02em}
+@media(min-width:1024px){#home .hero-name{font-size:min(12.6vw,27vh);letter-spacing:-.03em;max-width:56vw}}
+@media(max-width:639px){#home .hero-name{justify-content:center;gap:0;font-size:18.5vw;letter-spacing:-.03em}}
+
+/* CrystalizedBall frost orb (vanilla) */
+#home .frost-orb{position:absolute;left:50%;top:50%;width:116%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;z-index:3;border-radius:50%}
+#home .photo-stage::after{content:"";position:absolute;inset:-4%;border-radius:50%;pointer-events:none;z-index:2;background:radial-gradient(42% 34% at 32% 24%,rgba(255,255,255,.34),transparent 60%),radial-gradient(70% 70% at 50% 50%,transparent 62%,rgba(191,230,255,.20) 82%,rgba(125,211,252,.05));box-shadow:inset 0 0 55px rgba(191,230,255,.35),0 0 70px rgba(125,211,252,.28)}
+/* CircularCarousel cylinder */
+.carousel-viewport{position:relative;height:340px;margin-top:2.5rem;perspective:1100px;overflow:hidden;cursor:grab;touch-action:pan-y;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.carousel-viewport:active{cursor:grabbing}
+.carousel-cylinder{position:absolute;left:50%;top:18px;width:260px;height:250px;margin-left:-130px;transform-style:preserve-3d;will-change:transform}
+.carousel-card{position:absolute;inset:0;width:260px!important;max-width:260px!important;backface-visibility:hidden;transform:rotateY(calc(var(--i)*60deg)) translateZ(300px)}
+.carousel-card img{aspect-ratio:45/31;object-fit:contain}
+.carousel-hint{position:absolute;left:0;right:0;bottom:0;text-align:center;font-family:ui-monospace,monospace;font-size:.68rem;letter-spacing:.25em;text-transform:uppercase;color:var(--color-muted)}
+@media(max-width:639px){.carousel-viewport{height:300px}.carousel-cylinder{width:210px;height:210px;margin-left:-105px}.carousel-card{width:210px!important;max-width:210px!important;transform:rotateY(calc(var(--i)*60deg)) translateZ(230px)}}
+@media(prefers-reduced-motion:reduce){.carousel-cylinder{transform:none!important}}

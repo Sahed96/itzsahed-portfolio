@@ -27,7 +27,7 @@ const journey = [
     <div class="photo-stage">
       <i class="photo-orbit" aria-hidden="true"><b></b></i><i class="photo-glow" aria-hidden="true"></i>
       <img src="/images/sahed-full.jpg" alt="Md Golam Rosul Khan (Sahed)" width="375" height="420" loading="eager" fetchpriority="high" class="hero-photo" />
-      <i class="photo-net" aria-hidden="true"></i>
+      <canvas class="frost-orb" aria-hidden="true"></canvas><i class="photo-net" aria-hidden="true"></i>
       <i class="photo-ring" aria-hidden="true"></i>
       <span class="sparkle" style="left:8%;top:18%" aria-hidden="true">✦</span>
       <span class="sparkle" style="right:6%;top:30%;animation-delay:.7s" aria-hidden="true">✦</span>
@@ -242,7 +242,7 @@ const journey = [
     <p class="eyebrow reveal scramble">006 / Students</p>
     <h2 class="section-title reveal mt-3">My <em class="accent">students</em></h2>
     <p class="reveal mt-4 max-w-2xl leading-relaxed text-[var(--color-muted)]">200+ students have learned web design, IT support and digital marketing with me. Real moments from my classroom — learning by building, together.</p>
-    <div class="student-strip reveal mt-10 overflow-hidden"><div class="student-track flex w-max gap-6">{[0,1].map(() => (<><figure class="training-card w-[76vw] max-w-md flex-none"><img src="/images/training/class-wide.jpg" alt="Inside the classroom" width="900" height="620" loading="lazy" /><figcaption>■ Inside the classroom</figcaption></figure><figure class="training-card w-[76vw] max-w-md flex-none"><img src="/images/training/class-aisle.jpg" alt="Learning by doing" width="900" height="620" loading="lazy" /><figcaption>■ Learning by doing</figcaption></figure><figure class="training-card w-[76vw] max-w-md flex-none"><img src="/images/training/with-student.jpg" alt="With my students" width="900" height="620" loading="lazy" /><figcaption>■ With my students</figcaption></figure></>))}</div></div>
+    <div class="carousel-viewport" aria-label="Training photos carousel, drag to rotate"><div class="carousel-cylinder"><figure class="training-card carousel-card" style="--i:0"><img src="/images/training/class-wide.jpg" alt="Inside the classroom — Sahed training" width="900" height="620" loading="lazy" draggable="false" /><figcaption>■ Inside the classroom</figcaption></figure><figure class="training-card carousel-card" style="--i:1"><img src="/images/training/class-teaching.jpg" alt="Teaching the class — Sahed training" width="900" height="620" loading="lazy" draggable="false" /><figcaption>■ Teaching the class</figcaption></figure><figure class="training-card carousel-card" style="--i:2"><img src="/images/training/with-student.jpg" alt="With my student — Sahed training" width="900" height="620" loading="lazy" draggable="false" /><figcaption>■ With my student</figcaption></figure><figure class="training-card carousel-card" style="--i:3"><img src="/images/training/class-aisle.jpg" alt="Learning by doing — Sahed training" width="900" height="620" loading="lazy" draggable="false" /><figcaption>■ Learning by doing</figcaption></figure><figure class="training-card carousel-card" style="--i:4"><img src="/images/training/class-teaching.jpg" alt="Teaching the class — Sahed training" width="900" height="620" loading="lazy" draggable="false" /><figcaption>■ Teaching the class</figcaption></figure><figure class="training-card carousel-card" style="--i:5"><img src="/images/training/with-student.jpg" alt="With my student — Sahed training" width="900" height="620" loading="lazy" draggable="false" /><figcaption>■ With my student</figcaption></figure></div><p class="carousel-hint">Drag to rotate ✦</p></div>
   </section>
 
   <section id="contact" class="glow mx-auto shell scroll-mt-20 border-t border-[var(--color-line)]/60 py-16 sm:py-20">
@@ -639,5 +639,52 @@ const journey = [
       if ('requestIdleCallback' in window) (window as any).requestIdleCallback(start, { timeout: window.innerWidth < 768 ? 4000 : 1500 });
       else setTimeout(start, window.innerWidth < 768 ? 1800 : 500);
     }
+  </script>
+<script>
+    // Crystal frost orb + circular carousel (vanilla, mobile-safe)
+    (() => {
+      const stage=document.querySelector('.photo-stage'), cv=document.querySelector('.frost-orb');
+      if(stage&&cv&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const ctx=cv.getContext('2d'), mobile=innerWidth<768, N=mobile?55:120;
+        let W=0,H=0,hover=0,target=0,mx=.5,my=.4,run=true;
+        const P=Array.from({length:N},(_,i)=>({a:Math.random()*6.283,r:.72+Math.random()*.34,s:.15+Math.random()*.85,p:Math.random()*6.283,sz:.7+Math.random()*1.8}));
+        const resize=()=>{const r=stage.getBoundingClientRect();W=cv.width=Math.max(200,r.width*1.16);H=cv.height=W};
+        resize();addEventListener('resize',resize);
+        stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height;target=1});
+        stage.addEventListener('pointerleave',()=>target=0);
+        new IntersectionObserver(es=>run=es[0].isIntersecting).observe(stage);
+        let last=0;
+        const tick=(t)=>{requestAnimationFrame(tick);if(!run||document.hidden||t-last<(mobile?50:33))return;last=t;
+          hover+=(target-hover)*.06;ctx.clearRect(0,0,W,H);const cx=W/2,cy=H/2,R=W*.42,time=t*.001;
+          const g=ctx.createRadialGradient(cx-R*.35,cy-R*.4,0,cx,cy,R*1.25);
+          g.addColorStop(0,`rgba(191,230,255,${.20+hover*.16})`);g.addColorStop(.65,'rgba(125,211,252,.07)');g.addColorStop(1,'rgba(125,211,252,0)');
+          ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.22,0,6.283);ctx.fill();
+          // crackle strands
+          ctx.lineWidth=1;
+          for(let i=0;i<(mobile?14:26);i++){const a=i*2.399+Math.sin(time*.3+i)*.08;ctx.strokeStyle=`rgba(191,230,255,${.10+hover*.22})`;ctx.beginPath();
+            for(let k=0;k<=5;k++){const rr=R*(.55+k*.11),aa=a+Math.sin(time*.7+i+k)*.05;const x=cx+Math.cos(aa)*rr,y=cy+Math.sin(aa)*rr;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+          // sparks / twinkle particles
+          for(const p of P){const a=p.a+time*.05*p.s,r=R*p.r*(1+Math.sin(time*p.s+p.p)*.025);
+            let x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
+            const dx=x-mx*W,dy=y-my*H,d=Math.hypot(dx,dy);if(d<110&&hover>.05){x+=dx/d*hover*14;y+=dy/d*hover*14}
+            const tw=.35+.65*Math.abs(Math.sin(time*1.7+p.p));
+            ctx.fillStyle=`rgba(191,230,255,${(.25+hover*.55)*tw})`;ctx.beginPath();ctx.arc(x,y,p.sz*(1+hover*.7),0,6.283);ctx.fill()}
+          ctx.strokeStyle=`rgba(191,230,255,${.45+hover*.4})`;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.stroke();
+        };requestAnimationFrame(tick);
+      }
+      const vp=document.querySelector('.carousel-viewport'), cyl=document.querySelector('.carousel-cylinder');
+      if(vp&&cyl){
+        let rot=0,vel=.12,drag=false,lx=0,pause=false,last=performance.now();
+        vp.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;vp.setPointerCapture(e.pointerId)});
+        vp.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lx;lx=e.clientX;rot+=dx*.35;vel=dx*.35});
+        const end=()=>drag=false;vp.addEventListener('pointerup',end);vp.addEventListener('pointercancel',end);
+        vp.addEventListener('pointerenter',()=>pause=true);vp.addEventListener('pointerleave',()=>{pause=false;drag=false});
+        const tick=(t)=>{requestAnimationFrame(tick);const dt=Math.min(50,t-last);last=t;
+          if(!drag){vel+=(pause?0:.12-vel)*.02;rot+=vel*dt/16.7}
+          cyl.style.transform=`rotateY(${rot}deg)`;
+          cyl.querySelectorAll('.carousel-card').forEach((c,i)=>{const a=((rot+i*60)%360+360)%360,d=Math.min(a,360-a);c.style.opacity=String(.35+.65*Math.cos(d*Math.PI/180)**2)});
+        };requestAnimationFrame(tick);
+      }
+    })();
   </script>
 </Layout>
