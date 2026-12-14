@@ -98,26 +98,30 @@ export default function Home() {
           const dx = cx - e.clientX, dy = cy - e.clientY;
           const d = Math.max(Math.hypot(dx, dy), 1);
           const logo = el.classList.contains("logo-letter");
-          const radius = logo ? 260 : 820;
+          const radius = logo ? 180 : 520;
           const f = Math.max(0, 1 - d / radius);
           const fall = f * f * (3 - 2 * f);
           // follow cursor direction + gentle push away from the cursor
-          state[i].vx += (vx * 0.16 + (dx / d) * speed * 0.10) * fall * (logo ? 0.35 : 1);
-          state[i].vy += (vy * 0.16 + (dy / d) * speed * 0.10) * fall * (logo ? 0.35 : 1); });
+          state[i].vx += (vx * 0.015 + (dx / d) * speed * 0.008) * fall * (logo ? 0.3 : 1);
+          state[i].vy += (vy * 0.015 + (dy / d) * speed * 0.008) * fall * (logo ? 0.3 : 1); });
       };
       window.addEventListener("pointermove", onMove, { passive: true });
       springTick = () => {
         const t = (performance.now() - t0) / 1000;
         letters.forEach((el, i) => { const st = state[i];
           const logo = el.classList.contains("logo-letter");
-          // loose spring + light damping = flexible, long ping-pong settle
-          st.vx += -st.x * 0.0042; st.vy += -st.y * 0.0042;
-          st.vx *= 0.968; st.vy *= 0.968;
+          // calm like the live site: gentle drift only, heavily damped,
+          // no jumping / tir-bir. Small idle wave, soft settle.
+          st.vx += -st.x * 0.02; st.vy += -st.y * 0.02;
+          st.vx *= 0.86; st.vy *= 0.86;
           st.x += st.vx; st.y += st.vy;
-          const amp = logo ? 2.6 : 13;
-          const waveY = Math.sin(t * 1.45 + i * 0.9) * amp;
-          const waveX = Math.cos(t * 1.1 + i * 0.9) * amp * 0.45;
-          const rot = st.x * 0.45 + Math.sin(t * 1.45 + i * 0.9) * (logo ? 1.2 : 3.2);
+          const lim = logo ? 1.2 : 3;
+          st.x = Math.max(-lim, Math.min(lim, st.x));
+          st.y = Math.max(-lim, Math.min(lim, st.y));
+          const amp = logo ? 0.5 : 1.6;
+          const waveY = Math.sin(t * 0.55 + i * 0.7) * amp;
+          const waveX = Math.cos(t * 0.42 + i * 0.7) * amp * 0.4;
+          const rot = st.x * 0.08 + Math.sin(t * 0.55 + i * 0.7) * (logo ? 0.3 : 0.5);
           el.style.transform = `translate(${(st.x + waveX).toFixed(2)}px,${(st.y + waveY).toFixed(2)}px) rotate(${rot.toFixed(2)}deg)`;
         });
       };
@@ -127,22 +131,28 @@ export default function Home() {
     const ctx = gsap.context(() => {
       // Sadid-style pinned hero: photo fades, SAHE splits away, D -> O ring, aperture opens
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: ".hero", start: "top top", end: "+=160%", pin: true, scrub: 0.85, anticipatePin: 1 },
+        scrollTrigger: { trigger: ".hero", start: "top top", end: "+=160%", pin: true, scrub: 0.85, anticipatePin: 1, invalidateOnRefresh: true },
       });
       tl.to(".hero-photo", { opacity: 0.08, scale: 1.05, filter: "blur(6px)", duration: 1, ease: "none" }, 0)
         .to(".hero-sub", { opacity: 0, y: -30, duration: 0.5, ease: "none" }, 0)
         .to(".hero-cta", { opacity: 0, y: 30, duration: 0.5, ease: "none" }, 0)
         .to(".letter-sahe", { x: () => -window.innerWidth * 0.45, opacity: 0, rotate: -6, stagger: 0.06, duration: 1, ease: "power1.in" }, 0.3)
-        .to(".letter-d", {
-          x: () => { const d = document.querySelector(".letter-d")!.getBoundingClientRect(); return window.innerWidth / 2 - (d.left + d.width / 2); },
-          y: () => { const d = document.querySelector(".letter-d")!.getBoundingClientRect(); return window.innerHeight / 2 - (d.top + d.height / 2); },
-          scale: 1.2, duration: 1, ease: "sine.inOut",
-        }, 0.3)
-        // 3D D travels to centre; aperture circle then opens from centre
-        // with About already visible inside it (Sahed accepted this flow)
-        .fromTo(".aperture", { clipPath: "circle(0% at 50% 50%)", opacity: 1 }, { clipPath: "circle(82% at 50% 50%)", duration: 1.05, ease: "sine.inOut" }, 1.45)
-        .fromTo(".aperture-inner", { scale: 0.9, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 1.05, ease: "sine.inOut" }, 1.45)
-        .to(".letter-d", { scale: 1.9, opacity: 0, duration: 0.85, ease: "sine.inOut" }, 1.45);
+        // D stays exactly in place (Sahed, 2026-12-14): a Doctor-Strange
+        // style portal orb emerges rotating from the middle of the D,
+        // then the aperture opens from that same spot with About inside.
+        .set(".portal-orb", {
+          left: () => { const d = document.querySelector(".letter-d")!.getBoundingClientRect(); return d.left + d.width / 2; },
+          top: () => { const d = document.querySelector(".letter-d")!.getBoundingClientRect(); return d.top + d.height / 2; },
+        }, 0)
+        .fromTo(".portal-orb", { scale: 0.08, rotation: -200, opacity: 0 },
+          { scale: 1, rotation: 160, opacity: 1, duration: 0.95, ease: "sine.inOut" }, 0.55)
+        .to(".portal-orb", { scale: 5.2, rotation: 340, opacity: 0.9, duration: 1.0, ease: "sine.inOut" }, 1.5)
+        .fromTo(".aperture",
+          { clipPath: () => { const d = document.querySelector(".letter-d")!.getBoundingClientRect(); return `circle(0% at ${((d.left + d.width / 2) / window.innerWidth) * 100}% ${((d.top + d.height / 2) / window.innerHeight) * 100}%)`; }, opacity: 1 },
+          { clipPath: () => { const d = document.querySelector(".letter-d")!.getBoundingClientRect(); return `circle(95% at ${((d.left + d.width / 2) / window.innerWidth) * 100}% ${((d.top + d.height / 2) / window.innerHeight) * 100}%)`; }, duration: 1.0, ease: "sine.inOut" }, 1.5)
+        .fromTo(".aperture-inner", { scale: 0.92, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 1.0, ease: "sine.inOut" }, 1.5)
+        .to(".letter-d", { opacity: 0, duration: 0.7, ease: "sine.inOut" }, 1.6)
+        .to(".portal-orb", { opacity: 0, duration: 0.35, ease: "none" }, 2.3);
       gsap.utils.toArray<HTMLElement>(".reveal").forEach((el) => {
         gsap.fromTo(el, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
       });
@@ -207,6 +217,7 @@ export default function Home() {
             <a href={WA} target="_blank" rel="noreferrer" className="glass rounded-full px-5 py-3.5 font-grotesk sm:px-7">Message on WhatsApp</a>
           </div>
         </div>
+        <div aria-hidden="true" className="portal-orb pointer-events-none absolute z-[6] opacity-0"><span className="portal-ring portal-ring-a" /><span className="portal-ring portal-ring-b" /><span className="portal-core" /></div>
         <div className="aperture pointer-events-none absolute inset-0 z-[5] overflow-hidden bg-[radial-gradient(900px_600px_at_50%_40%,rgba(56,189,248,.18),transparent_60%),linear-gradient(180deg,#0a1420,#070b12)] opacity-0" style={{ clipPath: "circle(0% at 50% 50%)" }}>
           <div className="aperture-inner flex h-full flex-col items-center justify-center px-6 text-center">
             <p className="font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 01 — About</p>
@@ -228,11 +239,11 @@ export default function Home() {
             <p>Quick learner, curious, patient teacher and problem-solver. MSc in Mathematics (National University, 2022–2023); BSc (Hons) in Mathematics, Govt. Azizul Haque College, Bogura, 2021.</p>
             <div className="flex flex-wrap gap-2">{["Quick learner", "Loves learning", "Curious", "Patient teacher", "Problem-solver"].map((t) => <span key={t} className="glass rounded-full px-4 py-1.5 text-sm">{t}</span>)}</div>
           </div>
-          <div className="reveal relative mx-auto h-64 w-64">
-            {desktop ? <CrystalizedBall preset="frost" color="#BFE6FF" interactive hoverStrength={0.7} glow={0.6} sparks={0.2} particleCount={6000} /> :
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src="/images/training/with-student.jpg" alt="Sahed with a student" className="h-full w-full rounded-3xl object-cover" />}
-          </div>
+          <figure className="reveal relative mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-sky-200/15">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/training/with-student.jpg" alt="Sahed mentoring a student in class" className="aspect-[4/3] w-full object-cover" />
+            <figcaption className="absolute bottom-3 left-3 glass rounded-full px-4 py-1.5 text-xs">Mentoring in class</figcaption>
+          </figure>
         </div>
       </section>
 

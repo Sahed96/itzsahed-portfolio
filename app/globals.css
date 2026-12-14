@@ -31,3 +31,10 @@ html{background:var(--void)}body{background:var(--void);color:#eef6ff;font-famil
 .marquee-row{display:flex;flex-shrink:0}
 .marquee-item{white-space:nowrap;padding:0 22px;font-family:"Space Grotesk",sans-serif;font-size:15px;color:rgba(238,246,255,.88)}
 @keyframes marquee-move{to{transform:translateX(-50%)}}
+
+/* Doctor-Strange portal orb emerging from the D */
+.portal-orb{width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;will-change:transform,opacity;filter:drop-shadow(0 0 26px rgba(125,211,252,.75))}
+.portal-ring{position:absolute;inset:0;border-radius:50%}
+.portal-ring-a{background:repeating-conic-gradient(from 0deg,rgba(191,230,255,.95) 0deg 2deg,transparent 2deg 7deg);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%,#000 72%,transparent 74%);mask:radial-gradient(circle,transparent 58%,#000 60%,#000 72%,transparent 74%)}
+.portal-ring-b{inset:9%;background:repeating-conic-gradient(from 20deg,rgba(125,211,252,.9) 0deg 3deg,transparent 3deg 11deg);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%,#000 78%,transparent 80%);mask:radial-gradient(circle,transparent 62%,#000 64%,#000 78%,transparent 80%);transform:rotate(40deg)}
+.portal-core{position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(238,246,255,.95),rgba(125,211,252,.55) 34%,rgba(37,99,235,.28) 58%,transparent 72%);box-shadow:inset 0 0 42px rgba(191,230,255,.65),0 0 60px rgba(56,189,248,.55)}
