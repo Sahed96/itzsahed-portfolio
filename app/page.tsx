@@ -31,36 +31,20 @@ const certs = [
   ["/images/certificates/programming-hero-web-development.jpg", "Programming Hero — Complete Web Development"],
   ["/images/certificates/dyd-freelancing-training.jpg", "DYD — Freelancing Training Course"],
 ];
-// KPR-style world gates: a mission card flips open between sections,
-// a new planet world rises behind it (mountains first, then the title).
-const gates: Record<string, { file: string; planet: string; title: string; sky: string; glow: string }> = {
-  courses: { file: "FILE 02", planet: "VENUS", title: "What I teach", sky: "linear-gradient(180deg,#1a1206,#3a2410 55%,#0a0d14)", glow: "#fbbf24" },
-  work: { file: "FILE 03", planet: "MARS", title: "Work that serves", sky: "linear-gradient(180deg,#180806,#431a10 55%,#0a0d14)", glow: "#fb923c" },
-  journey: { file: "FILE 04", planet: "JUPITER", title: "The road so far", sky: "linear-gradient(180deg,#14100a,#3d2c18 55%,#0a0d14)", glow: "#fcd34d" },
-  certificates: { file: "FILE 05", planet: "SATURN", title: "Certified, three times over", sky: "linear-gradient(180deg,#100e18,#2e2a4a 55%,#0a0d14)", glow: "#c4b5fd" },
-  students: { file: "FILE 06", planet: "URANUS", title: "Learning by doing", sky: "linear-gradient(180deg,#04161a,#0d3a42 55%,#0a0d14)", glow: "#2dd4bf" },
-  contact: { file: "FILE 07", planet: "NEPTUNE", title: "Let's talk", sky: "linear-gradient(180deg,#050a1e,#12275e 55%,#0a0d14)", glow: "#60a5fa" },
-};
-
-function WorldGate({ id }: { id: keyof typeof gates }) {
-  const g = gates[id];
+// React Bits section backgrounds (replacing planet gates): GhostFibers
+// dot-fiber waves in a different tint per section, desktop only, pauses offscreen.
+function SectionBg({ color, secondary }: { color: string; secondary: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: "600px" });
+    io.observe(el); return () => io.disconnect();
+  }, []);
   return (
-    <div className="world-gate relative flex h-[72svh] items-center justify-center overflow-hidden" aria-hidden="true">
-      <div className="gate-sky absolute inset-0 opacity-0" style={{ background: g.sky }} />
-      <div className="gate-planet absolute left-1/2 top-[16%] h-28 w-28 -translate-x-1/2 rounded-full opacity-0 sm:h-36 sm:w-36"
-        style={{ background: `radial-gradient(circle at 35% 32%, #ffffffcc, ${g.glow} 42%, #0a0d14 78%)`, boxShadow: `0 0 80px ${g.glow}66` }} />
-      <svg className="gate-mountains-back absolute bottom-0 left-0 h-[46%] w-full opacity-60" viewBox="0 0 1440 320" preserveAspectRatio="none">
-        <polygon fill="#101a2a" points="0,320 0,210 180,120 340,200 520,80 700,190 880,100 1060,205 1240,130 1440,220 1440,320" />
-      </svg>
-      <svg className="gate-mountains absolute bottom-0 left-0 h-[36%] w-full" viewBox="0 0 1440 320" preserveAspectRatio="none">
-        <polygon fill="#070b12" points="0,320 0,250 220,150 420,240 640,120 860,235 1080,145 1280,240 1440,180 1440,320" />
-      </svg>
-      <div className="gate-card glass relative z-10 mx-5 w-full max-w-2xl rounded-[28px] px-7 py-10 text-center sm:px-12"
-        style={{ transformStyle: "preserve-3d", boxShadow: `0 30px 90px -30px ${g.glow}88` }}>
-        <p className="font-grotesk text-[11px] uppercase tracking-[0.45em]" style={{ color: g.glow }}>■ {g.file} · {g.planet}</p>
-        <p className="gate-title font-display mt-4 text-4xl leading-tight sm:text-6xl">{g.title}</p>
-        <p className="mt-4 font-grotesk text-[11px] uppercase tracking-[0.4em] text-sky-100/50">Scroll — entering next world ↓</p>
-      </div>
+    <div ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-40">
+      {near && <GhostFibers glowColor={color} layers={3} threads={30} fiberStyle="dots" hoverEffect="focus"
+        mouseInteraction lineColor="#e8f4ff" secondaryColor={secondary} />}
     </div>
   );
 }
@@ -134,37 +118,18 @@ export default function Home() {
           y: () => { const d = document.querySelector(".letter-d")!.getBoundingClientRect(); return window.innerHeight / 2 - (d.top + d.height / 2); },
           scale: 1.2, duration: 1, ease: "sine.inOut",
         }, 0.3)
-        // D itself morphs into O: identical segment counts, symmetric control points
-        .to(".d-outer", { attr: { d: "M50,5 C75,5 92,22 92,50 C92,78 75,95 50,95 C25,95 8,78 8,50 C8,22 25,5 50,5 Z" }, duration: 0.7, ease: "sine.inOut" }, 1.2)
-        .to(".d-inner", { attr: { d: "M50,28 C63,28 72,37 72,50 C72,63 63,72 50,72 C37,72 28,63 28,50 C28,37 37,28 50,28 Z" }, duration: 0.7, ease: "sine.inOut" }, 1.2)
+        // 3D Rampart-style D itself morphs into O: front + extruded back layer
+        // share identical segment counts; extrusion collapses into the ring.
+        .to(".d-outer, .d-outer-back", { attr: { d: "M27,16 C34,9 42,6 50,6 C72,6 88,26 88,50 C88,74 72,94 50,94 C42,94 34,91 27,84 C18,75 12,63 12,50 C12,37 18,25 27,16 Z" }, duration: 0.7, ease: "sine.inOut" }, 1.2)
+        .to(".d-inner, .d-inner-back", { attr: { d: "M38,31 C42,28 46,27 50,27 C63,27 71,37 71,50 C71,63 63,73 50,73 C46,73 42,72 38,69 C33,64 30,57 30,50 C30,43 33,36 38,31 Z" }, duration: 0.7, ease: "sine.inOut" }, 1.2)
+        .to(".d-extrude", { x: 0, y: 0, opacity: 0, duration: 0.7, ease: "sine.inOut" }, 1.2)
+        .to(".d-connectors", { opacity: 0, duration: 0.4, ease: "none" }, 1.2)
         // Ring grows while the next section (About) is already visible inside it
         .fromTo(".aperture", { clipPath: "circle(0% at 50% 50%)", opacity: 1 }, { clipPath: "circle(82% at 50% 50%)", duration: 1.05, ease: "sine.inOut" }, 1.75)
         .fromTo(".aperture-inner", { scale: 0.9, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 1.05, ease: "sine.inOut" }, 1.75)
         .to(".d-inner", { opacity: 0, duration: 0.4, ease: "none" }, 1.75)
         .to(".letter-d", { scale: 8, duration: 1.05, ease: "sine.inOut" }, 1.75)
         .to(".letter-d", { opacity: 0, duration: 0.3, ease: "none" }, 2.55);
-      // KPR card-flip world transitions: card flips open, world rises, title lands.
-      // Transform/opacity only, scrubbed both ways, no pin (mobile stays smooth).
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        gsap.utils.toArray<HTMLElement>(".world-gate").forEach((gate) => {
-          const q = gsap.utils.selector(gate);
-          gsap.set(gate, { perspective: 1200 });
-          const gtl = gsap.timeline({
-            scrollTrigger: { trigger: gate, start: "top 92%", end: "bottom 45%", scrub: 0.5 },
-          });
-          gtl.fromTo(q(".gate-sky"), { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "none" }, 0)
-            .fromTo(q(".gate-card"),
-              { rotateX: -78, y: 90, scale: 0.9, opacity: 0, transformOrigin: "50% 100%" },
-              { rotateX: 0, y: 0, scale: 1, opacity: 1, duration: 0.55, ease: "power2.out" }, 0.05)
-            .fromTo(q(".gate-mountains-back"), { yPercent: 55 }, { yPercent: 0, duration: 0.6, ease: "power1.out" }, 0.15)
-            .fromTo(q(".gate-mountains"), { yPercent: 70 }, { yPercent: 0, duration: 0.6, ease: "power1.out" }, 0.2)
-            .fromTo(q(".gate-planet"), { opacity: 0, y: 70, scale: 0.8 }, { opacity: 0.95, y: 0, scale: 1, duration: 0.5, ease: "power1.out" }, 0.25)
-            .fromTo(q(".gate-title"), { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power2.out" }, 0.45)
-            // leaving: card flips away upward as the section world takes over
-            .to(q(".gate-card"), { rotateX: 62, y: -80, scale: 0.94, opacity: 0, transformOrigin: "50% 0%", duration: 0.3, ease: "power2.in" }, 0.85)
-            .to(q(".gate-sky"), { opacity: 0.25, duration: 0.3, ease: "none" }, 0.85);
-        });
-      }
       gsap.utils.toArray<HTMLElement>(".reveal").forEach((el) => {
         gsap.fromTo(el, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
       });
@@ -214,11 +179,21 @@ export default function Home() {
         </div>
         <p className="hero-sub absolute left-4 top-[19%] z-10 font-grotesk text-[11px] uppercase leading-loose tracking-[0.45em] text-sky-300 sm:left-8 sm:top-[20%] sm:text-sm lg:left-12">Md Golam Rosul Khan<br />Bogura, Bangladesh</p>
         <p className="absolute right-3 top-1/2 hidden -translate-y-1/2 rotate-90 font-grotesk text-xs tracking-[0.6em] text-sky-200/50 md:block">TRAINER</p>
-        <div className="relative z-10 flex h-full w-full flex-col justify-end px-4 pb-14 sm:px-8 lg:px-12">
-          <h1 className="hero-name font-display w-full origin-left leading-[0.92] tracking-[-0.02em] lg:scale-x-[1.14]" aria-label="SAHED">
+        <div className="relative z-10 flex h-full w-full flex-col justify-center px-4 pt-16 sm:px-8 lg:px-12">
+          <h1 className="hero-name font-display origin-left leading-[0.92] tracking-[-0.02em]" aria-label="SAHED">
             <span className="letter-sahe inline-block"><span className="spring-letter inline-block">S</span></span><span className="letter-sahe inline-block"><span className="spring-letter inline-block">A</span></span>
             <span className="letter-sahe outline-text inline-block"><span className="spring-letter inline-block">H</span></span><span className="letter-sahe outline-text inline-block"><span className="spring-letter inline-block">E</span></span>
-            <span className="letter-d inline-block align-baseline" role="img" aria-label="D"><svg viewBox="0 0 100 100" className="block h-[0.94em] w-[0.82em] translate-y-[0.07em]" fill="rgba(191,230,255,0.07)" stroke="#bfe6ff" strokeWidth="3.2"><path className="d-outer" d="M50,5 C75,5 92,22 92,50 C92,78 75,95 50,95 C38,95 26,95 18,92 C14,62 14,38 18,8 C26,5 38,5 50,5 Z" /><path className="d-inner" d="M50,28 C63,28 72,37 72,50 C72,63 63,72 50,72 C44,72 39,72 36,71 C34,56 34,44 36,29 C39,28 44,28 50,28 Z" /></svg></span>
+            <span className="letter-d inline-block align-baseline" role="img" aria-label="D"><svg viewBox="0 0 100 100" className="block h-[0.94em] w-[0.82em] translate-y-[0.07em]" fill="none" stroke="#bfe6ff" strokeWidth="2.1">
+              <g className="d-extrude" transform="translate(7,-6)" opacity="0.55">
+                <path className="d-outer-back" d="M16,8 C28,8 40,8 50,8 C72,8 86,26 86,50 C86,74 72,92 50,92 C40,92 28,92 16,92 C16,78 16,64 16,50 C16,36 16,22 16,8 Z" />
+                <path className="d-inner-back" d="M36,30 C41,30 46,30 50,30 C62,30 68,39 68,50 C68,61 62,70 50,70 C46,70 41,70 36,70 C36,63 36,57 36,50 C36,43 36,37 36,30 Z" />
+              </g>
+              <g className="d-connectors" opacity="0.55" strokeWidth="2.4">
+                <path d="M16,8 L23,2 M50,8 L57,2 M86,50 L93,44 M50,92 L57,86 M16,92 L23,86 M36,30 L43,24 M68,50 L75,44 M36,70 L43,64" />
+              </g>
+              <path className="d-outer" fill="rgba(191,230,255,0.07)" d="M16,8 C28,8 40,8 50,8 C72,8 86,26 86,50 C86,74 72,92 50,92 C40,92 28,92 16,92 C16,78 16,64 16,50 C16,36 16,22 16,8 Z" />
+              <path className="d-inner" d="M36,30 C41,30 46,30 50,30 C62,30 68,39 68,50 C68,61 62,70 50,70 C46,70 41,70 36,70 C36,63 36,57 36,50 C36,43 36,37 36,30 Z" />
+            </svg></span>
           </h1>
           <div className="hero-sub mt-3 max-w-xl">
             <p className="text-lg text-sky-100/90 sm:text-xl">IT Trainer — Web Design &amp; Development, IT Support, Digital Marketing.</p>
@@ -255,9 +230,8 @@ export default function Home() {
         </div>
       </section>
 
-      <WorldGate id="courses" />
       {/* COURSES */}
-      <section id="courses" className="mx-auto max-w-6xl px-5 py-24 sm:px-10">
+      <section id="courses" className="relative overflow-hidden py-24">{desktop && <SectionBg color="#38bdf8" secondary="#2563eb" />}<div className="relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="reveal font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 02 — What I teach</p>
         <h2 className="reveal mt-4 text-4xl font-bold sm:text-6xl">Courses</h2>
         <div className="mt-10">
@@ -270,11 +244,11 @@ export default function Home() {
             </div>
           ))}
         </div>
+      </div>
       </section>
 
-      <WorldGate id="work" />
       {/* WORK */}
-      <section id="work" className="mx-auto max-w-6xl px-5 py-24 sm:px-10">
+      <section id="work" className="relative overflow-hidden py-24">{desktop && <SectionBg color="#fb923c" secondary="#9a3412" />}<div className="relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="reveal font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 03 — Work</p>
         <h2 className="reveal mt-4 text-4xl font-bold sm:text-6xl">Bogura Helpline</h2>
         <div className="mt-10 grid items-center gap-10 md:grid-cols-2">
@@ -285,9 +259,9 @@ export default function Home() {
             <ul className="space-y-2">{["DEO toolkit / Chrome extension", "Math animation series for class 6–7", "RouterSync Android app"].map((w) => <li key={w} className="glass rounded-2xl px-5 py-3">{w}</li>)}</ul>
           </div>
         </div>
+      </div>
       </section>
 
-      <WorldGate id="journey" />
       {/* JOURNEY */}
       <section id="journey" className="relative overflow-hidden py-24">
         {desktop && <div className="absolute inset-0 opacity-50"><GhostFibers glowColor="#38bdf8" layers={3} threads={56} fiberStyle="dots" hoverEffect="focus" mouseInteraction lineColor="#bfe6ff" secondaryColor="#2563eb" /></div>}
@@ -305,9 +279,8 @@ export default function Home() {
         </div>
       </section>
 
-      <WorldGate id="certificates" />
       {/* CERTIFICATES */}
-      <section id="certificates" className="mx-auto max-w-6xl px-5 py-24 sm:px-10">
+      <section id="certificates" className="relative overflow-hidden py-24">{desktop && <SectionBg color="#c4b5fd" secondary="#6d28d9" />}<div className="relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="reveal font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 05 — Certificates &amp; Achievements · NSDA Level-3 ×3</p>
         <h2 className="reveal mt-4 text-4xl font-bold sm:text-6xl">Certified, three times over</h2>
         <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -318,11 +291,11 @@ export default function Home() {
             </figure>
           ))}
         </div>
+      </div>
       </section>
 
-      <WorldGate id="students" />
       {/* STUDENTS */}
-      <section id="students" className="mx-auto max-w-6xl px-5 py-24 sm:px-10">
+      <section id="students" className="relative overflow-hidden py-24">{desktop && <SectionBg color="#2dd4bf" secondary="#0f766e" />}<div className="relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="reveal font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 06 — My students</p>
         <h2 className="reveal mt-4 text-4xl font-bold sm:text-6xl">Learning by doing</h2>
         <div className="reveal relative mt-10 h-[420px] overflow-hidden rounded-3xl">
@@ -332,11 +305,11 @@ export default function Home() {
           {desktop && <div className="absolute inset-0"><FlexCarousel items={training} preset="liquid" captions focusOnClick gap={12} /></div>}
         </div>
         <p className="mt-4 text-sm text-sky-100/60">Real class moments — hover or tap a panel.</p>
+      </div>
       </section>
 
-      <WorldGate id="contact" />
       {/* CONTACT */}
-      <section id="contact" className="mx-auto max-w-6xl px-5 py-24 sm:px-10">
+      <section id="contact" className="relative overflow-hidden py-24">{desktop && <SectionBg color="#60a5fa" secondary="#1d4ed8" />}<div className="relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="reveal font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 07 — Contact</p>
         <h2 className="reveal font-display mt-4 text-5xl sm:text-7xl">LET&apos;S TALK</h2>
         <div className="mt-12 grid gap-10 md:grid-cols-2">
@@ -362,6 +335,7 @@ export default function Home() {
             {sent && <p className="mt-4 text-sm text-amber-200">Form is not connected yet — please message on WhatsApp for now.</p>}
           </form>
         </div>
+      </div>
       </section>
 
       <footer className="hairline border-t px-5 py-14 text-center sm:px-10">
@@ -369,14 +343,14 @@ export default function Home() {
             no letter/text over eyes or nose; caption sits below the orb. */}
         <div className="reveal relative mx-auto h-72 w-72 sm:h-80 sm:w-80">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/sahed-avatar.jpg" alt="Md Golam Rosul Khan"
-            className="absolute left-1/2 top-1/2 h-[68%] w-[68%] -translate-x-1/2 -translate-y-1/2 rounded-full object-cover object-[50%_38%] shadow-[0_0_70px_rgba(125,211,252,.35)]" />
+          <img src="/images/sahed-bust.png" alt="Md Golam Rosul Khan"
+            className="absolute bottom-[4%] left-1/2 h-[86%] w-auto -translate-x-1/2 object-contain drop-shadow-[0_0_45px_rgba(125,211,252,.45)] [mask-image:linear-gradient(to_bottom,black_82%,transparent)]" />
           {desktop ? (
-            <div className="absolute inset-0 opacity-70">
-              <CrystalizedBall preset="frost" color="#BFE6FF" size={0.92} crackle={0.18} fill={0.35}
+            <div className="absolute inset-0 opacity-55">
+              <CrystalizedBall preset="frost" color="#BFE6FF" size={0.92} crackle={0.18} fill={0.15}
                 interactive hoverStrength={0.6} strands={3} flares={0.2} glow={0.55} sparks={0.15}
                 particleCount={7000} motion="fall" particleShape="round" depth={0.7} sway={0.35}
-                twinkle={0.35} haze={0.25} dustSpeed={0.6} intro />
+                twinkle={0.35} haze={0} dustSpeed={0.6} intro />
             </div>
           ) : (
             <div aria-hidden="true" className="pointer-events-none absolute inset-[6%] rounded-full border border-sky-200/40 shadow-[inset_0_0_60px_rgba(191,230,255,.25),0_0_50px_rgba(125,211,252,.25)]" />

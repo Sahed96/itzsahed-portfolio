@@ -20,7 +20,7 @@ html{background:var(--void)}body{background:var(--void);color:#eef6ff;font-famil
 .logo-dot{animation:logo-pulse 2.2s ease-in-out infinite}
 .logo-word{color:#eef6ff}.logo-letter{will-change:transform}.spring-letter{will-change:transform}
 .hero-stars{background-image:radial-gradient(1.5px 1.5px at 12% 22%,#bfe6ffcc 50%,transparent 51%),radial-gradient(1px 1px at 28% 64%,#ffffff99 50%,transparent 51%),radial-gradient(1.5px 1.5px at 44% 14%,#7dd3fccc 50%,transparent 51%),radial-gradient(1px 1px at 58% 38%,#ffffff88 50%,transparent 51%),radial-gradient(1.5px 1.5px at 76% 10%,#bfe6ffbb 50%,transparent 51%),radial-gradient(1px 1px at 88% 52%,#ffffff99 50%,transparent 51%),radial-gradient(1px 1px at 6% 82%,#7dd3fc99 50%,transparent 51%),radial-gradient(1.5px 1.5px at 36% 86%,#ffffff77 50%,transparent 51%)}
-.hero-name{font-size:24.5vw}
-@media(min-width:1024px){.hero-name{font-size:19.5vw}}
+.hero-name{font-size:18.5vw}
+@media(min-width:1024px){.hero-name{font-size:12.8vw}}
 @keyframes orbit-slow{to{transform:rotate(360deg)}}
 .hero-orbit{animation:orbit-slow 26s linear infinite}

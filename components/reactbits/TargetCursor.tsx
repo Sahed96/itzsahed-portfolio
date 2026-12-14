@@ -28,7 +28,7 @@ export default function TargetCursor({ targetSelector = "a, button, .cursor-targ
       }
       const k = 1 - Math.pow(0.0001, dt); // smooth spring-like follow
       corners.forEach((c, i) => { pos[i].x += (targets[i][0] - pos[i].x) * k; pos[i].y += (targets[i][1] - pos[i].y) * k;
-        const rot = locked ? i * 90 : (angle * 180 / Math.PI) + i * 90;
+        const rot = locked ? i * 90 : (angle * 180 / Math.PI) + 180 + i * 90; // bracket opens outward
         c.style.transform = `translate(${pos[i].x}px,${pos[i].y}px) translate(-50%,-50%) rotate(${rot}deg)`;
         c.style.opacity = seen ? "1" : "0"; });
       dot.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
