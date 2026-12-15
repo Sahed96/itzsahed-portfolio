@@ -15,12 +15,12 @@ const SplashCursor = dynamic(() => import("@/components/reactbits/SplashCursor")
 const WA = "https://wa.me/8801521404818";
 const courses: [string, string, string, string[]][] = [
   ["01", "Web Design & Development", "HTML, CSS, JavaScript and modern tools — build real websites from zero, step by step.", ["HTML/CSS", "JavaScript", "Responsive", "Freelancing"]],
-  ["02", "IT Support", "Practical skills to solve everyday computer, network and office IT problems yourself, with confidence.", ["Hardware", "Networking", "Troubleshooting", "Office tools"]],
+  ["02", "IT Support Service", "Practical skills to solve everyday computer, network and office IT problems yourself, with confidence.", ["Hardware", "Networking", "Troubleshooting", "Office tools"]],
   ["03", "Digital Marketing", "Facebook Pages, content and practical ways to reach real customers for your business or service online.", ["Facebook Page", "Content", "SEO basics", "Local business"]],
 ];
 const journey = [
   ["2021", "BBS Population Census", "Data collector — field work with real people and real data."],
-  ["2022 —", "Bogura Helpline", "IT Support at Bogura Helpline, serving local people with 33 digital services."],
+  ["2022 —", "Bogura Helpline", "IT Support Service at Bogura Helpline, serving local people with 33 digital services."],
   ["Trainer", "Skillguru · SEO Expate Bangladesh", "Short-course trainer in web and digital skills."],
   ["2025 — 2026", "e-Learning and Earning Ltd.", "Trainer, Web Design & Development — Bogura branch."],
 ];
@@ -33,7 +33,7 @@ const certs = [
 ];
 // React Bits section backgrounds (replacing planet gates): GhostFibers
 // dot-fiber waves in a different tint per section, desktop only, pauses offscreen.
-function SectionBg({ color, secondary }: { color: string; secondary: string }) {
+function SectionBg({ color, secondary, light = false }: { color: string; secondary: string; light?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   useEffect(() => {
@@ -41,6 +41,14 @@ function SectionBg({ color, secondary }: { color: string; secondary: string }) {
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: "600px" });
     io.observe(el); return () => io.disconnect();
   }, []);
+  if (light) {
+    // Mobile tier: alive but paint-cheap — tinted gradient + dot field that
+    // drifts via transform only (see .section-bg-light), no WebGL, no blur.
+    return (
+      <div ref={ref} aria-hidden="true" className="section-bg-light pointer-events-none absolute inset-0 opacity-50"
+        style={{ background: `radial-gradient(560px 380px at 82% 12%, ${color}33, transparent 62%), radial-gradient(480px 420px at 8% 88%, ${secondary}2e, transparent 62%)` }} />
+    );
+  }
   return (
     <div ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-40">
       {near && <GhostFibers glowColor={color} layers={3} threads={30} fiberStyle="dots" hoverEffect="focus"
@@ -134,14 +142,19 @@ function SparkPortal() {
 export default function Home() {
   const root = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState(false);
-  const [desktop, setDesktop] = useState(false);
+  const [tier, setTier] = useState<"desktop" | "mobile" | "reduced">("mobile");
+  const desktop = tier === "desktop";
   const [webgl, setWebgl] = useState(false);
   const [sent, setSent] = useState(false);
   const [top, setTop] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px) and (pointer: fine)");
-    setDesktop(mq.matches);
+    const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const applyTier = () => setTier(mqReduce.matches ? "reduced" : mq.matches ? "desktop" : "mobile");
+    applyTier();
+    mq.addEventListener("change", applyTier);
+    mqReduce.addEventListener("change", applyTier);
     try { setWebgl(!!document.createElement("canvas").getContext("webgl2")); } catch { setWebgl(false); }
     const onScroll = () => setTop(window.scrollY > 900);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -231,7 +244,27 @@ export default function Home() {
       springLetters(document.querySelector<HTMLElement>(".logo-btn"),
         gsap.utils.toArray<HTMLElement>(".logo-letter"), 110, 1.5, 0.055, 0.12, 17);
     }
+    const mm = gsap.matchMedia();
     const ctx = gsap.context(() => {
+      mm.add({
+        isDesktop: "(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+        isMobile: "(max-width: 767px) and (prefers-reduced-motion: no-preference), (pointer: coarse) and (prefers-reduced-motion: no-preference)",
+        reduceMotion: "(prefers-reduced-motion: reduce)",
+      }, (mmCtx) => {
+      const { isDesktop, reduceMotion } = mmCtx.conditions as { isDesktop: boolean; isMobile: boolean; reduceMotion: boolean };
+      if (reduceMotion) {
+        // Static tier: everything visible, no pin, no portal, no reveals.
+        gsap.set(".reveal,.anim-heading,.anim-card,.anim-row,.anim-img,.anim-cert,.anim-fade", { clearProps: "all", opacity: 1 });
+        gsap.set(".spark-portal,.aperture", { opacity: 0 });
+        return;
+      }
+      const mob = !isDesktop;
+      // Hero entrance: calm stagger on load (name container opacity only,
+      // so spring-letter physics and scroll shift stay untouched)
+      gsap.fromTo(".hero-eyebrow", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", delay: 0.05 });
+      gsap.fromTo(".hero-name", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.out", delay: 0.15 });
+      gsap.fromTo(".hero-content .hero-sub", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", delay: 0.35 });
+      gsap.fromTo(".hero-cta", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", delay: 0.5 });
       // Scroll (Sahed 2026-12-15): the whole SAHED name shifts left
       // together -- D is NOT held/pinned or morphed. From the middle a
       // Doctor-Strange spark portal starts small, spinning as it grows,
@@ -239,7 +272,7 @@ export default function Home() {
       let portalJumping = false;
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: ".hero", start: "top top", end: "+=175%", pin: true, scrub: 0.85, anticipatePin: 1, invalidateOnRefresh: true,
+          trigger: ".hero", start: "top top", end: mob ? "+=120%" : "+=175%", pin: true, scrub: mob ? 0.5 : 0.85, anticipatePin: 1, invalidateOnRefresh: true,
           // Sahed 2026-12-15: scrolling back UP skips the reverse portal —
           // jump straight to the hero. Scrolling down again replays it.
           onUpdate: (self) => {
@@ -261,7 +294,9 @@ export default function Home() {
           },
         },
       });
-      tl.to(".hero-photo", { opacity: 0.1, scale: 1.05, filter: "blur(6px)", duration: 1.1, ease: "none" }, 0)
+      tl.to(".hero-photo", mob
+          ? { opacity: 0.08, scale: 1.04, duration: 1.1, ease: "none" }
+          : { opacity: 0.1, scale: 1.05, filter: "blur(6px)", duration: 1.1, ease: "none" }, 0)
         .to(".hero-sub", { opacity: 0, y: -30, duration: 0.55, ease: "none" }, 0)
         .to(".hero-cta", { opacity: 0, y: 30, duration: 0.55, ease: "none" }, 0)
         .to(".hero-name", { x: () => -window.innerWidth * 0.42, opacity: 0.12, rotate: -3, duration: 1.5, ease: "power1.inOut" }, 0.1)
@@ -269,11 +304,11 @@ export default function Home() {
           { scale: 1, rotation: 120, opacity: 1, duration: 1.15, ease: "sine.inOut" }, 0.45)
         // About visible inside the portal while it is still opening
         .fromTo(".aperture",
-          { clipPath: "circle(0% at 50% 50%)", opacity: 1 },
-          { clipPath: "circle(17% at 50% 50%)", duration: 0.7, ease: "sine.inOut" }, 1.0)
+          mob ? { opacity: 0 } : { clipPath: "circle(0% at 50% 50%)", opacity: 1 },
+          mob ? { opacity: 1, duration: 0.7, ease: "sine.inOut" } : { clipPath: "circle(17% at 50% 50%)", duration: 0.7, ease: "sine.inOut" }, 1.0)
         .fromTo(".aperture-inner", { scale: 0.9, opacity: 0.35 }, { scale: 0.97, opacity: 0.9, duration: 0.7, ease: "sine.inOut" }, 1.0)
         .to(".spark-portal", { scale: 3.4, rotation: 330, opacity: 0.95, duration: 1.0, ease: "sine.inOut" }, 1.6)
-        .to(".aperture", { clipPath: "circle(115% at 50% 50%)", duration: 1.0, ease: "sine.inOut" }, 1.6)
+        .to(".aperture", mob ? { opacity: 1, duration: 1.0, ease: "sine.inOut" } : { clipPath: "circle(115% at 50% 50%)", duration: 1.0, ease: "sine.inOut" }, 1.6)
         .to(".aperture-inner", { scale: 1, opacity: 1, duration: 1.0, ease: "sine.inOut" }, 1.6)
         .to(".spark-portal", { opacity: 0, duration: 0.35, ease: "none" }, 2.35);
       // Intercept upward scroll BEFORE the pinned portal zone re-enters,
@@ -281,7 +316,7 @@ export default function Home() {
       let lastY = window.scrollY;
       const onUpScroll = () => {
         const y = window.scrollY;
-        const pinEnd = window.innerHeight * 1.75;
+        const pinEnd = window.innerHeight * (mob ? 1.2 : 1.75);
         if (!portalJumping && y < lastY && y > 10 && y < pinEnd + 350) {
           portalJumping = true;
           document.body.classList.add("portal-skip");
@@ -298,11 +333,61 @@ export default function Home() {
       };
       window.addEventListener("scroll", onUpScroll, { passive: true });
       springCleanups.push(() => window.removeEventListener("scroll", onUpScroll));
+      // --- Section transition system: each section enters its own way ---
+      const D = mob ? 0.55 : 1; // mobile: shorter travel, same life
+      // Headings: rise + slight skew settle, word-feel without splitting DOM
+      gsap.utils.toArray<HTMLElement>(".anim-heading").forEach((el) => {
+        gsap.fromTo(el, { y: 46 * D + 14, opacity: 0, skewY: mob ? 0 : 2 },
+          { y: 0, opacity: 1, skewY: 0, duration: mob ? 0.7 : 1, ease: "power3.out",
+            scrollTrigger: { trigger: el, start: "top 88%", once: true } });
+      });
+      // Eyebrow labels: slide in from left with tracking settle
+      gsap.utils.toArray<HTMLElement>(".anim-eyebrow").forEach((el) => {
+        gsap.fromTo(el, { x: -28, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: "power2.out",
+          scrollTrigger: { trigger: el, start: "top 90%", once: true } });
+      });
+      // Cards: batched stagger as they enter together
+      ScrollTrigger.batch(".anim-card", {
+        start: "top 90%", once: true,
+        onEnter: (els) => gsap.fromTo(els, { y: 44 * D + 10, opacity: 0, scale: 0.97 },
+          { y: 0, opacity: 1, scale: 1, duration: mob ? 0.6 : 0.85, stagger: 0.09, ease: "power3.out", overwrite: true }),
+      });
+      gsap.set(".anim-card", { opacity: 0 });
+      // Course / list rows: slide from alternating sides
+      gsap.utils.toArray<HTMLElement>(".anim-row").forEach((el, i) => {
+        gsap.fromTo(el, { x: (i % 2 ? 1 : -1) * (mob ? 22 : 56), opacity: 0 },
+          { x: 0, opacity: 1, duration: mob ? 0.65 : 0.9, ease: "power3.out",
+            scrollTrigger: { trigger: el, start: "top 90%", once: true } });
+      });
+      // Images: clip reveal + inner settle (transform on wrapper only on mobile)
+      gsap.utils.toArray<HTMLElement>(".anim-img").forEach((el) => {
+        gsap.fromTo(el, mob ? { y: 34, opacity: 0, scale: 0.98 } : { clipPath: "inset(12% 6% 12% 6% round 24px)", opacity: 0.4, scale: 1.03 },
+          { ...(mob ? { y: 0, scale: 1 } : { clipPath: "inset(0% 0% 0% 0% round 24px)", scale: 1 }), opacity: 1,
+            duration: mob ? 0.7 : 1.05, ease: "power3.out",
+            scrollTrigger: { trigger: el, start: "top 88%", once: true } });
+      });
+      // Certificates: flip up in 3D, staggered — the scroll moment Sahed asked for
+      gsap.set(".anim-cert", { opacity: 0, transformPerspective: 900 });
+      ScrollTrigger.batch(".anim-cert", {
+        start: "top 92%", once: true,
+        onEnter: (els) => gsap.fromTo(els,
+          { y: mob ? 46 : 80, opacity: 0, rotationX: mob ? 24 : 42, rotationY: mob ? 0 : -10, scale: 0.94 },
+          { y: 0, opacity: 1, rotationX: 0, rotationY: 0, scale: 1, duration: mob ? 0.75 : 1.05,
+            stagger: 0.13, ease: "back.out(1.35)", overwrite: true }),
+      });
+      // Parallax backdrop words (ABOUT etc.): slow drift scrub, transform only
+      gsap.utils.toArray<HTMLElement>(".anim-parallax").forEach((el) => {
+        gsap.fromTo(el, { yPercent: -14 }, { yPercent: 14, ease: "none",
+          scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: true } });
+      });
+      // Remaining plain reveals: gentler, once only
       gsap.utils.toArray<HTMLElement>(".reveal").forEach((el) => {
-        gsap.fromTo(el, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
+        gsap.fromTo(el, { y: 36 * D + 8, opacity: 0 }, { y: 0, opacity: 1, duration: mob ? 0.65 : 0.9, ease: "power3.out",
+          scrollTrigger: { trigger: el, start: "top 90%", once: true } });
+      });
       });
     }, root);
-    return () => { springCleanups.forEach((f) => f()); ctx.revert(); cancelAnimationFrame(raf); lenis?.destroy(); window.removeEventListener("scroll", onScroll); };
+    return () => { springCleanups.forEach((f) => f()); ctx.revert(); mm.revert(); cancelAnimationFrame(raf); lenis?.destroy(); window.removeEventListener("scroll", onScroll); mq.removeEventListener("change", applyTier); mqReduce.removeEventListener("change", applyTier); };
   }, []);
 
   const go = (id: string) => { setMenu(false); document.querySelector(id)?.scrollIntoView({ behavior: "smooth" }); };
@@ -312,7 +397,7 @@ export default function Home() {
       {desktop && <SplashCursor colors={["#3b82f6"]} rainbow={false} intensity={0.32} size={0.42} force={0.55} swirl={1.4} trail={0.55} momentum={0.7} shading={0.35} glow={0.07} quality="medium" zIndex={90} style={{}} />}
       {/* HUD */}
       <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-3 sm:px-8">
-        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="logo-btn glass flex items-center gap-2 rounded-full py-1 pl-1 pr-4 backdrop-blur-md">
+        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="logo-btn glass flex items-center gap-2 rounded-full py-1 pl-1 pr-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <span className="relative block h-10 w-10 shrink-0">
             <span aria-hidden="true" className="logo-orbit absolute inset-0 rounded-full border border-dashed border-sky-300/70"><span className="logo-dot absolute -top-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-sky-300" /></span>
@@ -321,7 +406,7 @@ export default function Home() {
           </span>
           <span className="logo-word font-grotesk text-sm font-bold tracking-wide" aria-label="SAHED.">{"SAHED.".split("").map((c, i) => <span key={i} className="logo-letter inline-block">{c}</span>)}</span>
         </button>
-        <button onClick={() => setMenu(true)} className="glass rounded-full px-5 py-2.5 font-grotesk text-sm backdrop-blur-md">Menu ☰</button>
+        <button onClick={() => setMenu(true)} className="glass rounded-full px-5 py-2.5 font-grotesk text-sm">Menu ☰</button>
       </header>
       {menu && (
         <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-2 bg-[#070b12]/95">
@@ -357,7 +442,7 @@ export default function Home() {
             <span className="letter-d outline-text inline-block"><span className="spring-letter inline-block">D</span></span>
           </h1>
           <div className="hero-sub mt-3 max-w-xl">
-            <p className="text-lg text-sky-100/90 sm:text-xl">IT Trainer — Web Design &amp; Development, IT Support, Digital Marketing.</p>
+            <p className="text-lg text-sky-100/90 sm:text-xl">IT Trainer — Web Design &amp; Development, IT Support Service, Digital Marketing.</p>
             <p className="font-serif-i mt-1 text-sky-200/80">200+ students trained, learning by doing.</p>
           </div>
           <div className="hero-cta pointer-events-auto mt-6 flex w-fit flex-wrap gap-3">
@@ -372,7 +457,7 @@ export default function Home() {
             <p className="mt-4 max-w-3xl text-4xl font-bold leading-tight sm:text-6xl">I teach people to <span className="font-serif-i text-sky-300">build</span> with computers — patiently, practically.</p>
           </div>
         </div>
-        <p className="absolute bottom-4 right-6 z-10 font-grotesk text-[11px] tracking-[0.4em] text-sky-200/60">SCROLL ↓</p>
+        <p className="scroll-cue absolute bottom-4 left-5 z-10 font-grotesk text-[11px] tracking-[0.4em] text-sky-200/60 sm:left-auto sm:right-6">SCROLL ↓</p>
       </section>
 
       {/* SKILLS MARQUEE */}
@@ -381,7 +466,7 @@ export default function Home() {
       {/* ABOUT — fusion: big type (demo 1) + mission-file header (2) + education timeline (4) + glass cards (5) */}
       <section id="about" className="relative overflow-hidden py-20 sm:py-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(800px_500px_at_85%_20%,rgba(56,189,248,.12),transparent_60%)]" />
-        <p aria-hidden="true" className="outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">ABOUT</p>
+        <p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">ABOUT</p>
         <div className="relative mx-auto max-w-7xl px-5 sm:px-10">
           <div className="reveal flex items-center justify-between border-b border-sky-200/15 pb-3 font-mono text-[11px] uppercase tracking-[0.3em] text-sky-200/60">
             <span>■ File 001 — About</span><span className="text-sky-300">● Logged</span>
@@ -389,10 +474,18 @@ export default function Home() {
           <div className="mt-10 grid items-start gap-10 lg:grid-cols-[1.35fr_1fr]">
             <div>
               <p className="reveal font-mono text-xs uppercase tracking-[0.35em] text-sky-300">{"// Who I am"}</p>
-              <h2 className="reveal mt-4 text-4xl font-bold leading-[1.08] sm:text-6xl">I teach people to <span className="font-serif-i text-sky-300">build</span> with computers — patiently, practically.</h2>
+              <h2 className="anim-heading mt-4 text-4xl font-bold leading-[1.08] sm:text-6xl">I teach people to <span className="font-serif-i text-sky-300">build</span> with computers — patiently, practically.</h2>
               <p className="reveal mt-6 max-w-2xl text-base leading-relaxed text-sky-100/85 sm:text-lg">I&apos;m Md Golam Rosul Khan — Sahed — an IT trainer from Bogura. I teach Web Design &amp; Development, IT Support Service and Digital Marketing the way I learned them: by doing real work, step by step, until it clicks. 200+ students trained so far.</p>
               <div className="reveal mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                 {["Quick learner", "Loves learning", "Curious", "Patient teacher", "Problem-solver"].map((t) => <span key={t} className="glass rounded-full px-4 py-2 text-center text-sm sm:text-left">{t}</span>)}
+              </div>
+              <div className="mt-8 grid grid-cols-3 gap-3">
+                {[["200+", "students trained"], ["3", "subjects taught"], ["NSDA ×3", "Level-3 certified"]].map(([v, l]) => (
+                  <div key={l} className="anim-card glass rounded-2xl px-3 py-4 text-center sm:px-4">
+                    <p className="font-display text-xl text-sky-300 sm:text-2xl">{v}</p>
+                    <p className="mt-1 text-[11px] uppercase tracking-wider text-sky-100/65">{l}</p>
+                  </div>
+                ))}
               </div>
               <div className="reveal mt-10 space-y-0 border-l border-sky-200/20 pl-6">
                 {[["2022–2023", "MSc in Mathematics — National University"], ["2021", "BSc (Hons) in Mathematics — Govt. Azizul Haque College, Bogura"]].map(([y, d]) => (
@@ -411,7 +504,7 @@ export default function Home() {
             {/* Chosen photos pending Sahed's approval. The earlier selfie was
                 removed: the person beside him is his classmate, not a student.
                 Third frame stays empty until Sahed supplies a photo. */}
-            <div className="reveal space-y-3">
+            <div className="anim-img space-y-3">
               <figure className="group relative w-full overflow-hidden rounded-3xl border border-sky-200/15">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/images/training/about-teaching-projector.jpg" alt="Sahed teaching with a projector in class" className="h-64 w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] sm:h-80 lg:h-[400px]" />
@@ -434,7 +527,7 @@ export default function Home() {
           </div>
           <div className="mt-10 grid grid-cols-1 gap-3 min-[480px]:grid-cols-3 sm:gap-4">
             {[["Education", "MSc + BSc (Hons) in Mathematics — a teacher's patience, a mathematician's logic."], ["How I teach", "Patient, practical, learning by doing — real projects, not just theory."], ["Base", "Bogura, Bangladesh — training students in class and online."]].map(([h, d]) => (
-              <div key={h} className="reveal glass rounded-3xl p-5 transition-transform duration-300 hover:-translate-y-1 sm:p-6">
+              <div key={h} className="anim-card glass rounded-3xl p-5 transition-transform duration-300 hover:-translate-y-1 sm:p-6">
                 <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-sky-300">{h}</p>
                 <p className="mt-2 text-sm leading-relaxed text-sky-100/85">{d}</p>
               </div>
@@ -444,12 +537,12 @@ export default function Home() {
       </section>
 
       {/* COURSES */}
-      <section id="courses" className="relative overflow-hidden py-24">{desktop && <SectionBg color="#38bdf8" secondary="#2563eb" />}<div className="relative mx-auto max-w-6xl px-5 sm:px-10">
-        <p className="reveal font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 02 — What I teach</p>
-        <h2 className="reveal mt-4 text-4xl font-bold sm:text-6xl">Courses</h2>
+      <section id="courses" className="relative overflow-hidden py-24"><SectionBg color="#38bdf8" secondary="#2563eb" light={!desktop} /><div className="relative mx-auto max-w-6xl px-5 sm:px-10">
+        <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 02 — What I teach</p>
+        <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">Courses</h2>
         <div className="mt-10">
           {courses.map(([n, title, desc, tags]) => (
-            <div key={n} className="reveal hairline grid gap-3 border-t py-8 md:grid-cols-[90px_1fr_1.2fr] md:items-center">
+            <div key={n} className="anim-row hairline grid gap-3 border-t py-8 md:grid-cols-[90px_1fr_1.2fr] md:items-center">
               <span className="outline-text font-display text-5xl">{n}</span>
               <h3 className="text-2xl font-bold uppercase sm:text-3xl">{title}</h3>
               <div><p className="text-sky-100/80">{desc}</p>
@@ -461,12 +554,12 @@ export default function Home() {
       </section>
 
       {/* WORK */}
-      <section id="work" className="relative overflow-hidden py-24">{desktop && <SectionBg color="#fb923c" secondary="#9a3412" />}<div className="relative mx-auto max-w-6xl px-5 sm:px-10">
-        <p className="reveal font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 03 — Work</p>
-        <h2 className="reveal mt-4 text-4xl font-bold sm:text-6xl">Bogura Helpline</h2>
+      <section id="work" className="relative overflow-hidden py-24"><SectionBg color="#fb923c" secondary="#9a3412" light={!desktop} /><div className="relative mx-auto max-w-6xl px-5 sm:px-10">
+        <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 03 — Work</p>
+        <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">Bogura Helpline</h2>
         <div className="mt-10 grid items-center gap-10 md:grid-cols-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/work/bogura-helpline-home.jpg" alt="Bogura Helpline website" className="reveal w-full rounded-3xl border border-sky-200/15" />
+          <img src="/images/work/bogura-helpline-home.jpg" alt="Bogura Helpline website" className="anim-img w-full rounded-3xl border border-sky-200/15" />
           <div className="reveal space-y-4 text-sky-100/85">
             <p>33 digital services for local people — job applications, land services, admissions and more — at <a className="text-sky-300 underline" href="https://bogurahelpline.cv" target="_blank" rel="noreferrer">bogurahelpline.cv</a>.</p>
             <ul className="space-y-2">{["DEO toolkit / Chrome extension", "Math animation series for class 6–7", "RouterSync Android app"].map((w) => <li key={w} className="glass rounded-2xl px-5 py-3">{w}</li>)}</ul>
@@ -477,13 +570,15 @@ export default function Home() {
 
       {/* JOURNEY */}
       <section id="journey" className="relative overflow-hidden py-24">
-        {desktop && <div className="absolute inset-0 opacity-50"><GhostFibers glowColor="#38bdf8" layers={3} threads={56} fiberStyle="dots" hoverEffect="focus" mouseInteraction lineColor="#bfe6ff" secondaryColor="#2563eb" /></div>}
+        {desktop
+          ? <div className="absolute inset-0 opacity-50"><GhostFibers glowColor="#38bdf8" layers={3} threads={56} fiberStyle="dots" hoverEffect="focus" mouseInteraction lineColor="#bfe6ff" secondaryColor="#2563eb" /></div>
+          : <SectionBg color="#38bdf8" secondary="#2563eb" light />}
         <div className="relative mx-auto max-w-6xl px-5 sm:px-10">
-          <p className="reveal font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 04 — Journey</p>
-          <h2 className="reveal mt-4 text-4xl font-bold sm:text-6xl">The road so far</h2>
+          <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 04 — Journey</p>
+          <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">The road so far</h2>
           <div className="mt-12 space-y-5">
             {journey.map(([y, t, d], i) => (
-              <div key={t} className="reveal glass rounded-3xl p-6 sm:p-8">
+              <div key={t} className="anim-card glass rounded-3xl p-6 sm:p-8">
                 <p className="font-grotesk text-xs text-sky-300">FILE 00{i + 1} · ● LOGGED · {y}</p>
                 <h3 className="mt-2 text-2xl font-bold">{t}</h3><p className="mt-1 text-sky-100/80">{d}</p>
               </div>
@@ -493,13 +588,13 @@ export default function Home() {
       </section>
 
       {/* CERTIFICATES */}
-      <section id="certificates" className="relative overflow-hidden py-24">{desktop && <SectionBg color="#c4b5fd" secondary="#6d28d9" />}<div className="relative mx-auto max-w-6xl px-5 sm:px-10">
-        <p className="reveal font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 05 — Certificates &amp; Achievements · NSDA Level-3 ×3</p>
-        <h2 className="reveal mt-4 text-4xl font-bold sm:text-6xl">Certified, three times over</h2>
+      <section id="certificates" className="relative overflow-hidden py-24"><SectionBg color="#c4b5fd" secondary="#6d28d9" light={!desktop} /><div className="relative mx-auto max-w-6xl px-5 sm:px-10">
+        <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 05 — Certificates &amp; Achievements · NSDA Level-3 ×3</p>
+        <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">Certified, three times over</h2>
         <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {certs.map(([src, label]) => (
-            <figure key={src} className="reveal">
-              <HoloCard image={src} alt={label} preset="bursts" intensity={0.7} edgeSparkle={0.6} glare={0.4} tiltMax={12} radius={16} width={340} idle />
+            <figure key={src} className="anim-cert">
+              <HoloCard image={src} alt={label} preset="bursts" intensity={0.7} edgeSparkle={0.6} glare={0.4} tiltMax={12} radius={16} width={340} idle={desktop} />
               <figcaption className="mt-3 text-sm text-sky-100/75">{label}</figcaption>
             </figure>
           ))}
@@ -508,10 +603,10 @@ export default function Home() {
       </section>
 
       {/* STUDENTS */}
-      <section id="students" className="relative overflow-hidden py-24">{desktop && <SectionBg color="#2dd4bf" secondary="#0f766e" />}<div className="relative mx-auto max-w-6xl px-5 sm:px-10">
-        <p className="reveal font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 06 — My students</p>
-        <h2 className="reveal mt-4 text-4xl font-bold sm:text-6xl">Learning by doing</h2>
-        <div className="reveal relative mt-10 h-[340px] overflow-hidden rounded-3xl sm:h-[420px]">
+      <section id="students" className="relative overflow-hidden py-24"><SectionBg color="#2dd4bf" secondary="#0f766e" light={!desktop} /><div className="relative mx-auto max-w-6xl px-5 sm:px-10">
+        <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 06 — My students</p>
+        <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">Learning by doing</h2>
+        <div className="anim-img relative mt-10 h-[340px] overflow-hidden rounded-3xl sm:h-[420px]">
           {desktop && webgl ? <FlexCarousel items={training} preset="liquid" captions focusOnClick gap={12} /> : (
             <div className="flex h-full snap-x snap-mandatory gap-3 overflow-x-auto">
               {training.map((t) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={t.src} src={t.src} alt={t.alt} className="h-full w-[82%] shrink-0 snap-center rounded-3xl object-cover" />)}
@@ -523,9 +618,9 @@ export default function Home() {
       </section>
 
       {/* CONTACT */}
-      <section id="contact" className="relative overflow-hidden py-24">{desktop && <SectionBg color="#60a5fa" secondary="#1d4ed8" />}<div className="relative mx-auto max-w-6xl px-5 sm:px-10">
-        <p className="reveal font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 07 — Contact</p>
-        <h2 className="reveal font-display mt-4 text-5xl sm:text-7xl">LET&apos;S TALK</h2>
+      <section id="contact" className="relative overflow-hidden py-24"><SectionBg color="#60a5fa" secondary="#1d4ed8" light={!desktop} /><div className="relative mx-auto max-w-6xl px-5 sm:px-10">
+        <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 07 — Contact</p>
+        <h2 className="anim-heading font-display mt-4 text-5xl sm:text-7xl">LET&apos;S TALK</h2>
         <div className="mt-12 grid gap-10 md:grid-cols-2">
           <div className="reveal space-y-1">
             {[["WhatsApp — fastest", "01521-404818", WA], ["Call", "01601-561858", "tel:+8801601561858"], ["Email", "sahed18khan@gmail.com", "mailto:sahed18khan@gmail.com"], ["Base", "Bogura, Bangladesh", "#contact"]].map(([l, v, href]) => (
@@ -577,7 +672,7 @@ export default function Home() {
       <a href={WA} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" title="WhatsApp" className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg">
         <svg viewBox="0 0 32 32" className="h-8 w-8 fill-current" aria-hidden="true"><path d="M16 3C9.4 3 4 8.3 4 14.9c0 2.3.7 4.5 1.9 6.4L4 29l7.9-1.8c1.3.6 2.7.9 4.1.9 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm0 21.6c-1.4 0-2.7-.4-3.9-1l-.3-.2-2.9.7.8-2.8-.2-.3c-.8-1.3-1.2-2.7-1.2-4.2C8.3 11.5 11.8 8 16 8s7.7 3.5 7.7 7.8-3.4 8.8-7.7 8.8zm4.2-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-2.2-1.1-3.6-2-5-4.4-.4-.6.4-.6 1-2 .1-.2 0-.4 0-.5l-.7-1.7c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.9 3 4.7 4.1.6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1 0-.1-.2-.2-.4-.3z"/></svg>
       </a>
-      {top && <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top" className="glass fixed bottom-24 right-6 z-50 flex h-11 w-11 items-center justify-center rounded-full backdrop-blur-md">↑</button>}
+      {top && <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top" className="glass fixed bottom-24 right-6 z-50 flex h-11 w-11 items-center justify-center rounded-full">↑</button>}
     </div>
   );
 }

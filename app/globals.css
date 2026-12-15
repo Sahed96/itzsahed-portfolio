@@ -41,13 +41,28 @@ html{background:var(--void)}body{background:var(--void);color:#eef6ff;font-famil
  .hero-content{display:contents}
  .hero-name .spring-letter{margin-right:-.015em}
  .hero-name{order:1;width:100%;padding:2px 6px 0;text-align:center}
- .hero-photo{position:relative;order:2;height:37svh;flex:none;inset:auto}
+ .hero-photo{position:relative;order:2;height:42svh;flex:none;inset:auto}
  .hero-photo img{top:0;height:100%}
  .hero-content .hero-sub{order:3;padding:10px 16px 0;margin-top:0}
- .hero-cta{order:4;width:100%;box-sizing:border-box;padding:12px 16px 0;margin-top:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}.hero-cta>*{text-align:center;padding-left:8px;padding-right:8px}
+ .hero-cta{order:4;width:100%;box-sizing:border-box;padding:12px 16px 0;margin-top:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}.hero-cta>*{text-align:center;padding-left:8px;padding-right:8px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1.25}
 }
 
 .badge-spin svg{animation:badge-spin 18s linear infinite}@keyframes badge-spin{to{transform:rotate(360deg)}}.sparkle-dot{animation:sparkle-pulse 2.6s ease-in-out infinite}@keyframes sparkle-pulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}@media(prefers-reduced-motion:reduce){.badge-spin svg,.sparkle-dot{animation:none}}
 
 /* Upward scroll: portal/aperture hidden instantly, no golden ring flash */
 body.portal-skip .spark-portal,body.portal-skip .aperture{opacity:0 !important;visibility:hidden !important}
+
+/* Mobile tier: solid glass (no backdrop-blur anywhere), alive light bg */
+@media(max-width:767px){
+ .glass{background:rgba(10,20,32,.85)}
+}
+.section-bg-light::after{content:"";position:absolute;inset:-12% 0;background-image:radial-gradient(1.4px 1.4px at 14% 24%,rgba(191,230,255,.5) 50%,transparent 51%),radial-gradient(1px 1px at 32% 68%,rgba(255,255,255,.4) 50%,transparent 51%),radial-gradient(1.4px 1.4px at 55% 16%,rgba(125,211,252,.45) 50%,transparent 51%),radial-gradient(1px 1px at 74% 58%,rgba(255,255,255,.35) 50%,transparent 51%),radial-gradient(1.4px 1.4px at 88% 30%,rgba(191,230,255,.4) 50%,transparent 51%);animation:section-drift 14s ease-in-out infinite alternate;will-change:transform}
+@keyframes section-drift{from{transform:translate3d(0,-1.2%,0)}to{transform:translate3d(0,1.2%,0)}}
+@media(prefers-reduced-motion:reduce){.section-bg-light::after{animation:none}}
+.anim-cert{will-change:transform,opacity}
+
+/* Mobile hero photo brighter (was sinking into the void) */
+@media(max-width:639px){.hero-photo img{opacity:1;filter:brightness(1.12)}}
+.scroll-cue{animation:scroll-cue-bob 2.2s ease-in-out infinite}
+@keyframes scroll-cue-bob{0%,100%{transform:translateY(0);opacity:.65}50%{transform:translateY(5px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.scroll-cue{animation:none}}
