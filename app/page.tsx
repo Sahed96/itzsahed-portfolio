@@ -154,6 +154,7 @@ export default function Home() {
   const [webgl, setWebgl] = useState(false);
   const [sent, setSent] = useState(false);
   const [top, setTop] = useState(false);
+  const [certFlip, setCertFlip] = useState<number | null>(null);
   // Heavy WebGL (Three stars + SplashCursor) mounts only after the hero
   // has painted and the browser is idle, so first reload stays fluent
   // instead of compiling three WebGL programs in the first frames.
@@ -288,7 +289,7 @@ export default function Home() {
       const { isDesktop, reduceMotion } = mmCtx.conditions as { isDesktop: boolean; isMobile: boolean; reduceMotion: boolean };
       if (reduceMotion) {
         // Static tier: everything visible, no pin, no portal, no reveals.
-        gsap.set(".reveal,.anim-heading,.anim-card,.anim-row,.anim-img,.anim-cert,.anim-fade,.anim-course,.courses-page,.page-edge,.section-page,.anim-parallax-img", { clearProps: "all", opacity: 1 });
+        gsap.set(".work-cube,.journey-step,.tilt-card,.reveal,.anim-heading,.anim-card,.anim-row,.anim-img,.anim-cert,.anim-fade,.anim-course,.courses-page,.page-edge,.section-page,.anim-parallax-img", { clearProps: "all", opacity: 1 });
         gsap.set(".spark-portal,.aperture", { opacity: 0 });
         return;
       }
@@ -500,6 +501,26 @@ export default function Home() {
           { y: 0, opacity: 1, rotationX: 0, rotationY: 0, scale: 1, duration: mob ? 0.75 : 1.05,
             stagger: 0.13, ease: "back.out(1.35)", overwrite: true }),
       });
+      // About photo tilt (pointer, desktop; gentle touch drag on mobile via pointermove)
+      gsap.utils.toArray<HTMLElement>(".tilt-card").forEach((el) => {
+        const rx = gsap.quickTo(el, "rotationX", { duration: 0.5, ease: "power3.out" });
+        const ry = gsap.quickTo(el, "rotationY", { duration: 0.5, ease: "power3.out" });
+        gsap.set(el, { transformPerspective: 900 });
+        const move = (e: PointerEvent) => { const r = el.getBoundingClientRect(); ry(((e.clientX-r.left)/r.width-0.5)*(mob?8:14)); rx(-((e.clientY-r.top)/r.height-0.5)*(mob?8:14)); };
+        const leave = () => { rx(0); ry(0); };
+        el.addEventListener("pointermove", move); el.addEventListener("pointerleave", leave);
+        springCleanups.push(() => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); });
+      });
+      // Work cube: image block rotates in 3D as it crosses viewport
+      gsap.fromTo(".work-cube", { rotationY: mob?-10:-24, rotationX: mob?4:8, transformPerspective: 1100 },
+        { rotationY: mob?10:24, rotationX: mob?-4:-8, ease: "none",
+          scrollTrigger: { trigger: "#work", start: "top 85%", end: "bottom 30%", scrub: 0.7 } });
+      // Journey road: progress line fills, steps drift past alternately
+      gsap.fromTo(".journey-progress", { scaleY: 0 }, { scaleY: 1, transformOrigin: "top", ease: "none",
+        scrollTrigger: { trigger: ".journey-steps", start: "top 75%", end: "bottom 45%", scrub: 0.5 } });
+      gsap.utils.toArray<HTMLElement>(".journey-step").forEach((el,i)=>{
+        gsap.fromTo(el,{x:(i%2?1:-1)*(mob?8:28)},{x:0,ease:"none",scrollTrigger:{trigger:el,start:"top 95%",end:"top 45%",scrub:0.6}});
+      });
       // Parallax backdrop words (ABOUT etc.): slow drift scrub, transform only
       gsap.utils.toArray<HTMLElement>(".anim-parallax").forEach((el) => {
         gsap.fromTo(el, { yPercent: -14 }, { yPercent: 14, ease: "none",
@@ -530,7 +551,7 @@ export default function Home() {
 
   return (
     <div ref={root} className="relative">
-      {desktop && fxReady && <SplashCursor colors={["#3b82f6"]} rainbow={false} intensity={0.32} size={0.42} force={0.55} swirl={1.4} trail={0.55} momentum={0.7} shading={0.35} glow={0.07} quality="medium" zIndex={90} style={{}} />}
+      {desktop && webgl && fxReady && <SplashCursor colors={["#3b82f6"]} rainbow={false} intensity={0.32} size={0.42} force={0.55} swirl={1.4} trail={0.55} momentum={0.7} shading={0.35} glow={0.07} quality="medium" zIndex={90} style={{}} />}
       {/* HUD */}
       <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-3 sm:px-8">
         <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="logo-btn glass flex items-center gap-2 rounded-full py-1 pl-1 pr-4">
@@ -558,7 +579,8 @@ export default function Home() {
         <div className="hero-photo absolute inset-0">
           <div className="hero-stars absolute inset-0 bg-[radial-gradient(1100px_600px_at_18%_20%,rgba(56,189,248,.16),transparent_60%),radial-gradient(900px_700px_at_85%_85%,rgba(37,99,235,.18),transparent_60%),linear-gradient(180deg,#0a1420,#070b12)]" />
           <div className="absolute bottom-[-9%] right-[-6%] top-[-4%] hidden w-[68%] sm:block">
-            {desktop && <DitherVeil src="/images/sahed-cutout.webp" fit="contain" pattern="floyd" pixelSize={2} inkColor="#0a1420" paperColor="#e8f4ff" revealRadius={240} softness={0.6} linger={1.2} palette="duotone" levels={3} contrast={1.3} brightness={0.03} rimColor="#7dd3fc" rim={0.35} clickBurst />}
+            {desktop && !webgl && <img src="/images/sahed-cutout.webp" alt="" className="h-full w-full object-contain object-bottom" />}
+            {desktop && webgl && <DitherVeil src="/images/sahed-cutout.webp" fit="contain" pattern="floyd" pixelSize={2} inkColor="#0a1420" paperColor="#e8f4ff" revealRadius={240} softness={0.6} linger={1.2} palette="duotone" levels={3} contrast={1.3} brightness={0.03} rimColor="#7dd3fc" rim={0.35} clickBurst />}
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/sahed-cutout.webp" alt="Md Golam Rosul Khan" className="absolute bottom-0 right-0 top-[7%] h-[93%] w-full object-contain object-bottom opacity-90 sm:hidden" />
@@ -641,7 +663,7 @@ export default function Home() {
                 removed: the person beside him is his classmate, not a student.
                 Third frame stays empty until Sahed supplies a photo. */}
             <div className="anim-img space-y-3">
-              <figure className="group relative w-full overflow-hidden rounded-3xl border border-sky-200/15">
+              <figure className="tilt-card group relative w-full overflow-hidden rounded-3xl border border-sky-200/15">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/images/training/about-teaching-projector.jpg" alt="Sahed teaching with a projector in class" className="h-64 w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] sm:h-80 lg:h-[400px]" />
                 <figcaption className="glass absolute bottom-3 left-3 rounded-full px-4 py-1.5 text-xs">Teaching in class · Bogura</figcaption>
@@ -652,7 +674,7 @@ export default function Home() {
                   ["/images/training/about-class-standing.jpg", "Sahed standing with students in class", "With my students"],
                   ["/images/training/about-class-wide.jpg", "Sahed in a full computer class", "In the classroom"],
                 ].map(([src, alt, label]) => (
-                  <figure key={src} className="group relative overflow-hidden rounded-3xl border border-sky-200/15">
+                  <figure key={src} className="tilt-card group relative overflow-hidden rounded-3xl border border-sky-200/15">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={src} alt={alt} className="h-52 w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04] sm:h-64 lg:h-[290px]" />
                     <figcaption className="glass absolute bottom-2 left-2 rounded-full px-3 py-1 text-[11px]">{label}</figcaption>
@@ -673,13 +695,13 @@ export default function Home() {
       </section>
 
       {/* COURSES */}
-      <section id="courses" className="relative overflow-hidden py-24"><SectionBg color="#38bdf8" secondary="#2563eb" light={!desktop} />
+      <section id="courses" className="relative overflow-hidden py-24"><SectionBg color="#38bdf8" secondary="#2563eb" light={!desktop || !webgl} />
         <p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">COURSES</p>
         <div aria-hidden="true" className="page-edge pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left bg-gradient-to-r from-sky-300 via-sky-100 to-transparent opacity-0" />
         <div className="courses-page relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 02 — What I teach</p>
         <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">Courses</h2>
-        <div className="mt-10 space-y-4">
+        <div className="course-fan mt-10 space-y-4">
           {courses.map(([n, title, desc, tags]) => (
             <div key={n} className="anim-course glass grid gap-3 rounded-3xl p-6 transition-transform duration-300 hover:-translate-y-1 sm:p-8 md:grid-cols-[90px_1fr_1.2fr] md:items-center">
               <span className="outline-text font-display text-5xl">{n}</span>
@@ -693,12 +715,15 @@ export default function Home() {
       </section>
 
       {/* WORK */}
-      <section id="work" className="relative overflow-hidden py-24"><p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">WORK</p><SectionBg color="#fb923c" secondary="#9a3412" light={!desktop} /><div data-flip="right" className="section-page relative mx-auto max-w-6xl px-5 sm:px-10">
+      <section id="work" className="relative overflow-hidden py-24"><p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">WORK</p><SectionBg color="#fb923c" secondary="#9a3412" light={!desktop || !webgl} /><div data-flip="right" className="section-page relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 03 — Work</p>
         <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">Bogura Helpline</h2>
         <div className="mt-10 grid items-center gap-10 md:grid-cols-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/work/bogura-helpline-home.jpg" alt="Bogura Helpline website" className="anim-img anim-parallax-img w-full rounded-3xl border border-sky-200/15" />
+          <div className="work-cube relative">
+            <img src="/images/work/bogura-helpline-home.jpg" alt="Bogura Helpline website" className="anim-img anim-parallax-img w-full rounded-3xl border border-sky-200/15 shadow-[0_30px_80px_rgba(56,189,248,.25)]" />
+            <span aria-hidden="true" className="work-cube-side" />
+          </div>
           <div className="reveal space-y-4 text-sky-100/85">
             <p>33 digital services for local people — job applications, land services, admissions and more — at <a className="text-sky-300 underline" href="https://bogurahelpline.cv" target="_blank" rel="noreferrer">bogurahelpline.cv</a>.</p>
             <ul className="space-y-2">{["DEO toolkit / Chrome extension", "Math animation series for class 6–7", "RouterSync Android app"].map((w) => <li key={w} className="glass rounded-2xl px-5 py-3">{w}</li>)}</ul>
@@ -709,15 +734,16 @@ export default function Home() {
 
       {/* JOURNEY */}
       <section id="journey" className="relative overflow-hidden py-24"><p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">JOURNEY</p>
-        {desktop
+        {desktop && webgl
           ? <div className="absolute inset-0 opacity-50"><GhostFibers glowColor="#38bdf8" layers={3} threads={56} fiberStyle="dots" hoverEffect="focus" mouseInteraction lineColor="#bfe6ff" secondaryColor="#2563eb" /></div>
           : <SectionBg color="#38bdf8" secondary="#2563eb" light />}
         <div data-flip="left" className="section-page relative mx-auto max-w-6xl px-5 sm:px-10">
           <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 04 — Journey</p>
           <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">The road so far</h2>
-          <div className="mt-12 space-y-5">
+          <div className="journey-steps relative mt-12 space-y-5 pl-8 sm:pl-12">
+            <span aria-hidden="true" className="journey-road"><span className="journey-progress" /></span>
             {journey.map(([y, t, d], i) => (
-              <div key={t} className="anim-card glass rounded-3xl p-6 sm:p-8">
+              <div key={t} className="journey-step anim-card glass relative rounded-3xl p-6 sm:p-8">
                 <p className="font-grotesk text-xs text-sky-300">FILE 00{i + 1} · ● LOGGED · {y}</p>
                 <h3 className="mt-2 text-2xl font-bold">{t}</h3><p className="mt-1 text-sky-100/80">{d}</p>
               </div>
@@ -727,14 +753,24 @@ export default function Home() {
       </section>
 
       {/* CERTIFICATES */}
-      <section id="certificates" className="relative overflow-hidden py-24"><p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">CERTIFIED</p><SectionBg color="#c4b5fd" secondary="#6d28d9" light={!desktop} /><div data-flip="right" className="section-page relative mx-auto max-w-6xl px-5 sm:px-10">
+      <section id="certificates" className="relative overflow-hidden py-24"><p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">CERTIFIED</p><SectionBg color="#c4b5fd" secondary="#6d28d9" light={!desktop || !webgl} /><div data-flip="right" className="section-page relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 05 — Certificates &amp; Achievements · NSDA Level-3 ×3</p>
         <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">Certified, three times over</h2>
         <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {certs.map(([src, label]) => (
+          {certs.map(([src, label], i) => (
             <figure key={src} className="anim-cert">
-              <HoloCard image={src} alt={label} preset="bursts" intensity={0.7} edgeSparkle={0.6} glare={0.4} tiltMax={12} radius={16} width={340} idle={desktop} />
-              <figcaption className="mt-3 text-sm text-sky-100/75">{label}</figcaption>
+              <button type="button" aria-label={`Flip certificate: ${label}`} aria-pressed={certFlip===i}
+                onClick={() => setCertFlip(certFlip===i ? null : i)} className="cert-flip block w-full text-left">
+                <span className={`cert-flip-inner ${certFlip===i ? "is-flipped" : ""}`}>
+                  <span className="cert-face cert-front"><HoloCard image={src} alt={label} preset="bursts" intensity={0.7} edgeSparkle={0.6} glare={0.4} tiltMax={12} radius={16} width={340} idle={desktop} /></span>
+                  <span className="cert-face cert-back glass">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-sky-300">Certificate</span>
+                    <span className="mt-3 block text-xl font-bold leading-snug">{label}</span>
+                    <span className="mt-4 block text-sm text-sky-100/75">Tap again to see the certificate.</span>
+                  </span>
+                </span>
+              </button>
+              <figcaption className="mt-3 text-sm text-sky-100/75">{label} · tap to flip</figcaption>
             </figure>
           ))}
         </div>
@@ -742,22 +778,26 @@ export default function Home() {
       </section>
 
       {/* STUDENTS */}
-      <section id="students" className="relative overflow-hidden py-24"><p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">STUDENTS</p><SectionBg color="#2dd4bf" secondary="#0f766e" light={!desktop} /><div data-flip="left" className="section-page relative mx-auto max-w-6xl px-5 sm:px-10">
+      <section id="students" className="relative overflow-hidden py-24"><p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">STUDENTS</p><SectionBg color="#2dd4bf" secondary="#0f766e" light={!desktop || !webgl} /><div data-flip="left" className="section-page relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 06 — My students</p>
         <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">Learning by doing</h2>
-        <div className="anim-img relative mt-10 h-[340px] overflow-hidden rounded-3xl sm:h-[420px]">
-          {desktop && webgl ? <FlexCarousel items={training} preset="liquid" captions focusOnClick gap={12} /> : (
-            <div className="flex h-full snap-x snap-mandatory gap-3 overflow-x-auto">
-              {training.map((t) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={t.src} src={t.src} alt={t.alt} className="h-full w-[82%] shrink-0 snap-center rounded-3xl object-cover" />)}
-            </div>
-          )}
+        <div className="round-carousel-wrap anim-img relative mt-10">
+          <div className="round-carousel" aria-label="Training photos rotating carousel">
+            {training.map((t, i) => (
+              <figure key={t.src} className="round-panel" style={{ transform: `rotateY(${i * 120}deg) translateZ(var(--carousel-r))` }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={t.src} alt={t.alt} className="h-full w-full rounded-3xl object-cover" />
+                <figcaption className="glass absolute bottom-3 left-3 rounded-full px-4 py-1.5 text-xs">{t.title}</figcaption>
+              </figure>
+            ))}
+          </div>
         </div>
-        <p className="mt-4 text-sm text-sky-100/60">Real class moments — hover or tap a panel.</p>
+        <p className="mt-4 text-center text-sm text-sky-100/60">Real class moments — the ring pauses when you hover or touch it.</p>
       </div>
       </section>
 
       {/* CONTACT */}
-      <section id="contact" className="relative overflow-hidden py-24"><p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">CONTACT</p><SectionBg color="#60a5fa" secondary="#1d4ed8" light={!desktop} /><div data-flip="right" className="section-page relative mx-auto max-w-6xl px-5 sm:px-10">
+      <section id="contact" className="relative overflow-hidden py-24"><p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">CONTACT</p><SectionBg color="#60a5fa" secondary="#1d4ed8" light={!desktop || !webgl} /><div data-flip="right" className="section-page relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 07 — Contact</p>
         <h2 className="anim-heading font-display mt-4 text-5xl sm:text-7xl">LET&apos;S TALK</h2>
         <div className="mt-12 grid gap-10 md:grid-cols-2">
@@ -786,14 +826,16 @@ export default function Home() {
       </div>
       </section>
 
-      <footer className="hairline border-t px-5 py-14 text-center sm:px-10">
+      <footer className="hairline overflow-hidden border-t px-5 py-14 text-center sm:px-10">
         {/* CrystalizedBall with Sahed's photo inside — face stays clear,
             no letter/text over eyes or nose; caption sits below the orb. */}
-        <div className="reveal relative mx-auto h-72 w-72 overflow-hidden rounded-full border border-sky-200/35 shadow-[inset_0_0_70px_rgba(191,230,255,.28),0_0_55px_rgba(59,130,246,.35)] sm:h-80 sm:w-80">
+        <div className="orb-wrap reveal relative mx-auto h-72 w-72 sm:h-80 sm:w-80">
+          <span aria-hidden="true" className="orb-ring orb-ring-a" /><span aria-hidden="true" className="orb-ring orb-ring-b" />
+          <div className="relative h-full w-full overflow-hidden rounded-full border border-sky-200/35 shadow-[inset_0_0_70px_rgba(191,230,255,.28),0_0_55px_rgba(59,130,246,.35)] sm:h-80 sm:w-80">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/sahed-bust.png" alt="Md Golam Rosul Khan"
             className="absolute bottom-[4%] left-1/2 h-[86%] w-auto -translate-x-1/2 object-contain drop-shadow-[0_0_45px_rgba(125,211,252,.45)] [mask-image:linear-gradient(to_bottom,black_82%,transparent)]" />
-          {desktop ? (
+          {desktop && webgl ? (
             <div className="absolute inset-0 opacity-55">
               <CrystalizedBall preset="frost" color="#BFE6FF" size={0.92} crackle={0.18} fill={0.15}
                 interactive hoverStrength={0.6} strands={3} flares={0.2} glow={0.55} sparks={0.15}
@@ -803,6 +845,7 @@ export default function Home() {
           ) : (
             <div aria-hidden="true" className="pointer-events-none absolute inset-[6%] rounded-full border border-sky-200/40 shadow-[inset_0_0_60px_rgba(191,230,255,.25),0_0_50px_rgba(125,211,252,.25)]" />
           )}
+          </div>
         </div>
         <p className="font-display mt-8 text-3xl sm:text-5xl">Learn it. Build it. Launch it.</p>
         <p className="mt-4 text-sky-100/60">ツ Şªн६đ · Md Golam Rosul Khan · Bogura</p>

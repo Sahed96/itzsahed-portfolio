@@ -39,9 +39,13 @@ export default function HeroThree({ mobile = false }: { mobile?: boolean }) {
     const col = new Float32Array(COUNT * 3);
     const palette = [new THREE.Color("#e8f4ff"), new THREE.Color("#7dd3fc"), new THREE.Color("#38bdf8"), new THREE.Color("#fde68a")];
     for (let i = 0; i < COUNT; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 34;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 20;
-      pos[i * 3 + 2] = -Math.random() * 16;
+      // Star tunnel: points form a tube around the camera axis, so
+      // scrolling forward feels like flying into the scene.
+      const ang = Math.random() * Math.PI * 2;
+      const rad = 3.2 + Math.pow(Math.random(), 0.7) * 10;
+      pos[i * 3] = Math.cos(ang) * rad;
+      pos[i * 3 + 1] = Math.sin(ang) * rad * 0.72;
+      pos[i * 3 + 2] = 4 - Math.random() * 30;
       const c = palette[Math.random() < 0.72 ? Math.floor(Math.random() * 3) : 3];
       const dim = 0.35 + Math.random() * 0.65;
       col[i * 3] = c.r * dim; col[i * 3 + 1] = c.g * dim; col[i * 3 + 2] = c.b * dim;
@@ -90,6 +94,9 @@ export default function HeroThree({ mobile = false }: { mobile?: boolean }) {
       clock.update();
       const t = clock.getElapsed();
       // damped parallax: camera eases toward pointer, stars gain depth
+      const pinEarly = window.innerHeight * (mobile ? 1.2 : 1.75);
+      const pEarly = Math.min(1, Math.max(0, window.scrollY / pinEarly));
+      camera.position.z = 14 - pEarly * 7; // fly into the tunnel on scroll
       camera.position.x += (target.x - camera.position.x) * 0.045;
       camera.position.y += (target.y - camera.position.y) * 0.045;
       camera.lookAt(0, 0, -4);
