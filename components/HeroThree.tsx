@@ -25,7 +25,7 @@ export default function HeroThree({ mobile = false }: { mobile?: boolean }) {
     } catch {
       return; // no WebGL: hero stays as-is
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.25));
     renderer.domElement.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
     el.appendChild(renderer.domElement);
 
@@ -34,7 +34,7 @@ export default function HeroThree({ mobile = false }: { mobile?: boolean }) {
     camera.position.z = 14;
 
     // --- star depth field: single Points draw, vertex colours ---
-    const COUNT = mobile ? 340 : 900;
+    const COUNT = mobile ? 260 : 650;
     const pos = new Float32Array(COUNT * 3);
     const col = new Float32Array(COUNT * 3);
     const palette = [new THREE.Color("#e8f4ff"), new THREE.Color("#7dd3fc"), new THREE.Color("#38bdf8"), new THREE.Color("#fde68a")];

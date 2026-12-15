@@ -67,3 +67,19 @@ body.portal-skip .spark-portal,body.portal-skip .aperture{opacity:0 !important;v
 @keyframes scroll-cue-bob{0%,100%{transform:translateY(0);opacity:.65}50%{transform:translateY(5px);opacity:1}}
 @media(prefers-reduced-motion:reduce){.scroll-cue{animation:none}}
 .courses-page,.anim-course{will-change:transform,opacity}
+
+/* Menu overlay (portal to body: GSAP pin moves hero DOM, inserting the
+   overlay as its sibling crashed React with insertBefore NotFoundError) */
+@keyframes menu-in{from{opacity:0;clip-path:circle(0% at calc(100% - 56px) 34px)}to{opacity:1;clip-path:circle(150% at calc(100% - 56px) 34px)}}
+.menu-overlay{animation:menu-in .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes menu-link-in{from{opacity:0;transform:translateY(34px) rotateX(55deg)}to{opacity:1;transform:translateY(0) rotateX(0)}}
+.menu-link{animation:menu-link-in .6s cubic-bezier(.22,1,.36,1) both;transition:color .25s,letter-spacing .25s,transform .25s}
+.menu-link:hover{letter-spacing:.04em;transform:translateX(8px) scale(1.04)}
+.menu-btn{transition:transform .25s,background .25s,border-color .25s}
+.menu-btn:hover{transform:translateY(-1px) scale(1.05);border-color:rgba(125,211,252,.55)}
+.menu-btn:active{transform:scale(.96)}
+.menu-close{transition:transform .35s,color .25s}
+.menu-close:hover{transform:rotate(90deg) scale(1.15);color:#7dd3fc}
+@keyframes fx-fade-in{from{opacity:0}to{opacity:1}}
+.fx-fade-in{animation:fx-fade-in 1.1s ease both}
+@media(prefers-reduced-motion:reduce){.menu-overlay,.menu-link,.fx-fade-in{animation:none}}

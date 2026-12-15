@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -85,7 +86,7 @@ function SparkPortal() {
       hue: 38 + Math.random() * 14,
       drift: (Math.random() - 0.5) * 0.003,
     }));
-    let raf = 0, rot = 0, visible = false;
+    let raf = 0, rot = 0, visible = false, frame = 0;
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.75);
       const size = canvas.clientWidth;
@@ -93,7 +94,11 @@ function SparkPortal() {
     };
     resize(); window.addEventListener("resize", resize);
     const draw = () => {
-      if (parseFloat(getComputedStyle(canvas.parentElement!).opacity) < 0.02 && !reduced) {
+      // Cheap gate first (scroll position), computed-style only every
+      // 8th frame: this loop runs from first load, before the portal
+      // is anywhere near visible, and must not tax the hero frames.
+      if (!reduced && (window.scrollY < window.innerHeight * 0.12 ||
+          (++frame % 8 !== 0 && parseFloat(getComputedStyle(canvas.parentElement!).opacity) < 0.02))) {
         raf = requestAnimationFrame(draw); return;
       }
       const W = canvas.width, C = W / 2, R = W * 0.36;
@@ -142,12 +147,35 @@ function SparkPortal() {
 
 export default function Home() {
   const root = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<Lenis | null>(null);
   const [menu, setMenu] = useState(false);
   const [tier, setTier] = useState<"desktop" | "mobile" | "reduced">("mobile");
   const desktop = tier === "desktop";
   const [webgl, setWebgl] = useState(false);
   const [sent, setSent] = useState(false);
   const [top, setTop] = useState(false);
+  // Heavy WebGL (Three stars + SplashCursor) mounts only after the hero
+  // has painted and the browser is idle, so first reload stays fluent
+  // instead of compiling three WebGL programs in the first frames.
+  const [fxReady, setFxReady] = useState(false);
+  useEffect(() => {
+    const w = window as unknown as { requestIdleCallback?: (cb: () => void, o?: object) => number; cancelIdleCallback?: (id: number) => void };
+    let t = 0; let idle = 0;
+    t = window.setTimeout(() => {
+      if (w.requestIdleCallback) idle = w.requestIdleCallback(() => setFxReady(true), { timeout: 1800 });
+      else setFxReady(true);
+    }, 700);
+    return () => { clearTimeout(t); if (idle && w.cancelIdleCallback) w.cancelIdleCallback(idle); };
+  }, []);
+  // Menu: Escape closes, body scroll locked while open
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); };
+    document.addEventListener("keydown", onKey);
+    // No body overflow lock: with Lenis + delayed passive effects it
+    // could stay "hidden" after closing and freeze all scrolling.
+    return () => { document.removeEventListener("keydown", onKey); };
+  }, [menu]);
 
   useEffect(() => {
     // Reload always starts at the hero top, never restored mid-page
@@ -168,6 +196,7 @@ export default function Home() {
     let raf = 0;
     if (mq.matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 1 });
+      lenisRef.current = lenis;
       lenis.on("scroll", ScrollTrigger.update);
       const loop = (t: number) => { lenis?.raf(t); raf = requestAnimationFrame(loop); };
       raf = requestAnimationFrame(loop);
@@ -486,11 +515,22 @@ export default function Home() {
     return () => { springCleanups.forEach((f) => f()); ctx.revert(); mm.revert(); cancelAnimationFrame(raf); lenis?.destroy(); window.removeEventListener("scroll", onScroll); mq.removeEventListener("change", applyTier); mqReduce.removeEventListener("change", applyTier); };
   }, []);
 
-  const go = (id: string) => { setMenu(false); document.querySelector(id)?.scrollIntoView({ behavior: "smooth" }); };
+  const go = (id: string) => {
+    setMenu(false);
+    // Wait a frame so the menu's body scroll-lock is released first,
+    // otherwise scrollIntoView is swallowed (desktop/Lenis especially).
+    requestAnimationFrame(() => setTimeout(() => {
+      const el = document.querySelector(id);
+      if (!el) return;
+      // Lenis owns desktop scrolling: native scrollIntoView is ignored.
+      if (lenisRef.current) lenisRef.current.scrollTo(el as HTMLElement, { duration: 1.4 });
+      else el.scrollIntoView({ behavior: "smooth" });
+    }, 30));
+  };
 
   return (
     <div ref={root} className="relative">
-      {desktop && <SplashCursor colors={["#3b82f6"]} rainbow={false} intensity={0.32} size={0.42} force={0.55} swirl={1.4} trail={0.55} momentum={0.7} shading={0.35} glow={0.07} quality="medium" zIndex={90} style={{}} />}
+      {desktop && fxReady && <SplashCursor colors={["#3b82f6"]} rainbow={false} intensity={0.32} size={0.42} force={0.55} swirl={1.4} trail={0.55} momentum={0.7} shading={0.35} glow={0.07} quality="medium" zIndex={90} style={{}} />}
       {/* HUD */}
       <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-3 sm:px-8">
         <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="logo-btn glass flex items-center gap-2 rounded-full py-1 pl-1 pr-4">
@@ -502,17 +542,16 @@ export default function Home() {
           </span>
           <span className="logo-word font-grotesk text-sm font-bold tracking-wide" aria-label="SAHED.">{"SAHED.".split("").map((c, i) => <span key={i} className="logo-letter inline-block">{c}</span>)}</span>
         </button>
-        <button onClick={() => setMenu(true)} className="glass rounded-full px-5 py-2.5 font-grotesk text-sm">Menu ☰</button>
+        <button onClick={() => setMenu(true)} aria-haspopup="true" aria-expanded={menu} className="menu-btn glass rounded-full px-5 py-2.5 font-grotesk text-sm">Menu ☰</button>
       </header>
-      {menu && (
-        <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-2 bg-[#070b12]/95">
-          <button onClick={() => setMenu(false)} className="absolute right-6 top-5 text-3xl">×</button>
-          {[["About", "#about"], ["Courses", "#courses"], ["Work", "#work"], ["Journey", "#journey"], ["Certificates", "#certificates"], ["Students", "#students"], ["Contact", "#contact"]].map(([l, id]) => (
-            <button key={id} onClick={() => go(id)} className="font-display py-2 text-4xl hover:text-sky-300 sm:text-5xl">{l}</button>
+      {menu && createPortal(
+        <div role="dialog" aria-modal="true" aria-label="Menu" className="menu-overlay fixed inset-0 z-[80] flex flex-col items-center justify-center gap-2 bg-[#070b12]/95">
+          <button onClick={() => setMenu(false)} aria-label="Close menu" className="menu-close absolute right-6 top-5 text-3xl">×</button>
+          {[["About", "#about"], ["Courses", "#courses"], ["Work", "#work"], ["Journey", "#journey"], ["Certificates", "#certificates"], ["Students", "#students"], ["Contact", "#contact"]].map(([l, id], i) => (
+            <button key={id} onClick={() => go(id)} style={{ animationDelay: `${0.08 + i * 0.07}s` }} className="menu-link font-display py-2 text-4xl hover:text-sky-300 sm:text-5xl">{l}</button>
           ))}
-          <p className="mt-8 text-sky-200/70">ツ Şªн६đ</p>
-        </div>
-      )}
+          <p className="menu-link mt-8 text-sky-200/70" style={{ animationDelay: "0.62s" }}>ツ Şªн६đ</p>
+        </div>, document.body)}
 
       {/* HERO */}
       <section className="hero relative h-[100svh] overflow-hidden">
@@ -526,7 +565,7 @@ export default function Home() {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070b12] via-[#070b12]/40 to-transparent sm:via-[#070b12]/25" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070b12] via-transparent to-[#070b12]/35" />
         </div>
-        {tier !== "reduced" && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[3]"><HeroThree mobile={!desktop} /></div>}
+        {tier !== "reduced" && fxReady && <div aria-hidden="true" className="fx-fade-in pointer-events-none absolute inset-0 z-[3]"><HeroThree mobile={!desktop} /></div>}
         <p className="absolute left-5 top-24 z-10 hidden font-mono text-[11px] uppercase tracking-[0.35em] text-sky-200/50 lg:block">Sahed — Trainer</p>
         <div aria-hidden="true" className="badge-spin pointer-events-none absolute bottom-[9%] left-[41%] z-[4] hidden h-28 w-28 text-sky-200/60 lg:block"><svg viewBox="0 0 120 120" className="h-full w-full"><defs><path id="circ" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text fill="currentColor" fontSize="10.5" letterSpacing="2.5"><textPath href="#circ">TEACH • BUILD • LEARN • TEACH • BUILD • LEARN • </textPath></text></svg><span className="absolute inset-0 grid place-items-center text-lg">↓</span></div>
         <span aria-hidden="true" className="sparkle-dot absolute right-[38%] top-[18%] z-[4] hidden text-sky-200/70 lg:block">✦</span><span aria-hidden="true" className="sparkle-dot absolute right-[8%] top-[28%] z-[4] hidden text-sky-200/50 lg:block" style={{animationDelay:".7s"}}>✦</span>
