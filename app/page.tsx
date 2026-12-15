@@ -11,6 +11,7 @@ const HoloCard = dynamic(() => import("@/components/reactbits/HoloCard"), { ssr:
 const CrystalizedBall = dynamic(() => import("@/components/reactbits/CrystalizedBall"), { ssr: false });
 const DitherVeil = dynamic(() => import("@/components/reactbits/DitherVeil"), { ssr: false });
 const SplashCursor = dynamic(() => import("@/components/reactbits/SplashCursor"), { ssr: false });
+const HeroThree = dynamic(() => import("@/components/HeroThree"), { ssr: false });
 
 const WA = "https://wa.me/8801521404818";
 const courses: [string, string, string, string[]][] = [
@@ -149,6 +150,10 @@ export default function Home() {
   const [top, setTop] = useState(false);
 
   useEffect(() => {
+    // Reload always starts at the hero top, never restored mid-page
+    // (Sahed 2026-12-16: local reload was stuck in the middle).
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
     const mq = window.matchMedia("(min-width: 768px) and (pointer: fine)");
     const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const applyTier = () => setTier(mqReduce.matches ? "reduced" : mq.matches ? "desktop" : "mobile");
@@ -430,6 +435,7 @@ export default function Home() {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070b12] via-[#070b12]/40 to-transparent sm:via-[#070b12]/25" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070b12] via-transparent to-[#070b12]/35" />
         </div>
+        {tier !== "reduced" && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[3]"><HeroThree mobile={!desktop} /></div>}
         <p className="absolute left-5 top-24 z-10 hidden font-mono text-[11px] uppercase tracking-[0.35em] text-sky-200/50 lg:block">Sahed — Trainer</p>
         <div aria-hidden="true" className="badge-spin pointer-events-none absolute bottom-[9%] left-[41%] z-[4] hidden h-28 w-28 text-sky-200/60 lg:block"><svg viewBox="0 0 120 120" className="h-full w-full"><defs><path id="circ" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text fill="currentColor" fontSize="10.5" letterSpacing="2.5"><textPath href="#circ">TEACH • BUILD • LEARN • TEACH • BUILD • LEARN • </textPath></text></svg><span className="absolute inset-0 grid place-items-center text-lg">↓</span></div>
         <span aria-hidden="true" className="sparkle-dot absolute right-[38%] top-[18%] z-[4] hidden text-sky-200/70 lg:block">✦</span><span aria-hidden="true" className="sparkle-dot absolute right-[8%] top-[28%] z-[4] hidden text-sky-200/50 lg:block" style={{animationDelay:".7s"}}>✦</span>

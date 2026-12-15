@@ -6,5 +6,9 @@ export const metadata: Metadata = {
   description: "IT Trainer in Bogura — Web Design & Development, IT Support and Digital Marketing. 200+ students trained.",
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body>
+    {/* Reload starts at hero top: disable browser scroll restoration
+        before first paint, so reload never lands mid-page. */}
+    <script dangerouslySetInnerHTML={{ __html: "if('scrollRestoration' in history)history.scrollRestoration='manual';window.scrollTo(0,0);" }} />
+    {children}</body></html>;
 }
