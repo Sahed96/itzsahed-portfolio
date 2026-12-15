@@ -274,37 +274,78 @@ export default function Home() {
       // together -- D is NOT held/pinned or morphed. From the middle a
       // Doctor-Strange spark portal starts small, spinning as it grows,
       // and About emerges from inside it before it fully opens.
-      let portalJumping = false;
+      // Sahed 2026-12-15/16: scrolling DOWN shows portal + "practically"
+      // aperture; scrolling back UP, at the marquee ribbon point the hero
+      // must come directly — ring and practically text hidden, no empty
+      // aperture strip above the marquee, no jerk. The old trigger fired
+      // 350px after the pin ended, by which time the aperture strip above
+      // the marquee was already on screen, and the immediate jump fought
+      // Lenis/momentum. Now: trigger the moment upward scroll reaches the
+      // marquee's document position, hide portal+aperture, and glide
+      // smoothly to the top while the scrub reverses the hero back in.
+      let portalSkipping = false;
+      let portalArmed = false; // true once scrolled well past the marquee
+      let pinEnd = window.innerHeight * (mob ? 1.2 : 1.75);
+      let marqueeTop = pinEnd + window.innerHeight;
+      let skipRaf = 0;
+      const measurePortal = () => {
+        const m = document.querySelector<HTMLElement>(".marquee");
+        if (m) marqueeTop = m.getBoundingClientRect().top + window.scrollY;
+      };
+      const finishSkip = () => {
+        window.setTimeout(() => {
+          document.body.classList.remove("portal-skip");
+          portalSkipping = false;
+        }, 300);
+      };
+      const cancelSkip = () => {
+        if (!portalSkipping) return;
+        cancelAnimationFrame(skipRaf);
+        document.body.classList.remove("portal-skip");
+        portalSkipping = false;
+      };
+      const skipToHero = () => {
+        if (portalSkipping) return;
+        portalSkipping = true;
+        portalArmed = false;
+        document.body.classList.add("portal-skip");
+        if (lenis) {
+          lenis.scrollTo(0, { duration: 0.7, lock: true, onComplete: finishSkip });
+        } else {
+          const from = window.scrollY, t0 = performance.now(), dur = 600;
+          const step = (t: number) => {
+            const k = Math.min(1, (t - t0) / dur);
+            const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+            window.scrollTo(0, from * (1 - e));
+            if (k < 1 && portalSkipping) skipRaf = requestAnimationFrame(step);
+            else if (portalSkipping) finishSkip();
+          };
+          skipRaf = requestAnimationFrame(step);
+        }
+      };
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: ".hero", start: "top top", end: mob ? "+=120%" : "+=175%", pin: true, scrub: mob ? 0.5 : 0.85, anticipatePin: 1, invalidateOnRefresh: true,
-          // Sahed 2026-12-15: scrolling back UP skips the reverse portal —
-          // jump straight to the hero. Scrolling down again replays it.
+          onRefresh: (self) => { pinEnd = self.end; measurePortal(); },
+          // Backup: upward scroll already inside the pin zone still skips.
           onUpdate: (self) => {
-            if (portalJumping || self.direction !== -1) return;
-            // Trigger the instant upward scroll re-enters the pin zone, and
-            // hide portal+aperture first so no golden ring flashes on the way up.
-            if (self.progress < 0.995 && self.progress > 0.001) {
-              portalJumping = true;
-              document.body.classList.add("portal-skip");
-              self.animation?.progress(0);
-              if (lenis) lenis.scrollTo(self.start, { immediate: true });
-              else window.scrollTo(0, self.start);
-              window.setTimeout(() => {
-                document.body.classList.remove("portal-skip");
-                portalJumping = false;
-                ScrollTrigger.refresh();
-              }, 350);
-            }
+            if (!portalSkipping && portalArmed && self.direction === -1 &&
+                self.progress < 0.995 && self.progress > 0.001) skipToHero();
           },
         },
       });
-      tl.to(".hero-photo", mob
-          ? { opacity: 0.08, scale: 1.04, duration: 1.1, ease: "none" }
-          : { opacity: 0.1, scale: 1.05, filter: "blur(6px)", duration: 1.1, ease: "none" }, 0)
-        .to(".hero-sub", { opacity: 0, y: -30, duration: 0.55, ease: "none" }, 0)
-        .to(".hero-cta", { opacity: 0, y: 30, duration: 0.55, ease: "none" }, 0)
-        .to(".hero-name", { x: () => -window.innerWidth * 0.42, opacity: 0.12, rotate: -3, duration: 1.5, ease: "power1.inOut" }, 0.1)
+      // fromTo with explicit start values (immediateRender off so the load
+      // entrance still plays): plain .to() captured opacity 0 from the
+      // entrance tween, so hero text/buttons never came back after the
+      // up-scroll skip reversed the timeline.
+      tl.fromTo(".hero-photo",
+          mob ? { opacity: 1, scale: 1 } : { opacity: 1, scale: 1, filter: "blur(0px)" },
+          mob ? { opacity: 0.08, scale: 1.04, duration: 1.1, ease: "none", immediateRender: false }
+              : { opacity: 0.1, scale: 1.05, filter: "blur(6px)", duration: 1.1, ease: "none", immediateRender: false }, 0)
+        .fromTo(".hero-sub", { opacity: 1, y: 0 }, { opacity: 0, y: -30, duration: 0.55, ease: "none", immediateRender: false }, 0)
+        .fromTo(".hero-cta", { opacity: 1, y: 0 }, { opacity: 0, y: 30, duration: 0.55, ease: "none", immediateRender: false }, 0)
+        .fromTo(".hero-name", { x: 0, opacity: 1, rotate: 0 },
+          { x: () => -window.innerWidth * 0.42, opacity: 0.12, rotate: -3, duration: 1.5, ease: "power1.inOut", immediateRender: false }, 0.1)
         .fromTo(".spark-portal", { xPercent: -50, yPercent: -50, scale: 0.04, rotation: -240, opacity: 0 },
           { scale: 1, rotation: 120, opacity: 1, duration: 1.15, ease: "sine.inOut" }, 0.45)
         // About visible inside the portal while it is still opening
@@ -316,28 +357,37 @@ export default function Home() {
         .to(".aperture", mob ? { opacity: 1, duration: 1.0, ease: "sine.inOut" } : { clipPath: "circle(115% at 50% 50%)", duration: 1.0, ease: "sine.inOut" }, 1.6)
         .to(".aperture-inner", { scale: 1, opacity: 1, duration: 1.0, ease: "sine.inOut" }, 1.6)
         .to(".spark-portal", { opacity: 0, duration: 0.35, ease: "none" }, 2.35);
-      // Intercept upward scroll BEFORE the pinned portal zone re-enters,
-      // so the golden ring never appears on the way up (no flash, no jerk).
+      // Intercept upward scroll AT the marquee ribbon: the instant the
+      // marquee would reveal the aperture ("practically" + empty space)
+      // above it, glide straight to the hero with ring/aperture hidden.
+      measurePortal();
       let lastY = window.scrollY;
       const onUpScroll = () => {
         const y = window.scrollY;
-        const pinEnd = window.innerHeight * (mob ? 1.2 : 1.75);
-        if (!portalJumping && y < lastY && y > 10 && y < pinEnd + 350) {
-          portalJumping = true;
-          document.body.classList.add("portal-skip");
-          tl.progress(0);
-          if (lenis) lenis.scrollTo(0, { immediate: true });
-          else window.scrollTo(0, 0);
-          window.setTimeout(() => {
-            document.body.classList.remove("portal-skip");
-            portalJumping = false;
-            ScrollTrigger.refresh();
-          }, 350);
-        }
-        lastY = window.scrollY;
+        if (y > marqueeTop + 120) portalArmed = true;
+        if (!portalSkipping && portalArmed && y < lastY && y <= marqueeTop + 4) skipToHero();
+        lastY = y;
       };
       window.addEventListener("scroll", onUpScroll, { passive: true });
-      springCleanups.push(() => window.removeEventListener("scroll", onUpScroll));
+      // User reversing back down mid-glide cancels the skip, so the
+      // down-scroll portal experience replays normally.
+      const onWheel = (e: WheelEvent) => { if (portalSkipping && e.deltaY > 0) cancelSkip(); };
+      let touchStartY = 0;
+      const onTouchStart = (e: TouchEvent) => { touchStartY = e.touches[0]?.clientY ?? 0; };
+      const onTouchMove = (e: TouchEvent) => {
+        const cy = e.touches[0]?.clientY ?? 0;
+        if (portalSkipping && touchStartY - cy > 24) cancelSkip(); // finger up = scroll down
+      };
+      window.addEventListener("wheel", onWheel, { passive: true });
+      window.addEventListener("touchstart", onTouchStart, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: true });
+      springCleanups.push(() => {
+        window.removeEventListener("scroll", onUpScroll);
+        window.removeEventListener("wheel", onWheel);
+        window.removeEventListener("touchstart", onTouchStart);
+        window.removeEventListener("touchmove", onTouchMove);
+        cancelAnimationFrame(skipRaf);
+      });
       // --- Section transition system: each section enters its own way ---
       const D = mob ? 0.55 : 1; // mobile: shorter travel, same life
       // Headings: rise + slight skew settle, word-feel without splitting DOM
@@ -467,7 +517,7 @@ export default function Home() {
       </section>
 
       {/* SKILLS MARQUEE */}
-      <div className="marquee" aria-label="Skills"><div className="marquee-track"><div className="marquee-row"><span className="marquee-item">Web Design <span className="text-sky-300">✦</span></span><span className="marquee-item">HTML <span className="text-sky-300">✦</span></span><span className="marquee-item">CSS <span className="text-sky-300">✦</span></span><span className="marquee-item">JavaScript <span className="text-sky-300">✦</span></span><span className="marquee-item">IT Support <span className="text-sky-300">✦</span></span><span className="marquee-item">Networking <span className="text-sky-300">✦</span></span><span className="marquee-item">Digital Marketing <span className="text-sky-300">✦</span></span><span className="marquee-item">SEO <span className="text-sky-300">✦</span></span><span className="marquee-item">WordPress <span className="text-sky-300">✦</span></span><span className="marquee-item">Troubleshooting <span className="text-sky-300">✦</span></span><span className="marquee-item">Live Projects <span className="text-sky-300">✦</span></span><span className="marquee-item">Hands-on Training <span className="text-sky-300">✦</span></span></div><div className="marquee-row" aria-hidden="true"><span className="marquee-item">Web Design <span className="text-sky-300">✦</span></span><span className="marquee-item">HTML <span className="text-sky-300">✦</span></span><span className="marquee-item">CSS <span className="text-sky-300">✦</span></span><span className="marquee-item">JavaScript <span className="text-sky-300">✦</span></span><span className="marquee-item">IT Support <span className="text-sky-300">✦</span></span><span className="marquee-item">Networking <span className="text-sky-300">✦</span></span><span className="marquee-item">Digital Marketing <span className="text-sky-300">✦</span></span><span className="marquee-item">SEO <span className="text-sky-300">✦</span></span><span className="marquee-item">WordPress <span className="text-sky-300">✦</span></span><span className="marquee-item">Troubleshooting <span className="text-sky-300">✦</span></span><span className="marquee-item">Live Projects <span className="text-sky-300">✦</span></span><span className="marquee-item">Hands-on Training <span className="text-sky-300">✦</span></span></div></div></div>
+      <div className="marquee" aria-label="Skills"><div className="marquee-track"><div className="marquee-row"><span className="marquee-item">Web Design <span className="text-sky-300">✦</span></span><span className="marquee-item">HTML <span className="text-sky-300">✦</span></span><span className="marquee-item">CSS <span className="text-sky-300">✦</span></span><span className="marquee-item">JavaScript <span className="text-sky-300">✦</span></span><span className="marquee-item">IT Support Service <span className="text-sky-300">✦</span></span><span className="marquee-item">Networking <span className="text-sky-300">✦</span></span><span className="marquee-item">Digital Marketing <span className="text-sky-300">✦</span></span><span className="marquee-item">SEO <span className="text-sky-300">✦</span></span><span className="marquee-item">WordPress <span className="text-sky-300">✦</span></span><span className="marquee-item">Troubleshooting <span className="text-sky-300">✦</span></span><span className="marquee-item">Live Projects <span className="text-sky-300">✦</span></span><span className="marquee-item">Hands-on Training <span className="text-sky-300">✦</span></span></div><div className="marquee-row" aria-hidden="true"><span className="marquee-item">Web Design <span className="text-sky-300">✦</span></span><span className="marquee-item">HTML <span className="text-sky-300">✦</span></span><span className="marquee-item">CSS <span className="text-sky-300">✦</span></span><span className="marquee-item">JavaScript <span className="text-sky-300">✦</span></span><span className="marquee-item">IT Support Service <span className="text-sky-300">✦</span></span><span className="marquee-item">Networking <span className="text-sky-300">✦</span></span><span className="marquee-item">Digital Marketing <span className="text-sky-300">✦</span></span><span className="marquee-item">SEO <span className="text-sky-300">✦</span></span><span className="marquee-item">WordPress <span className="text-sky-300">✦</span></span><span className="marquee-item">Troubleshooting <span className="text-sky-300">✦</span></span><span className="marquee-item">Live Projects <span className="text-sky-300">✦</span></span><span className="marquee-item">Hands-on Training <span className="text-sky-300">✦</span></span></div></div></div>
 
       {/* ABOUT — fusion: big type (demo 1) + mission-file header (2) + education timeline (4) + glass cards (5) */}
       <section id="about" className="relative overflow-hidden py-20 sm:py-24">
