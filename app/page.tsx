@@ -259,7 +259,7 @@ export default function Home() {
       const { isDesktop, reduceMotion } = mmCtx.conditions as { isDesktop: boolean; isMobile: boolean; reduceMotion: boolean };
       if (reduceMotion) {
         // Static tier: everything visible, no pin, no portal, no reveals.
-        gsap.set(".reveal,.anim-heading,.anim-card,.anim-row,.anim-img,.anim-cert,.anim-fade", { clearProps: "all", opacity: 1 });
+        gsap.set(".reveal,.anim-heading,.anim-card,.anim-row,.anim-img,.anim-cert,.anim-fade,.anim-course,.courses-page,.page-edge,.section-page,.anim-parallax-img", { clearProps: "all", opacity: 1 });
         gsap.set(".spark-portal,.aperture", { opacity: 0 });
         return;
       }
@@ -404,8 +404,8 @@ export default function Home() {
       // Cards: batched stagger as they enter together
       ScrollTrigger.batch(".anim-card", {
         start: "top 90%", once: true,
-        onEnter: (els) => gsap.fromTo(els, { y: 44 * D + 10, opacity: 0, scale: 0.97 },
-          { y: 0, opacity: 1, scale: 1, duration: mob ? 0.6 : 0.85, stagger: 0.09, ease: "power3.out", overwrite: true }),
+        onEnter: (els) => gsap.fromTo(els, { y: 44 * D + 10, opacity: 0, scale: 0.97, rotationX: mob ? 14 : 26, transformPerspective: 900 },
+          { y: 0, opacity: 1, scale: 1, rotationX: 0, duration: mob ? 0.6 : 0.85, stagger: 0.09, ease: "back.out(1.25)", overwrite: true }),
       });
       gsap.set(".anim-card", { opacity: 0 });
       // Course / list rows: slide from alternating sides
@@ -413,6 +413,47 @@ export default function Home() {
         gsap.fromTo(el, { x: (i % 2 ? 1 : -1) * (mob ? 22 : 56), opacity: 0 },
           { x: 0, opacity: 1, duration: mob ? 0.65 : 0.9, ease: "power3.out",
             scrollTrigger: { trigger: el, start: "top 90%", once: true } });
+      });
+      // About -> Courses: the Courses section opens like a book page
+      // (KPR-style world change, original implementation). The whole
+      // section content is hinged on its left edge and un-rotates in 3D
+      // as it scrolls in, scrubbed so the reader controls the flip.
+      // Transform/opacity only; mobile gets a shallower angle.
+      gsap.fromTo(".courses-page",
+        { rotationY: mob ? -7 : -16, x: mob ? 18 : 64, opacity: 0.25, transformOrigin: "left center", transformPerspective: mob ? 900 : 1400 },
+        { rotationY: 0, x: 0, opacity: 1, ease: "none",
+          scrollTrigger: { trigger: "#courses", start: "top 96%", end: "top 38%", scrub: mob ? 0.4 : 0.7 } });
+      // Glowing page edge sweeps across while the page turns, then fades.
+      gsap.fromTo(".page-edge", { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, ease: "none",
+          scrollTrigger: { trigger: "#courses", start: "top 92%", end: "top 55%", scrub: 0.5 } });
+      gsap.to(".page-edge", { opacity: 0, ease: "none",
+        scrollTrigger: { trigger: "#courses", start: "top 55%", end: "top 38%", scrub: 0.5 } });
+      // Course cards: 3D flip-up entrance, staggered (lighter on mobile)
+      gsap.set(".anim-course", { opacity: 0, transformPerspective: 1000 });
+      ScrollTrigger.batch(".anim-course", {
+        start: "top 92%", once: true,
+        onEnter: (els) => gsap.fromTo(els,
+          { y: mob ? 40 : 72, opacity: 0, rotationX: mob ? 20 : 38, rotationY: mob ? 0 : -8, scale: 0.96 },
+          { y: 0, opacity: 1, rotationX: 0, rotationY: 0, scale: 1, duration: mob ? 0.7 : 0.95,
+            stagger: 0.14, ease: "back.out(1.3)", overwrite: true }),
+      });
+
+      // Every following section opens like a turning page too, alternating
+      // hinge side (KPR-style world change): Work/Certificates/Contact
+      // hinge right, Journey/Students hinge left. Scrubbed, transform only.
+      gsap.utils.toArray<HTMLElement>(".section-page").forEach((el) => {
+        const dir = el.dataset.flip === "right" ? 1 : -1;
+        gsap.fromTo(el,
+          { rotationY: dir * (mob ? 6 : 13), x: dir * (mob ? -16 : -52), opacity: 0.3,
+            transformOrigin: dir > 0 ? "right center" : "left center", transformPerspective: mob ? 900 : 1400 },
+          { rotationY: 0, x: 0, opacity: 1, ease: "none",
+            scrollTrigger: { trigger: el.closest("section"), start: "top 96%", end: "top 40%", scrub: mob ? 0.4 : 0.7 } });
+      });
+      // Work image: slow parallax drift inside its frame area
+      gsap.utils.toArray<HTMLElement>(".anim-parallax-img").forEach((el) => {
+        gsap.fromTo(el, { y: mob ? -10 : -26 }, { y: mob ? 10 : 26, ease: "none",
+          scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
       });
       // Images: clip reveal + inner settle (transform on wrapper only on mobile)
       gsap.utils.toArray<HTMLElement>(".anim-img").forEach((el) => {
@@ -593,12 +634,15 @@ export default function Home() {
       </section>
 
       {/* COURSES */}
-      <section id="courses" className="relative overflow-hidden py-24"><SectionBg color="#38bdf8" secondary="#2563eb" light={!desktop} /><div className="relative mx-auto max-w-6xl px-5 sm:px-10">
+      <section id="courses" className="relative overflow-hidden py-24"><SectionBg color="#38bdf8" secondary="#2563eb" light={!desktop} />
+        <p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">COURSES</p>
+        <div aria-hidden="true" className="page-edge pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left bg-gradient-to-r from-sky-300 via-sky-100 to-transparent opacity-0" />
+        <div className="courses-page relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 02 — What I teach</p>
         <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">Courses</h2>
-        <div className="mt-10">
+        <div className="mt-10 space-y-4">
           {courses.map(([n, title, desc, tags]) => (
-            <div key={n} className="anim-row hairline grid gap-3 border-t py-8 md:grid-cols-[90px_1fr_1.2fr] md:items-center">
+            <div key={n} className="anim-course glass grid gap-3 rounded-3xl p-6 transition-transform duration-300 hover:-translate-y-1 sm:p-8 md:grid-cols-[90px_1fr_1.2fr] md:items-center">
               <span className="outline-text font-display text-5xl">{n}</span>
               <h3 className="text-2xl font-bold uppercase sm:text-3xl">{title}</h3>
               <div><p className="text-sky-100/80">{desc}</p>
@@ -610,12 +654,12 @@ export default function Home() {
       </section>
 
       {/* WORK */}
-      <section id="work" className="relative overflow-hidden py-24"><SectionBg color="#fb923c" secondary="#9a3412" light={!desktop} /><div className="relative mx-auto max-w-6xl px-5 sm:px-10">
+      <section id="work" className="relative overflow-hidden py-24"><p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">WORK</p><SectionBg color="#fb923c" secondary="#9a3412" light={!desktop} /><div data-flip="right" className="section-page relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 03 — Work</p>
         <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">Bogura Helpline</h2>
         <div className="mt-10 grid items-center gap-10 md:grid-cols-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/work/bogura-helpline-home.jpg" alt="Bogura Helpline website" className="anim-img w-full rounded-3xl border border-sky-200/15" />
+          <img src="/images/work/bogura-helpline-home.jpg" alt="Bogura Helpline website" className="anim-img anim-parallax-img w-full rounded-3xl border border-sky-200/15" />
           <div className="reveal space-y-4 text-sky-100/85">
             <p>33 digital services for local people — job applications, land services, admissions and more — at <a className="text-sky-300 underline" href="https://bogurahelpline.cv" target="_blank" rel="noreferrer">bogurahelpline.cv</a>.</p>
             <ul className="space-y-2">{["DEO toolkit / Chrome extension", "Math animation series for class 6–7", "RouterSync Android app"].map((w) => <li key={w} className="glass rounded-2xl px-5 py-3">{w}</li>)}</ul>
@@ -625,11 +669,11 @@ export default function Home() {
       </section>
 
       {/* JOURNEY */}
-      <section id="journey" className="relative overflow-hidden py-24">
+      <section id="journey" className="relative overflow-hidden py-24"><p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">JOURNEY</p>
         {desktop
           ? <div className="absolute inset-0 opacity-50"><GhostFibers glowColor="#38bdf8" layers={3} threads={56} fiberStyle="dots" hoverEffect="focus" mouseInteraction lineColor="#bfe6ff" secondaryColor="#2563eb" /></div>
           : <SectionBg color="#38bdf8" secondary="#2563eb" light />}
-        <div className="relative mx-auto max-w-6xl px-5 sm:px-10">
+        <div data-flip="left" className="section-page relative mx-auto max-w-6xl px-5 sm:px-10">
           <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 04 — Journey</p>
           <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">The road so far</h2>
           <div className="mt-12 space-y-5">
@@ -644,7 +688,7 @@ export default function Home() {
       </section>
 
       {/* CERTIFICATES */}
-      <section id="certificates" className="relative overflow-hidden py-24"><SectionBg color="#c4b5fd" secondary="#6d28d9" light={!desktop} /><div className="relative mx-auto max-w-6xl px-5 sm:px-10">
+      <section id="certificates" className="relative overflow-hidden py-24"><p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">CERTIFIED</p><SectionBg color="#c4b5fd" secondary="#6d28d9" light={!desktop} /><div data-flip="right" className="section-page relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 05 — Certificates &amp; Achievements · NSDA Level-3 ×3</p>
         <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">Certified, three times over</h2>
         <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -659,7 +703,7 @@ export default function Home() {
       </section>
 
       {/* STUDENTS */}
-      <section id="students" className="relative overflow-hidden py-24"><SectionBg color="#2dd4bf" secondary="#0f766e" light={!desktop} /><div className="relative mx-auto max-w-6xl px-5 sm:px-10">
+      <section id="students" className="relative overflow-hidden py-24"><p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">STUDENTS</p><SectionBg color="#2dd4bf" secondary="#0f766e" light={!desktop} /><div data-flip="left" className="section-page relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 06 — My students</p>
         <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">Learning by doing</h2>
         <div className="anim-img relative mt-10 h-[340px] overflow-hidden rounded-3xl sm:h-[420px]">
@@ -674,7 +718,7 @@ export default function Home() {
       </section>
 
       {/* CONTACT */}
-      <section id="contact" className="relative overflow-hidden py-24"><SectionBg color="#60a5fa" secondary="#1d4ed8" light={!desktop} /><div className="relative mx-auto max-w-6xl px-5 sm:px-10">
+      <section id="contact" className="relative overflow-hidden py-24"><p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">CONTACT</p><SectionBg color="#60a5fa" secondary="#1d4ed8" light={!desktop} /><div data-flip="right" className="section-page relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 07 — Contact</p>
         <h2 className="anim-heading font-display mt-4 text-5xl sm:text-7xl">LET&apos;S TALK</h2>
         <div className="mt-12 grid gap-10 md:grid-cols-2">
