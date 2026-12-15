@@ -5,13 +5,13 @@ import * as THREE from "three";
 /**
  * Light Three.js hero layer (Sahed 2026-12-16):
  * - star/particle depth field with mouse parallax (desktop)
- * - a slowly turning ring + orb near the photo (never over the face)
+ * - (ring/orb removed 2026-12-16: it crossed Sahed's face/eye)
  * - a golden depth ring at centre that grows with scroll, giving the
  *   Doctor-Strange portal real 3D depth behind the spark canvas
  * Performance (threejs-performance skill): one Points draw + two torus
  * draws, DPR capped (1.5 desktop / 1.25 mobile), no antialias, no
  * shadows, pauses offscreen / hidden tab, full dispose on unmount.
- * Mobile: fewer points, no mouse parallax, smaller ring.
+ * Mobile: fewer points, no mouse parallax.
  */
 export default function HeroThree({ mobile = false }: { mobile?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
@@ -56,20 +56,6 @@ export default function HeroThree({ mobile = false }: { mobile?: boolean }) {
     const stars = new THREE.Points(starGeo, starMat);
     scene.add(stars);
 
-    // --- ring + orb near the photo (upper-right, clear of the face) ---
-    const ringGroup = new THREE.Group();
-    const ringMat = new THREE.MeshBasicMaterial({ color: "#7dd3fc", transparent: true, opacity: 0.55 });
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.022, 8, 90), ringMat);
-    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.012, 8, 90),
-      new THREE.MeshBasicMaterial({ color: "#38bdf8", transparent: true, opacity: 0.3 }));
-    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 14),
-      new THREE.MeshBasicMaterial({ color: "#bae6fd", transparent: true, opacity: 0.95 }));
-    ringGroup.add(ring, ring2, orb);
-    ringGroup.position.set(mobile ? 2.7 : 9.2, mobile ? 6.4 : 4.7, -2);
-    ringGroup.scale.setScalar(mobile ? 0.38 : 0.72);
-    ringGroup.rotation.x = 1.15;
-    scene.add(ringGroup);
-
     // --- golden portal depth ring: grows/fades with scroll progress ---
     const portalMat = new THREE.MeshBasicMaterial({ color: "#fbbf24", transparent: true, opacity: 0, depthWrite: false });
     const portal = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.05, 8, 110), portalMat);
@@ -109,9 +95,6 @@ export default function HeroThree({ mobile = false }: { mobile?: boolean }) {
       camera.lookAt(0, 0, -4);
       stars.rotation.z = t * 0.008;
       stars.position.y = Math.sin(t * 0.12) * 0.18;
-      ringGroup.rotation.z = t * 0.35;
-      ring.rotation.y = Math.sin(t * 0.5) * 0.35;
-      orb.position.set(Math.cos(t * 0.9) * 1.55, Math.sin(t * 0.9) * 1.55, 0);
       // portal depth follows the pinned hero scroll (pin = 175% / 120%)
       const pin = window.innerHeight * (mobile ? 1.2 : 1.75);
       const p = Math.min(1, Math.max(0, window.scrollY / pin));
