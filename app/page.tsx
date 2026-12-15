@@ -6,13 +6,9 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 
-const GhostFibers = dynamic(() => import("@/components/reactbits/GhostFibers"), { ssr: false });
 const FlexCarousel = dynamic(() => import("@/components/reactbits/FlexCarousel"), { ssr: false });
 const HoloCard = dynamic(() => import("@/components/reactbits/HoloCard"), { ssr: false });
-const CrystalizedBall = dynamic(() => import("@/components/reactbits/CrystalizedBall"), { ssr: false });
 const DitherVeil = dynamic(() => import("@/components/reactbits/DitherVeil"), { ssr: false });
-const SplashCursor = dynamic(() => import("@/components/reactbits/SplashCursor"), { ssr: false });
-const HeroThree = dynamic(() => import("@/components/HeroThree"), { ssr: false });
 
 const WA = "https://wa.me/8801521404818";
 const courses: [string, string, string, string[]][] = [
@@ -33,29 +29,12 @@ const certs = [
   ["/images/certificates/programming-hero-web-development.jpg", "Programming Hero — Complete Web Development"],
   ["/images/certificates/dyd-freelancing-training.jpg", "DYD — Freelancing Training Course"],
 ];
-// React Bits section backgrounds (replacing planet gates): GhostFibers
-// dot-fiber waves in a different tint per section, desktop only, pauses offscreen.
-function SectionBg({ color, secondary, light = false }: { color: string; secondary: string; light?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const el = ref.current; if (!el) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: "600px" });
-    io.observe(el); return () => io.disconnect();
-  }, []);
-  if (light) {
-    // Mobile tier: alive but paint-cheap — tinted gradient + dot field that
-    // drifts via transform only (see .section-bg-light), no WebGL, no blur.
-    return (
-      <div ref={ref} aria-hidden="true" className="section-bg-light pointer-events-none absolute inset-0 opacity-50"
-        style={{ background: `radial-gradient(560px 380px at 82% 12%, ${color}33, transparent 62%), radial-gradient(480px 420px at 8% 88%, ${secondary}2e, transparent 62%)` }} />
-    );
-  }
+// Section background: CSS parallax glow + drifting dot field only.
+// No WebGL backgrounds (removed in KPR-style redesign), mobile-light.
+function SectionBg({ color, secondary }: { color: string; secondary: string; light?: boolean }) {
   return (
-    <div ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-40">
-      {near && <GhostFibers glowColor={color} layers={3} threads={30} fiberStyle="dots" hoverEffect="focus"
-        mouseInteraction lineColor="#e8f4ff" secondaryColor={secondary} />}
-    </div>
+    <div aria-hidden="true" className="section-bg-light pointer-events-none absolute inset-0 opacity-50"
+      style={{ background: `radial-gradient(560px 380px at 82% 12%, ${color}33, transparent 62%), radial-gradient(480px 420px at 8% 88%, ${secondary}2e, transparent 62%)` }} />
   );
 }
 
@@ -65,85 +44,6 @@ const training = [
   { src: "/images/training/class-aisle.jpg", alt: "Sahed with students", title: "With my students" },
 ];
 
-
-// Doctor-Strange-style spark portal, recreated originally on canvas:
-// dense short golden sparks flying tangentially around a glowing ring,
-// like Sahed's reference GIF (the GIF asset itself is not used).
-function SparkPortal() {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current; if (!canvas) return;
-    const ctx = canvas.getContext("2d"); if (!ctx) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const mobile = !window.matchMedia("(min-width: 768px) and (pointer: fine)").matches;
-    const N = mobile ? 170 : 340;
-    const sparks = Array.from({ length: N }, () => ({
-      a: Math.random() * Math.PI * 2,
-      r: 0.86 + Math.random() * 0.3,
-      len: 0.05 + Math.random() * 0.16,
-      sp: 0.012 + Math.random() * 0.03,
-      w: 0.8 + Math.random() * 1.8,
-      hue: 38 + Math.random() * 14,
-      drift: (Math.random() - 0.5) * 0.003,
-    }));
-    let raf = 0, rot = 0, visible = false, frame = 0;
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.75);
-      const size = canvas.clientWidth;
-      canvas.width = size * dpr; canvas.height = size * dpr;
-    };
-    resize(); window.addEventListener("resize", resize);
-    const draw = () => {
-      // Cheap gate first (scroll position), computed-style only every
-      // 8th frame: this loop runs from first load, before the portal
-      // is anywhere near visible, and must not tax the hero frames.
-      if (!reduced && (window.scrollY < window.innerHeight * 0.12 ||
-          (++frame % 8 !== 0 && parseFloat(getComputedStyle(canvas.parentElement!).opacity) < 0.02))) {
-        raf = requestAnimationFrame(draw); return;
-      }
-      const W = canvas.width, C = W / 2, R = W * 0.36;
-      ctx.clearRect(0, 0, W, W);
-      // warm halo
-      const halo = ctx.createRadialGradient(C, C, R * 0.55, C, C, R * 1.45);
-      halo.addColorStop(0, "rgba(0,0,0,0)");
-      halo.addColorStop(0.72, "rgba(255,170,20,0.20)");
-      halo.addColorStop(0.86, "rgba(255,190,40,0.34)");
-      halo.addColorStop(1, "rgba(255,140,0,0)");
-      ctx.fillStyle = halo; ctx.fillRect(0, 0, W, W);
-      // bright core ring
-      ctx.beginPath(); ctx.arc(C, C, R, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(255,214,90,0.95)"; ctx.lineWidth = W * 0.012;
-      ctx.shadowColor = "rgba(255,170,20,0.9)"; ctx.shadowBlur = W * 0.045; ctx.stroke();
-      ctx.beginPath(); ctx.arc(C, C, R * 0.965, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(255,240,190,0.8)"; ctx.lineWidth = W * 0.005; ctx.stroke();
-      ctx.shadowBlur = 0;
-      // tangential sparks
-      ctx.lineCap = "round";
-      for (const s of sparks) {
-        s.a += s.sp; s.r += s.drift;
-        if (s.r > 1.22 || s.r < 0.8) s.drift *= -1;
-        const a = s.a + rot;
-        const r1 = R * s.r, r2 = R * (s.r + (Math.random() - 0.5) * 0.05);
-        const x1 = C + Math.cos(a) * r1, y1 = C + Math.sin(a) * r1;
-        const x2 = C + Math.cos(a + s.len) * r2, y2 = C + Math.sin(a + s.len) * r2;
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
-        ctx.strokeStyle = `hsla(${s.hue},100%,${58 + Math.random() * 22}%,${0.45 + Math.random() * 0.55})`;
-        ctx.lineWidth = s.w * (W / 520); ctx.stroke();
-      }
-      rot += 0.004;
-      if (visible && !reduced) raf = requestAnimationFrame(draw);
-    };
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      cancelAnimationFrame(raf);
-      if (visible) draw();
-    }, { threshold: 0.02 });
-    io.observe(canvas);
-    if (reduced) draw();
-    return () => { io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
-  }, []);
-  return <canvas ref={ref} aria-hidden="true" className="h-full w-full" />;
-}
 
 export default function Home() {
   const root = useRef<HTMLDivElement>(null);
@@ -155,19 +55,6 @@ export default function Home() {
   const [sent, setSent] = useState(false);
   const [top, setTop] = useState(false);
   const [certFlip, setCertFlip] = useState<number | null>(null);
-  // Heavy WebGL (Three stars + SplashCursor) mounts only after the hero
-  // has painted and the browser is idle, so first reload stays fluent
-  // instead of compiling three WebGL programs in the first frames.
-  const [fxReady, setFxReady] = useState(false);
-  useEffect(() => {
-    const w = window as unknown as { requestIdleCallback?: (cb: () => void, o?: object) => number; cancelIdleCallback?: (id: number) => void };
-    let t = 0; let idle = 0;
-    t = window.setTimeout(() => {
-      if (w.requestIdleCallback) idle = w.requestIdleCallback(() => setFxReady(true), { timeout: 1800 });
-      else setFxReady(true);
-    }, 700);
-    return () => { clearTimeout(t); if (idle && w.cancelIdleCallback) w.cancelIdleCallback(idle); };
-  }, []);
   // Menu: Escape closes, body scroll locked while open
   useEffect(() => {
     if (!menu) return;
@@ -289,135 +176,42 @@ export default function Home() {
       const { isDesktop, reduceMotion } = mmCtx.conditions as { isDesktop: boolean; isMobile: boolean; reduceMotion: boolean };
       if (reduceMotion) {
         // Static tier: everything visible, no pin, no portal, no reveals.
-        gsap.set(".work-cube,.journey-step,.tilt-card,.reveal,.anim-heading,.anim-card,.anim-row,.anim-img,.anim-cert,.anim-fade,.anim-course,.courses-page,.page-edge,.section-page,.anim-parallax-img", { clearProps: "all", opacity: 1 });
-        gsap.set(".spark-portal,.aperture", { opacity: 0 });
+        gsap.set(".journey-step,.tilt-card,.reveal,.anim-heading,.anim-card,.anim-row,.anim-img,.anim-cert,.anim-fade,.anim-course,.courses-page,.page-edge,.section-page,.anim-parallax-img", { clearProps: "all", opacity: 1 });
         return;
       }
       const mob = !isDesktop;
       // Hero entrance: calm stagger on load (name container opacity only,
       // so spring-letter physics and scroll shift stay untouched)
       gsap.fromTo(".hero-eyebrow", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", delay: 0.05 });
-      gsap.fromTo(".hero-name", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.out", delay: 0.15 });
+      // Name never fades in from opacity 0 (Sahed: name must not disappear).
       gsap.fromTo(".hero-content .hero-sub", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", delay: 0.35 });
       gsap.fromTo(".hero-cta", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", delay: 0.5 });
-      // Scroll (Sahed 2026-12-15): the whole SAHED name shifts left
-      // together -- D is NOT held/pinned or morphed. From the middle a
-      // Doctor-Strange spark portal starts small, spinning as it grows,
-      // and About emerges from inside it before it fully opens.
-      // Sahed 2026-12-15/16: scrolling DOWN shows portal + "practically"
-      // aperture; scrolling back UP, at the marquee ribbon point the hero
-      // must come directly — ring and practically text hidden, no empty
-      // aperture strip above the marquee, no jerk. The old trigger fired
-      // 350px after the pin ended, by which time the aperture strip above
-      // the marquee was already on screen, and the immediate jump fought
-      // Lenis/momentum. Now: trigger the moment upward scroll reaches the
-      // marquee's document position, hide portal+aperture, and glide
-      // smoothly to the top while the scrub reverses the hero back in.
-      let portalSkipping = false;
-      let portalArmed = false; // true once scrolled well past the marquee
-      let pinEnd = window.innerHeight * (mob ? 1.2 : 1.75);
-      let marqueeTop = pinEnd + window.innerHeight;
-      let skipRaf = 0;
-      const measurePortal = () => {
-        const m = document.querySelector<HTMLElement>(".marquee");
-        if (m) marqueeTop = m.getBoundingClientRect().top + window.scrollY;
-      };
-      const finishSkip = () => {
-        window.setTimeout(() => {
-          document.body.classList.remove("portal-skip");
-          portalSkipping = false;
-        }, 300);
-      };
-      const cancelSkip = () => {
-        if (!portalSkipping) return;
-        cancelAnimationFrame(skipRaf);
-        document.body.classList.remove("portal-skip");
-        portalSkipping = false;
-      };
-      const skipToHero = () => {
-        if (portalSkipping) return;
-        portalSkipping = true;
-        portalArmed = false;
-        document.body.classList.add("portal-skip");
-        if (lenis) {
-          lenis.scrollTo(0, { duration: 0.7, lock: true, onComplete: finishSkip });
-        } else {
-          const from = window.scrollY, t0 = performance.now(), dur = 600;
-          const step = (t: number) => {
-            const k = Math.min(1, (t - t0) / dur);
-            const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-            window.scrollTo(0, from * (1 - e));
-            if (k < 1 && portalSkipping) skipRaf = requestAnimationFrame(step);
-            else if (portalSkipping) finishSkip();
-          };
-          skipRaf = requestAnimationFrame(step);
-        }
-      };
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: ".hero", start: "top top", end: mob ? "+=120%" : "+=175%", pin: true, scrub: mob ? 0.5 : 0.85, anticipatePin: 1, invalidateOnRefresh: true,
-          onRefresh: (self) => { pinEnd = self.end; measurePortal(); },
-          // Backup: upward scroll already inside the pin zone still skips.
-          onUpdate: (self) => {
-            if (!portalSkipping && portalArmed && self.direction === -1 &&
-                self.progress < 0.995 && self.progress > 0.001) skipToHero();
-          },
-        },
-      });
-      // fromTo with explicit start values (immediateRender off so the load
-      // entrance still plays): plain .to() captured opacity 0 from the
-      // entrance tween, so hero text/buttons never came back after the
-      // up-scroll skip reversed the timeline.
-      tl.fromTo(".hero-photo",
-          mob ? { opacity: 1, scale: 1 } : { opacity: 1, scale: 1, filter: "blur(0px)" },
-          mob ? { opacity: 0.08, scale: 1.04, duration: 1.1, ease: "none", immediateRender: false }
-              : { opacity: 0.1, scale: 1.05, filter: "blur(6px)", duration: 1.1, ease: "none", immediateRender: false }, 0)
-        .fromTo(".hero-sub", { opacity: 1, y: 0 }, { opacity: 0, y: -30, duration: 0.55, ease: "none", immediateRender: false }, 0)
-        .fromTo(".hero-cta", { opacity: 1, y: 0 }, { opacity: 0, y: 30, duration: 0.55, ease: "none", immediateRender: false }, 0)
-        .fromTo(".hero-name", { x: 0, opacity: 1, rotate: 0 },
-          { x: () => -window.innerWidth * 0.42, opacity: 0.12, rotate: -3, duration: 1.5, ease: "power1.inOut", immediateRender: false }, 0.1)
-        .fromTo(".spark-portal", { xPercent: -50, yPercent: -50, scale: 0.04, rotation: -240, opacity: 0 },
-          { scale: 1, rotation: 120, opacity: 1, duration: 1.15, ease: "sine.inOut" }, 0.45)
-        // About visible inside the portal while it is still opening
-        .fromTo(".aperture",
-          mob ? { opacity: 0 } : { clipPath: "circle(0% at 50% 50%)", opacity: 1 },
-          mob ? { opacity: 1, duration: 0.7, ease: "sine.inOut" } : { clipPath: "circle(17% at 50% 50%)", duration: 0.7, ease: "sine.inOut" }, 1.0)
-        .fromTo(".aperture-inner", { scale: 0.9, opacity: 0.35 }, { scale: 0.97, opacity: 0.9, duration: 0.7, ease: "sine.inOut" }, 1.0)
-        .to(".spark-portal", { scale: 3.4, rotation: 330, opacity: 0.95, duration: 1.0, ease: "sine.inOut" }, 1.6)
-        .to(".aperture", mob ? { opacity: 1, duration: 1.0, ease: "sine.inOut" } : { clipPath: "circle(115% at 50% 50%)", duration: 1.0, ease: "sine.inOut" }, 1.6)
-        .to(".aperture-inner", { scale: 1, opacity: 1, duration: 1.0, ease: "sine.inOut" }, 1.6)
-        .to(".spark-portal", { opacity: 0, duration: 0.35, ease: "none" }, 2.35);
-      // Intercept upward scroll AT the marquee ribbon: the instant the
-      // marquee would reveal the aperture ("practically" + empty space)
-      // above it, glide straight to the hero with ring/aperture hidden.
-      measurePortal();
-      let lastY = window.scrollY;
-      const onUpScroll = () => {
-        const y = window.scrollY;
-        if (y > marqueeTop + 120) portalArmed = true;
-        if (!portalSkipping && portalArmed && y < lastY && y <= marqueeTop + 4) skipToHero();
-        lastY = y;
-      };
-      window.addEventListener("scroll", onUpScroll, { passive: true });
-      // User reversing back down mid-glide cancels the skip, so the
-      // down-scroll portal experience replays normally.
-      const onWheel = (e: WheelEvent) => { if (portalSkipping && e.deltaY > 0) cancelSkip(); };
-      let touchStartY = 0;
-      const onTouchStart = (e: TouchEvent) => { touchStartY = e.touches[0]?.clientY ?? 0; };
-      const onTouchMove = (e: TouchEvent) => {
-        const cy = e.touches[0]?.clientY ?? 0;
-        if (portalSkipping && touchStartY - cy > 24) cancelSkip(); // finger up = scroll down
-      };
-      window.addEventListener("wheel", onWheel, { passive: true });
-      window.addEventListener("touchstart", onTouchStart, { passive: true });
-      window.addEventListener("touchmove", onTouchMove, { passive: true });
-      springCleanups.push(() => {
-        window.removeEventListener("scroll", onUpScroll);
-        window.removeEventListener("wheel", onWheel);
-        window.removeEventListener("touchstart", onTouchStart);
-        window.removeEventListener("touchmove", onTouchMove);
-        cancelAnimationFrame(skipRaf);
-      });
+      // KPR-style system (reverse-engineered, original): hero is a
+      // mission-file opening card. No pin, no portal: parallax layers
+      // drift at different speeds as the card scrolls away, then each
+      // section flips in like the next file card. Lenis desktop, native
+      // mobile, transform/opacity only.
+      const heroST = { trigger: ".hero", start: "top top", end: "bottom top", scrub: mob ? 0.4 : 0.7 };
+      gsap.fromTo(".hero-layer-back", { yPercent: 0 }, { yPercent: mob ? 6 : 14, ease: "none", scrollTrigger: heroST });
+      gsap.fromTo(".trainer-backdrop", { x: 0 }, { x: mob ? 0 : 60, ease: "none", scrollTrigger: heroST });
+      gsap.fromTo(".hero-photo", { yPercent: 0, scale: 1 }, { yPercent: mob ? 3 : 8, scale: 1.04, ease: "none", scrollTrigger: heroST });
+      gsap.fromTo(".hero-content", { y: 0, opacity: 1 }, { y: mob ? -30 : -80, opacity: 0.15, ease: "none", scrollTrigger: heroST });
+      gsap.fromTo(".hero-hud", { opacity: 1 }, { opacity: 0, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "35% top", scrub: true } });
+      // Mouse parallax depth (desktop pointer only, damped quickTo)
+      if (!mob) {
+        const layers = gsap.utils.toArray<HTMLElement>("[data-depth]").map((el) => ({
+          d: parseFloat(el.dataset.depth || "0"),
+          x: gsap.quickTo(el, "x", { duration: 0.9, ease: "power3.out" }),
+          y: gsap.quickTo(el, "y", { duration: 0.9, ease: "power3.out" }),
+        }));
+        const heroEl = document.querySelector<HTMLElement>(".hero");
+        const onHeroMove = (e: PointerEvent) => {
+          const nx = e.clientX / window.innerWidth - 0.5, ny = e.clientY / window.innerHeight - 0.5;
+          layers.forEach((l) => { l.x(nx * l.d); l.y(ny * l.d * 0.6); });
+        };
+        heroEl?.addEventListener("pointermove", onHeroMove, { passive: true });
+        springCleanups.push(() => heroEl?.removeEventListener("pointermove", onHeroMove));
+      }
       // --- Section transition system: each section enters its own way ---
       const D = mob ? 0.55 : 1; // mobile: shorter travel, same life
       // Headings: rise + slight skew settle, word-feel without splitting DOM
@@ -511,10 +305,6 @@ export default function Home() {
         el.addEventListener("pointermove", move); el.addEventListener("pointerleave", leave);
         springCleanups.push(() => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); });
       });
-      // Work cube: image block rotates in 3D as it crosses viewport
-      gsap.fromTo(".work-cube", { rotationY: mob?-10:-24, rotationX: mob?4:8, transformPerspective: 1100 },
-        { rotationY: mob?10:24, rotationX: mob?-4:-8, ease: "none",
-          scrollTrigger: { trigger: "#work", start: "top 85%", end: "bottom 30%", scrub: 0.7 } });
       // Journey road: progress line fills, steps drift past alternately
       gsap.fromTo(".journey-progress", { scaleY: 0 }, { scaleY: 1, transformOrigin: "top", ease: "none",
         scrollTrigger: { trigger: ".journey-steps", start: "top 75%", end: "bottom 45%", scrub: 0.5 } });
@@ -551,7 +341,7 @@ export default function Home() {
 
   return (
     <div ref={root} className="relative">
-      {desktop && webgl && fxReady && <SplashCursor colors={["#3b82f6"]} rainbow={false} intensity={0.32} size={0.42} force={0.55} swirl={1.4} trail={0.55} momentum={0.7} shading={0.35} glow={0.07} quality="medium" zIndex={90} style={{}} />}
+      
       {/* HUD */}
       <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-3 sm:px-8">
         <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="logo-btn glass flex items-center gap-2 rounded-full py-1 pl-1 pr-4">
@@ -576,6 +366,15 @@ export default function Home() {
 
       {/* HERO */}
       <section className="hero relative h-[100svh] overflow-hidden">
+        <div aria-hidden="true" data-depth="14" className="hero-layer-back pointer-events-none absolute inset-0 z-0">
+          <div className="hero-grid absolute inset-0" />
+          <div className="absolute -left-32 top-[16%] h-96 w-96 rounded-full bg-sky-500/15 blur-3xl" />
+          <div className="absolute bottom-[8%] right-[22%] h-72 w-72 rounded-full bg-blue-700/20 blur-3xl" />
+        </div>
+        <div aria-hidden="true" className="hero-hud pointer-events-none absolute inset-x-4 top-[4.5rem] z-[8] hidden items-center justify-between font-mono text-[10px] uppercase tracking-[0.35em] text-sky-200/55 sm:flex sm:inset-x-8 lg:inset-x-12">
+          <span>■ File 000 — Hero</span><span className="hidden md:block">24.84° N · 89.37° E — Bogura</span><span className="text-sky-300">● Open</span>
+        </div>
+        <div aria-hidden="true" className="hero-hud pointer-events-none absolute bottom-5 left-4 z-[8] hidden font-mono text-[10px] uppercase tracking-[0.35em] text-sky-200/45 lg:block lg:left-12">Mission — teach · build · launch</div>
         <div className="hero-photo absolute inset-0">
           <div className="hero-stars absolute inset-0 bg-[radial-gradient(1100px_600px_at_18%_20%,rgba(56,189,248,.16),transparent_60%),radial-gradient(900px_700px_at_85%_85%,rgba(37,99,235,.18),transparent_60%),linear-gradient(180deg,#0a1420,#070b12)]" />
           <div className="absolute bottom-[-9%] right-[-6%] top-[-4%] hidden w-[68%] sm:block">
@@ -587,12 +386,12 @@ export default function Home() {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070b12] via-[#070b12]/40 to-transparent sm:via-[#070b12]/25" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070b12] via-transparent to-[#070b12]/35" />
         </div>
-        {tier !== "reduced" && fxReady && <div aria-hidden="true" className="fx-fade-in pointer-events-none absolute inset-0 z-[3]"><HeroThree mobile={!desktop} /></div>}
+        
         <p className="absolute left-5 top-24 z-10 hidden font-mono text-[11px] uppercase tracking-[0.35em] text-sky-200/50 lg:block">Sahed — Trainer</p>
-        <div aria-hidden="true" className="badge-spin pointer-events-none absolute bottom-[9%] left-[41%] z-[4] hidden h-28 w-28 text-sky-200/60 lg:block"><svg viewBox="0 0 120 120" className="h-full w-full"><defs><path id="circ" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text fill="currentColor" fontSize="10.5" letterSpacing="2.5"><textPath href="#circ">TEACH • BUILD • LEARN • TEACH • BUILD • LEARN • </textPath></text></svg><span className="absolute inset-0 grid place-items-center text-lg">↓</span></div>
+        <div aria-hidden="true" data-depth="30" className="badge-spin pointer-events-none absolute bottom-[9%] left-[41%] z-[4] hidden h-28 w-28 text-sky-200/60 lg:block"><svg viewBox="0 0 120 120" className="h-full w-full"><defs><path id="circ" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text fill="currentColor" fontSize="10.5" letterSpacing="2.5"><textPath href="#circ">TEACH • BUILD • LEARN • TEACH • BUILD • LEARN • </textPath></text></svg><span className="absolute inset-0 grid place-items-center text-lg">↓</span></div>
         <span aria-hidden="true" className="sparkle-dot absolute right-[38%] top-[18%] z-[4] hidden text-sky-200/70 lg:block">✦</span><span aria-hidden="true" className="sparkle-dot absolute right-[8%] top-[28%] z-[4] hidden text-sky-200/50 lg:block" style={{animationDelay:".7s"}}>✦</span>
         <p className="hero-eyebrow hero-sub absolute left-4 top-[19%] z-10 font-grotesk text-[11px] uppercase leading-loose tracking-[0.45em] text-sky-300 sm:left-8 sm:top-[20%] sm:text-sm lg:left-12">Md Golam Rosul Khan<br />Bogura, Bangladesh</p>
-        <p aria-hidden="true" style={{ writingMode: "vertical-rl" }} className="trainer-backdrop font-display pointer-events-none absolute right-2 top-1/2 z-[1] hidden -translate-y-1/2 whitespace-nowrap text-[10.5vh] leading-none tracking-[0.04em] text-sky-200/[0.09] md:block">TRAINER</p>
+        <p aria-hidden="true" style={{ writingMode: "vertical-rl" }} data-depth="-22" className="trainer-backdrop font-display pointer-events-none absolute right-2 top-1/2 z-[1] hidden -translate-y-1/2 whitespace-nowrap text-[10.5vh] leading-none tracking-[0.04em] text-sky-200/[0.09] md:block">TRAINER</p>
         <div className="hero-content pointer-events-none relative z-10 flex h-full w-full flex-col justify-center px-4 sm:px-8 lg:px-12">
           <h1 className="hero-name font-display pointer-events-auto w-fit origin-left leading-[0.92]" aria-label="SAHED">
             <span className="letter-sahe inline-block"><span className="spring-letter inline-block">S</span></span><span className="letter-sahe inline-block"><span className="spring-letter inline-block">A</span></span>
@@ -608,13 +407,6 @@ export default function Home() {
             <a href={WA} target="_blank" rel="noreferrer" className="glass rounded-full px-5 py-3.5 font-grotesk sm:px-7">Message on WhatsApp</a>
           </div>
         </div>
-        <div aria-hidden="true" className="spark-portal pointer-events-none absolute left-1/2 top-1/2 z-[6] aspect-square w-[min(78vmin,620px)] opacity-0"><SparkPortal /></div>
-        <div className="aperture pointer-events-none absolute inset-0 z-[5] overflow-hidden bg-[radial-gradient(900px_600px_at_50%_40%,rgba(56,189,248,.18),transparent_60%),linear-gradient(180deg,#0a1420,#070b12)] opacity-0" style={{ clipPath: "circle(0% at 50% 50%)" }}>
-          <div className="aperture-inner flex h-full flex-col items-center justify-center px-6 text-center">
-            <p className="font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 01 — About</p>
-            <p className="mt-4 max-w-3xl text-4xl font-bold leading-tight sm:text-6xl">I teach people to <span className="font-serif-i text-sky-300">build</span> with computers — patiently, practically.</p>
-          </div>
-        </div>
         <p className="scroll-cue absolute bottom-4 left-5 z-10 font-grotesk text-[11px] tracking-[0.4em] text-sky-200/60 sm:left-auto sm:right-6">SCROLL ↓</p>
       </section>
 
@@ -625,7 +417,7 @@ export default function Home() {
       <section id="about" className="relative overflow-hidden py-20 sm:py-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(800px_500px_at_85%_20%,rgba(56,189,248,.12),transparent_60%)]" />
         <p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">ABOUT</p>
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-10">
+        <div data-flip="left" className="section-page relative mx-auto max-w-7xl px-5 sm:px-10">
           <div className="reveal flex items-center justify-between border-b border-sky-200/15 pb-3 font-mono text-[11px] uppercase tracking-[0.3em] text-sky-200/60">
             <span>■ File 001 — About</span><span className="text-sky-300">● Logged</span>
           </div>
@@ -701,7 +493,7 @@ export default function Home() {
         <div className="courses-page relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 02 — What I teach</p>
         <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">Courses</h2>
-        <div className="course-fan mt-10 space-y-4">
+        <div className="mt-10 space-y-4">
           {courses.map(([n, title, desc, tags]) => (
             <div key={n} className="anim-course glass grid gap-3 rounded-3xl p-6 transition-transform duration-300 hover:-translate-y-1 sm:p-8 md:grid-cols-[90px_1fr_1.2fr] md:items-center">
               <span className="outline-text font-display text-5xl">{n}</span>
@@ -720,9 +512,8 @@ export default function Home() {
         <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">Bogura Helpline</h2>
         <div className="mt-10 grid items-center gap-10 md:grid-cols-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <div className="work-cube relative">
+          <div className="relative">
             <img src="/images/work/bogura-helpline-home.jpg" alt="Bogura Helpline website" className="anim-img anim-parallax-img w-full rounded-3xl border border-sky-200/15 shadow-[0_30px_80px_rgba(56,189,248,.25)]" />
-            <span aria-hidden="true" className="work-cube-side" />
           </div>
           <div className="reveal space-y-4 text-sky-100/85">
             <p>33 digital services for local people — job applications, land services, admissions and more — at <a className="text-sky-300 underline" href="https://bogurahelpline.cv" target="_blank" rel="noreferrer">bogurahelpline.cv</a>.</p>
@@ -734,9 +525,7 @@ export default function Home() {
 
       {/* JOURNEY */}
       <section id="journey" className="relative overflow-hidden py-24"><p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">JOURNEY</p>
-        {desktop && webgl
-          ? <div className="absolute inset-0 opacity-50"><GhostFibers glowColor="#38bdf8" layers={3} threads={56} fiberStyle="dots" hoverEffect="focus" mouseInteraction lineColor="#bfe6ff" secondaryColor="#2563eb" /></div>
-          : <SectionBg color="#38bdf8" secondary="#2563eb" light />}
+        <SectionBg color="#38bdf8" secondary="#2563eb" light />
         <div data-flip="left" className="section-page relative mx-auto max-w-6xl px-5 sm:px-10">
           <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 04 — Journey</p>
           <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">The road so far</h2>
@@ -762,7 +551,7 @@ export default function Home() {
               <button type="button" aria-label={`Flip certificate: ${label}`} aria-pressed={certFlip===i}
                 onClick={() => setCertFlip(certFlip===i ? null : i)} className="cert-flip block w-full text-left">
                 <span className={`cert-flip-inner ${certFlip===i ? "is-flipped" : ""}`}>
-                  <span className="cert-face cert-front"><HoloCard image={src} alt={label} preset="bursts" intensity={0.7} edgeSparkle={0.6} glare={0.4} tiltMax={12} radius={16} width={340} idle={desktop} /></span>
+                  <span className="cert-face cert-front">{webgl ? <HoloCard image={src} alt={label} preset="bursts" intensity={0.7} edgeSparkle={0.6} glare={0.4} tiltMax={12} radius={16} width={340} idle={desktop} /> : <img src={src} alt={label} className="w-full rounded-2xl" />}</span>
                   <span className="cert-face cert-back glass">
                     <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-sky-300">Certificate</span>
                     <span className="mt-3 block text-xl font-bold leading-snug">{label}</span>
@@ -781,18 +570,14 @@ export default function Home() {
       <section id="students" className="relative overflow-hidden py-24"><p aria-hidden="true" className="anim-parallax outline-text font-display pointer-events-none absolute -top-2 right-4 select-none text-[13vw] leading-none opacity-[0.07] lg:text-[9rem]">STUDENTS</p><SectionBg color="#2dd4bf" secondary="#0f766e" light={!desktop || !webgl} /><div data-flip="left" className="section-page relative mx-auto max-w-6xl px-5 sm:px-10">
         <p className="anim-eyebrow font-grotesk text-xs uppercase tracking-[0.35em] text-sky-300">■ 06 — My students</p>
         <h2 className="anim-heading mt-4 text-4xl font-bold sm:text-6xl">Learning by doing</h2>
-        <div className="round-carousel-wrap anim-img relative mt-10">
-          <div className="round-carousel" aria-label="Training photos rotating carousel">
-            {training.map((t, i) => (
-              <figure key={t.src} className="round-panel" style={{ transform: `rotateY(${i * 120}deg) translateZ(var(--carousel-r))` }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={t.src} alt={t.alt} className="h-full w-full rounded-3xl object-cover" />
-                <figcaption className="glass absolute bottom-3 left-3 rounded-full px-4 py-1.5 text-xs">{t.title}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-        <p className="mt-4 text-center text-sm text-sky-100/60">Real class moments — the ring pauses when you hover or touch it.</p>
+        <div className="anim-img relative mt-10">{webgl ? <FlexCarousel items={training} /> : (
+          <div className="grid gap-3 sm:grid-cols-3">{training.map((t) => (
+            <figure key={t.src} className="relative overflow-hidden rounded-3xl border border-sky-200/15">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={t.src} alt={t.alt} className="h-56 w-full object-cover" />
+              <figcaption className="glass absolute bottom-3 left-3 rounded-full px-4 py-1.5 text-xs">{t.title}</figcaption>
+            </figure>))}</div>)}</div>
+        <p className="mt-4 text-center text-sm text-sky-100/60">Real class moments from Bogura.</p>
       </div>
       </section>
 
@@ -827,24 +612,13 @@ export default function Home() {
       </section>
 
       <footer className="hairline overflow-hidden border-t px-5 py-14 text-center sm:px-10">
-        {/* CrystalizedBall with Sahed's photo inside — face stays clear,
+        {/* Footer orb: Sahed photo inside — face stays clear,
             no letter/text over eyes or nose; caption sits below the orb. */}
         <div className="orb-wrap reveal relative mx-auto h-72 w-72 sm:h-80 sm:w-80">
-          <span aria-hidden="true" className="orb-ring orb-ring-a" /><span aria-hidden="true" className="orb-ring orb-ring-b" />
           <div className="relative h-full w-full overflow-hidden rounded-full border border-sky-200/35 shadow-[inset_0_0_70px_rgba(191,230,255,.28),0_0_55px_rgba(59,130,246,.35)] sm:h-80 sm:w-80">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/sahed-bust.png" alt="Md Golam Rosul Khan"
             className="absolute bottom-[4%] left-1/2 h-[86%] w-auto -translate-x-1/2 object-contain drop-shadow-[0_0_45px_rgba(125,211,252,.45)] [mask-image:linear-gradient(to_bottom,black_82%,transparent)]" />
-          {desktop && webgl ? (
-            <div className="absolute inset-0 opacity-55">
-              <CrystalizedBall preset="frost" color="#BFE6FF" size={0.92} crackle={0.18} fill={0.15}
-                interactive hoverStrength={0.6} strands={3} flares={0.2} glow={0.55} sparks={0.15}
-                particleCount={7000} motion="fall" particleShape="round" depth={0.7} sway={0.35}
-                twinkle={0.35} haze={0} dustSpeed={0.6} intro />
-            </div>
-          ) : (
-            <div aria-hidden="true" className="pointer-events-none absolute inset-[6%] rounded-full border border-sky-200/40 shadow-[inset_0_0_60px_rgba(191,230,255,.25),0_0_50px_rgba(125,211,252,.25)]" />
-          )}
           </div>
         </div>
         <p className="font-display mt-8 text-3xl sm:text-5xl">Learn it. Build it. Launch it.</p>

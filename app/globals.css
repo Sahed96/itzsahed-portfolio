@@ -119,3 +119,8 @@ body.portal-skip .spark-portal,body.portal-skip .aperture{opacity:0 !important;v
 @keyframes orb-ring-a{from{transform:rotateX(72deg) rotateZ(0)}to{transform:rotateX(72deg) rotateZ(360deg)}}
 @keyframes orb-ring-b{from{transform:rotateX(64deg) rotateY(18deg) rotateZ(360deg)}to{transform:rotateX(64deg) rotateY(18deg) rotateZ(0)}}
 @media(prefers-reduced-motion:reduce){.round-carousel,.orb-ring-a,.orb-ring-b{animation:none}.cert-flip-inner{transition:none}}
+
+/* KPR-style redesign: mission-file hero grid + parallax layers */
+.hero-grid{background-image:linear-gradient(rgba(125,211,252,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(125,211,252,.055) 1px,transparent 1px);background-size:72px 72px;mask-image:radial-gradient(900px 620px at 30% 40%,black,transparent 78%)}
+.hero-layer-back{will-change:transform}
+@media(max-width:639px){.hero-grid{background-size:48px 48px}}
