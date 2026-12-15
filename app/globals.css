@@ -124,3 +124,15 @@ body.portal-skip .spark-portal,body.portal-skip .aperture{opacity:0 !important;v
 .hero-grid{background-image:linear-gradient(rgba(125,211,252,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(125,211,252,.055) 1px,transparent 1px);background-size:72px 72px;mask-image:radial-gradient(900px 620px at 30% 40%,black,transparent 78%)}
 .hero-layer-back{will-change:transform}
 @media(max-width:639px){.hero-grid{background-size:48px 48px}}
+
+/* True KPR-style hero demo: separate world card, HUD frame, deep layers */
+.hero{perspective:1400px;background:radial-gradient(1000px 650px at 78% 38%,rgba(37,99,235,.28),transparent 62%),radial-gradient(800px 600px at 12% 85%,rgba(14,165,233,.16),transparent 60%),#05080f}
+.hero-world{transform-style:preserve-3d;will-change:transform,opacity}
+.hero-frame{border:1px solid rgba(125,211,252,.28);border-radius:28px;box-shadow:inset 0 0 0 1px rgba(191,230,255,.06),inset 0 0 90px rgba(37,99,235,.16),0 30px 90px rgba(0,0,0,.45)}
+.hero-corner{position:absolute;width:34px;height:34px;border-color:#7dd3fc;filter:drop-shadow(0 0 8px rgba(125,211,252,.8))}
+.hero-arch{border:1px solid rgba(125,211,252,.32);box-shadow:0 0 0 18px rgba(56,189,248,.035),0 0 0 42px rgba(56,189,248,.025),inset 0 0 90px rgba(56,189,248,.14)}
+.hero-arch-inner{border-style:dashed;border-color:rgba(191,230,255,.38)}
+.hero-floor{background-image:linear-gradient(rgba(125,211,252,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(125,211,252,.13) 1px,transparent 1px);background-size:54px 30px;transform:perspective(520px) rotateX(62deg);transform-origin:bottom;mask-image:linear-gradient(to top,black 25%,transparent 92%);opacity:.55}
+.hero-rail{position:absolute;writing-mode:vertical-rl;font-family:"Space Grotesk",sans-serif;font-size:10px;letter-spacing:.42em;color:rgba(186,230,253,.55)}
+@media(max-width:639px){.hero-frame{border-radius:20px}.hero-corner{width:22px;height:22px}}
+@media(prefers-reduced-motion:reduce){.hero-world{transform:none!important}}

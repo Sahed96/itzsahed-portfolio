@@ -182,6 +182,14 @@ export default function Home() {
       const mob = !isDesktop;
       // Hero entrance: calm stagger on load (name container opacity only,
       // so spring-letter physics and scroll shift stay untouched)
+      // True KPR-style hero demo: whole world card flips in, then
+      // tilts away on scroll while layers parallax at different speeds.
+      gsap.fromTo(".hero-world", { rotationY: mob ? -10 : -22, rotationX: mob ? 4 : 7, x: mob ? 36 : 120, scale: 0.94, opacity: 0.25, transformOrigin: "left center", transformPerspective: 1400 },
+        { rotationY: 0, rotationX: 0, x: 0, scale: 1, opacity: 1, duration: mob ? 1 : 1.35, ease: "power3.out" });
+      gsap.fromTo(".hero-name", { rotationY: mob ? -8 : -16, x: mob ? 24 : 70, transformOrigin: "left center", transformPerspective: 1200 },
+        { rotationY: 0, x: 0, duration: 1.15, delay: 0.18, ease: "power3.out" });
+      gsap.to(".hero-world", { rotationY: mob ? 5 : 11, rotationX: -4, scale: 0.96, opacity: 0.35, transformOrigin: "right center", transformPerspective: 1400, ease: "none",
+        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: mob ? 0.4 : 0.7 } });
       gsap.fromTo(".hero-eyebrow", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", delay: 0.05 });
       // Name never fades in from opacity 0 (Sahed: name must not disappear).
       gsap.fromTo(".hero-content .hero-sub", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", delay: 0.35 });
@@ -366,6 +374,22 @@ export default function Home() {
 
       {/* HERO */}
       <section className="hero relative h-[100svh] overflow-hidden">
+        <div aria-hidden="true" className="hero-world pointer-events-none absolute inset-2 z-[3] sm:inset-4 lg:inset-5">
+          <div className="hero-frame absolute inset-0" />
+          <span className="hero-corner left-0 top-0 border-l-2 border-t-2" /><span className="hero-corner right-0 top-0 border-r-2 border-t-2" />
+          <span className="hero-corner bottom-0 left-0 border-b-2 border-l-2" /><span className="hero-corner bottom-0 right-0 border-b-2 border-r-2" />
+          <div data-depth="10" className="hero-arch absolute right-[4%] top-[7%] hidden aspect-square w-[46vw] max-w-[720px] rounded-full sm:block" />
+          <div data-depth="18" className="hero-arch hero-arch-inner absolute right-[11%] top-[14%] hidden aspect-square w-[32vw] max-w-[500px] rounded-full sm:block" />
+          <p data-depth="-14" className="outline-text font-display absolute -left-3 bottom-[13%] select-none text-[22vw] leading-none opacity-[0.08] lg:text-[17rem]">000</p>
+          <div className="hero-floor absolute inset-x-0 bottom-0 h-[24%]" />
+          <p className="hero-rail left-3 top-1/2 hidden -translate-y-1/2 lg:block">FILE 000 — OPENING WORLD</p>
+          <p className="hero-rail right-3 top-1/2 hidden -translate-y-1/2 lg:block">BOGURA · 24.84°N 89.37°E</p>
+          <div className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 items-center gap-8 rounded-full border border-sky-200/20 bg-[#070b12]/80 px-7 py-2.5 font-mono text-[10px] uppercase tracking-[0.3em] text-sky-100/75 md:flex">
+            <span><b className="text-sky-300">200+</b> students</span><span className="h-3 w-px bg-sky-200/25" />
+            <span><b className="text-sky-300">3</b> subjects</span><span className="h-3 w-px bg-sky-200/25" />
+            <span><b className="text-sky-300">NSDA ×3</b> certified</span>
+          </div>
+        </div>
         <div aria-hidden="true" data-depth="14" className="hero-layer-back pointer-events-none absolute inset-0 z-0">
           <div className="hero-grid absolute inset-0" />
           <div className="absolute -left-32 top-[16%] h-96 w-96 rounded-full bg-sky-500/15 blur-3xl" />
