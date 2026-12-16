@@ -168,7 +168,7 @@ export default function Home(){
             :{trigger:maniEl,start:"top top",end:"+=115%",pin:true,scrub:.55,anticipatePin:1}});
           maniTl.fromTo(maniEl,{backgroundColor:"#0a0f24",color:"#f7f3ea"},{backgroundColor:"#1b2a6b",duration:.45,ease:"none"},0)
             .to(maniEl,{backgroundColor:"#f4ede1",duration:.55,ease:"none"},.45)
-            .to(maniEl,{color:"#0a0f24",duration:.3,ease:"none"},.62)
+            .to(maniEl,{color:"#0a0f24",duration:.22,ease:"none"},.44)
             .fromTo(".mani-line",{yPercent:112,opacity:0},{yPercent:0,opacity:1,stagger:.13,duration:.5,ease:"power2.out"},0)
             .fromTo(".mani-signal path",{strokeDashoffset:100},{strokeDashoffset:0,duration:.85,ease:"none"},.05)
             .fromTo(".mani-node",{opacity:0,scale:0},{opacity:1,scale:1,stagger:.16,duration:.18,ease:"back.out(2)"},.42)
@@ -217,7 +217,7 @@ export default function Home(){
         // per-section beautiful entrances (transform/opacity only, light on mobile)
         gsap.utils.toArray<HTMLElement>(".scene .big-head:not(.about-head)").forEach(el=>{
           gsap.fromTo(el,{y:mob?44:70,opacity:0,rotationX:mob?5:9,transformPerspective:1100,transformOrigin:"50% 100%"},
-            {y:0,opacity:1,rotationX:0,duration:1.05,ease:"power3.out",scrollTrigger:{trigger:el,start:"top 88%",once:true}});
+            {y:0,opacity:1,rotationX:0,duration:.85,ease:"power3.out",scrollTrigger:{trigger:el,start:"top 94%",once:true}});
         });
         gsap.utils.toArray<HTMLElement>(".hud-row").forEach(el=>{
           gsap.fromTo(el,{opacity:0,x:mob?-18:-34},{opacity:1,x:0,duration:.8,ease:"power2.out",scrollTrigger:{trigger:el,start:"top 92%",once:true}});
@@ -249,6 +249,18 @@ export default function Home(){
           gsap.fromTo(el,{y:70+i*26,rotation:i===1?0:(i?-2.5:2.5),opacity:0},
             {y:0,rotation:i===1?0:(i?-1:1),opacity:1,duration:1,ease:"power3.out",scrollTrigger:{trigger:el,start:"top 90%"}});
         });
+        // ALL-UNIQUE distinct motions per section
+        gsap.utils.toArray<HTMLElement>(".mani-waves span").forEach((el,i)=>{
+          gsap.fromTo(el,{xPercent:i%2?6:-6},{xPercent:i%2?-6:6,ease:"none",
+            scrollTrigger:{trigger:".manifesto",start:"top bottom",end:"bottom top",scrub:.5}});});
+        gsap.fromTo(".work-card",{rotation:-1.5,y:46},{rotation:-.55,y:0,ease:"none",
+          scrollTrigger:{trigger:"#work",start:"top 78%",end:"center 45%",scrub:.5}});
+        gsap.fromTo(".film-strip",{x:mob?-14:-44,rotation:-1.7},{x:mob?14:44,rotation:-.7,ease:"none",
+          scrollTrigger:{trigger:"#students",start:"top bottom",end:"bottom top",scrub:.6}});
+        gsap.fromTo(".orb",{scale:.86,rotation:-5},{scale:1,rotation:0,ease:"none",
+          scrollTrigger:{trigger:"#contact",start:"top 85%",end:"top 25%",scrub:.5}});
+        gsap.fromTo(".gallery-lights i",{opacity:.25,scaleX:.6},{opacity:1,scaleX:1,stagger:.15,ease:"none",
+          scrollTrigger:{trigger:"#certificates",start:"top 75%",end:"top 30%",scrub:.5}});
         // footer giant name rise
         gsap.fromTo(".giant-sahed",{yPercent:42,opacity:.2},{yPercent:0,opacity:1,ease:"none",
           scrollTrigger:{trigger:".footer",start:"top 85%",end:"bottom bottom",scrub:.6}});
@@ -302,7 +314,7 @@ export default function Home(){
     </header>
 
     {/* MANIFESTO — Beyond the Digital Canvas interlude */}
-    <section className="scene manifesto" id="manifesto"><div className="manifesto-inner">
+    <section className="scene manifesto" id="manifesto"><div className="mani-waves" aria-hidden="true"><span/><span/><span/></div><div className="manifesto-inner">
       <Hud left="Interlude — Manifesto" right="Beyond the Digital Canvas"/>
       <h2 className="mani-title">
         <span className="mani-mask"><span className="mani-line">More than</span></span>
@@ -346,7 +358,7 @@ export default function Home(){
     </div></section>
 
     {/* COURSES */}
-    <section className="scene dark sec-lab" id="courses"><div className="courses-viewport">
+    <section className="scene dark sec-lab" id="courses"><div className="lab-scan" aria-hidden="true"/><div className="courses-viewport">
       <Hud left="Scene 03 — Digital Laboratory" right="File 002 · 3 chapters ↓"/>
       <h2 className="big-head" style={{fontSize:"clamp(42px,5.6vw,84px)",margin:"18px 0 0",whiteSpace:"nowrap"}}>Learn it. Build it.</h2>
       <div className="course-stage">
@@ -365,7 +377,7 @@ export default function Home(){
     <section className="scene sec-exhibit" id="work"><div className="backdrop-word" aria-hidden="true">WORK</div><div className="scene-inner">
       <Hud left="Scene 04 — Exhibition" right="File 003 · Live project ●"/>
       <h2 className="big-head tilt-in" style={{fontSize:"clamp(44px,6.4vw,96px)",margin:"30px 0 0",whiteSpace:"nowrap"}}>Bogura <span className="outline-txt">Helpline</span></h2>
-      <div className="work-card tilt-in">
+      <div className="work-card">
         <div className="work-img"><HoloCard className="work-holo" image="/images/work/bogura-helpline-home.jpg" alt="Bogura Helpline website" preset="gold" foilColor="#f0a63c" intensity={0.32} glare={0.28} edgeSparkle={0.35} tiltMax={9} hoverScale={1.015} shadow={false} radius={10} style={{width:"100%",aspectRatio:"3/2"}}/></div>
         <div className="work-body">
           <span className="mono">Featured — bogurahelpline.cv</span>
@@ -378,6 +390,7 @@ export default function Home(){
           <p style={{lineHeight:1.7,opacity:.75}}>Also: DEO toolkit &amp; Chrome extension · Class 6–7 math animation series · RouterSync Android app.</p>
         </div>
       </div>
+      <p className="work-plaque mono">Exhibit 01 · Bogura Helpline · Live at bogurahelpline.cv · IT Support Service since 2022</p>
     </div></section>
 
     {/* JOURNEY */}
@@ -385,7 +398,7 @@ export default function Home(){
       <Hud left="Scene 05 — Journey" right="File 004 · 2021 → now"/>
       <h2 className="big-head tilt-in" style={{fontSize:"clamp(44px,6.4vw,96px)",margin:"30px 0 0",whiteSpace:"nowrap"}}>The road <span className="outline-txt">so far</span></h2>
       <div className="journey-list"><div className="journey-line"><i/></div>
-        {journey.map(([y,t,d])=><div className="journey-step" key={t}><span className="station-dot" aria-hidden="true"/><span className="yr">{y}</span><strong style={{fontSize:22}}>{t}</strong><span style={{lineHeight:1.7,opacity:.82}}>{d}</span></div>)}
+        {journey.map(([y,t,d],i)=><div className="journey-step" key={t}><span className="station-num" aria-hidden="true">{String(i+1).padStart(2,"0")}</span><span className="station-dot" aria-hidden="true"/><span className="yr">{y}</span><strong style={{fontSize:22}}>{t}</strong><span style={{lineHeight:1.7,opacity:.82}}>{d}</span></div>)}
       </div>
     </div></section>
 
@@ -397,6 +410,7 @@ export default function Home(){
         <ModelViewer src="/models/cert-folder.glb" className="cert-model"/>
       </div>
       <p className="mono cert-hint">Tap any certificate to view the full original copy ↓</p>
+      <div className="gallery-lights" aria-hidden="true"><i/><i/><i/></div>
       <div className="cert-fan">
         {certs.map(([src,alt],i)=><figure key={src} style={{zIndex:i}}><button type="button" className="cert-open" onClick={()=>setCertOpen(i)} aria-label={"View full certificate: "+alt}><img src={src} alt={alt}/><span className="cert-zoom mono">View full ⤢</span></button></figure>)}
       </div>
@@ -409,6 +423,7 @@ export default function Home(){
     <section className="scene dark sec-film" id="students"><div className="backdrop-word" aria-hidden="true">STUDENTS</div><div className="scene-inner">
       <Hud left="File 006 — Students" right="200+ trained"/>
       <h2 className="big-head tilt-in" style={{fontSize:"clamp(44px,6.4vw,96px)",margin:"30px 0 0",whiteSpace:"nowrap"}}>In the <span className="outline-txt">classroom</span></h2>
+      <p className="film-slate mono">▶ Reel 01 — Real classes · Real students · Bogura</p>
       <div className="film-strip"><div className="students-carousel">
         <FlexCarousel items={[...training.map(t=>({src:t.src,alt:t.alt,title:t.title,subtitle:"Bogura"})),{src:"/images/training/hardware.jpg",alt:"Hardware practice in class",title:"Hands-on hardware",subtitle:"Bogura"},{src:"/images/training/about-class-standing.jpg",alt:"Sahed standing with students",title:"One class, one team",subtitle:"Bogura"}]} fit="landscape" cardHeight={0.92} intro="none" captureWheel={false} autoplay={false} captions/>
       </div></div>
@@ -417,7 +432,7 @@ export default function Home(){
     </div></section>
 
     {/* CONTACT + FOOTER */}
-    <footer className="scene footer sec-orb" id="contact"><div className="scene-inner">
+    <footer className="scene footer sec-orb" id="contact"><div className="orb-orbits" aria-hidden="true"><span/><span/><span/></div><div className="scene-inner">
       <Hud left="Scene 07 — Connection" right="File 007 · Bogura"/>
       <div className="contact-top">
         <h2 className="big-head tilt-in" style={{fontSize:"clamp(52px,8.5vw,128px)",margin:"30px 0 0"}}>Let&apos;s build<br/><span style={{color:"var(--amber)"}}>your skill.</span></h2>

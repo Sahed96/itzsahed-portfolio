@@ -403,3 +403,123 @@ html{background:#f4ede1}.pin-spacer{background:inherit}
  .sec-exhibit .work-card{border-width:6px;outline-offset:5px}
  .film-strip{padding:36px 0 40px}
 }
+
+/* ===== ALL-UNIQUE v2: every section its own shape / bg / alignment ===== */
+/* de-same the shared chrome: backdrop word only where it belongs, HUD per section */
+.sec-exhibit .backdrop-word,.sec-film .backdrop-word{display:none}
+.sec-about .backdrop-word{left:auto;right:-2vw;transform:none;top:8px;-webkit-text-stroke-color:rgba(47,91,255,.28)}
+.sec-road .backdrop-word{left:2vw;transform:none;top:auto;bottom:2vh;-webkit-text-stroke-color:rgba(91,130,255,.26)}
+.sec-gallery .backdrop-word{top:auto;bottom:1vh}
+.sec-about .hud-row{border-bottom:0;background:var(--amber);color:var(--ink);padding:10px 16px;border-radius:4px 18px 4px 4px;font-weight:700}
+.sec-lab .hud-row{border:1px solid rgba(91,130,255,.55);padding:10px 16px;border-radius:4px;background:rgba(7,13,38,.7)}
+.sec-exhibit .hud-row{justify-content:center;gap:34px;border-bottom:3px double rgba(10,15,36,.5)}
+.sec-road .hud-row{flex-direction:row-reverse;border-bottom:1px dashed rgba(240,166,60,.6);color:var(--amber)}
+.sec-gallery .hud-row{border-bottom:1px solid rgba(240,166,60,.55);color:var(--amber)}
+.sec-film .hud-row{border-bottom:0;background:#f4ede1;color:#0a0f24;padding:9px 16px;border-radius:3px;font-weight:700}
+.sec-orb .hud-row{border:1px solid rgba(240,166,60,.5);border-radius:999px;padding:11px 20px;color:var(--amber)}
+/* MANIFESTO: full-bleed signal waves, staggered lines */
+.manifesto{overflow:hidden}
+.mani-waves{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.mani-waves span{position:absolute;left:-22%;width:144%;border-radius:50%;will-change:transform}
+.mani-waves span:nth-child(1){top:-38%;height:78%;border:2px solid rgba(240,166,60,.34)}
+.mani-waves span:nth-child(2){top:-16%;height:96%;border:1px solid rgba(91,130,255,.42)}
+.mani-waves span:nth-child(3){bottom:-52%;height:88%;border:2px dashed rgba(124,92,255,.36)}
+.mani-title{position:relative;z-index:1;font-size:clamp(44px,10.4vw,150px)}
+.mani-mask:nth-child(2){margin-left:11vw}
+.mani-mask:nth-child(3){margin-left:4vw}
+.mani-signal{position:relative;z-index:1;height:118px;filter:drop-shadow(0 0 14px rgba(240,166,60,.55))}
+.mani-signal path{stroke-width:4}
+.mani-caption{display:inline-block;align-self:flex-start;border:1px solid currentColor;border-radius:999px;padding:11px 20px;font-size:11px}
+/* ABOUT: editorial diagonal folder collage, bigger cards pulled up */
+.sec-about::before{content:"EDITORIAL · FILE 001";position:absolute;right:26px;top:50%;transform:rotate(90deg) translateX(-50%);transform-origin:right center;font-family:"Space Grotesk";letter-spacing:.42em;font-size:10px;color:rgba(10,15,36,.55);z-index:1}
+.sec-about .about-head{border-left:12px solid var(--amber);padding-left:24px}
+.sec-about .about-grid{margin-top:8px}
+.sec-about .about-cards{min-height:640px;margin-top:-118px}
+.sec-about .about-card{width:70%}
+.sec-about .about-card.c1{left:0;top:0}
+.sec-about .about-card.c2{right:0;top:196px}
+.sec-about .about-card.c3{left:9%;top:402px;width:64%}
+.sec-about .stat{background:#fffdf8;border:1px solid var(--line);border-radius:6px 22px 6px 6px;margin-right:12px;box-shadow:0 16px 36px rgba(10,15,36,.10)}
+.sec-about .stat:nth-child(2){transform:translateY(14px) rotate(-1deg)}
+.sec-about .stat:nth-child(3){transform:translateY(28px) rotate(1deg)}
+.sec-about .stat-row{border-top:0;margin-bottom:40px}
+.sec-about .edu div{padding-left:14px;border-left:4px solid var(--cobalt)}
+/* COURSES: laboratory scanline + cut-corner neon panels */
+.lab-scan{position:absolute;left:0;right:0;top:0;height:120px;pointer-events:none;z-index:1;
+ background:linear-gradient(180deg,transparent,rgba(91,130,255,.20),rgba(240,166,60,.28),transparent);
+ animation:labScan 5.5s ease-in-out infinite alternate}
+@keyframes labScan{from{transform:translateY(-40px)}to{transform:translateY(72svh)}}
+.sec-lab .big-head{text-shadow:0 0 26px rgba(91,130,255,.75);border-bottom:2px solid rgba(91,130,255,.6);padding-bottom:14px}
+.sec-lab .course-card{clip-path:polygon(0 0,calc(100% - 54px) 0,100% 54px,100% 100%,54px 100%,0 calc(100% - 54px));border-radius:0}
+.sec-lab .course-card::before{content:"LAB · LIVE";position:absolute;left:22px;top:18px;z-index:3;font-family:"Space Grotesk";letter-spacing:.3em;font-size:10px;background:rgba(10,15,36,.82);color:var(--amber);padding:7px 12px;border-radius:999px}
+.sec-lab .chip{border-radius:4px;background:rgba(10,15,36,.28)}
+/* WORK: exhibition — centred heading, mat frame, museum plaque */
+.sec-exhibit .big-head{text-align:center}
+.sec-exhibit .work-card{background:#fffdf8;padding:16px;border:12px solid var(--ink)}
+.work-plaque{margin:34px auto 0;width:fit-content;max-width:100%;text-align:center;background:var(--ink);color:#f4ede1;padding:13px 24px;border-radius:3px;line-height:1.9}
+/* JOURNEY: road stations — right heading, numbered stations, connectors */
+.sec-road .big-head{text-align:right}
+.sec-road .journey-step{width:46%;overflow:visible}
+.station-num{position:absolute;top:-34px;font-family:Anton;font-size:74px;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(240,166,60,.55);pointer-events:none}
+.sec-road .journey-step:nth-child(odd) .station-num{right:14px}
+.sec-road .journey-step:nth-child(even) .station-num{left:14px}
+.sec-road .journey-step::after{content:"";position:absolute;top:38px;height:2px;width:9%;background:repeating-linear-gradient(90deg,var(--amber) 0 8px,transparent 8px 15px)}
+.sec-road .journey-step:nth-child(odd)::after{right:-9%}
+.sec-road .journey-step:nth-child(even)::after{left:-9%}
+/* CERTIFICATES: gallery wall seams + picture lights + bigger fan */
+.sec-gallery{background:
+ repeating-linear-gradient(90deg,rgba(247,243,234,.055) 0 1px,transparent 1px 220px),
+ radial-gradient(460px 320px at 18% 20%,rgba(240,166,60,.22),transparent 65%),
+ radial-gradient(460px 320px at 50% 12%,rgba(240,166,60,.18),transparent 65%),
+ radial-gradient(460px 320px at 82% 20%,rgba(240,166,60,.22),transparent 65%),
+ linear-gradient(180deg,#121a3d,#0a0f24 72%)}
+.sec-gallery .big-head{color:#f7f3ea;border-bottom:4px solid var(--amber);padding-bottom:12px}
+.gallery-lights{display:flex;justify-content:space-around;margin:26px 4% 0}
+.gallery-lights i{display:block;width:min(240px,24vw);height:10px;border-radius:999px;background:var(--amber);
+ box-shadow:0 14px 44px 12px rgba(240,166,60,.42);transform-origin:center}
+.sec-gallery .cert-fan{height:500px;margin-top:8px}
+.sec-gallery .cert-fan figure{width:min(520px,76vw)}
+.sec-gallery .cert-fan img{height:360px}
+.sec-gallery .cert-model{width:168px;height:168px}
+/* STUDENTS: tilted full-bleed film strip + slate */
+.sec-film .big-head{text-align:center}
+.film-slate{margin:30px auto 0;width:fit-content;max-width:100%;text-align:center;color:var(--amber);border:1px dashed rgba(240,166,60,.6);padding:10px 20px;border-radius:3px;line-height:1.9}
+.film-strip{width:106%;margin-left:-3%;will-change:transform}
+/* CONTACT: orb finale orbit rings */
+.orb-orbits{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.orb-orbits span{position:absolute;right:-14vw;top:-8%;border-radius:50%;border:1px solid rgba(91,130,255,.34)}
+.orb-orbits span:nth-child(1){width:56vw;height:56vw}
+.orb-orbits span:nth-child(2){width:42vw;height:42vw;right:-6vw;top:2%;border-style:dashed;border-color:rgba(240,166,60,.4);animation:orbSpin 60s linear infinite}
+.orb-orbits span:nth-child(3){width:72vw;height:72vw;right:-24vw;top:-22%;border-color:rgba(124,92,255,.26)}
+.sec-orb .big-head .font-serif-i{color:var(--amber)}
+@media(max-width:900px){
+ .mani-mask:nth-child(2),.mani-mask:nth-child(3){margin-left:0}
+ .mani-caption{align-self:center}
+ .mani-signal{height:78px}
+ .sec-about::before{display:none}
+ .sec-about .about-head{border-left:0;padding-left:0}
+ .sec-about .about-cards{margin-top:26px;min-height:540px}
+ .sec-about .about-card{width:76%}
+ .sec-about .about-card.c2{top:168px}
+ .sec-about .about-card.c3{top:348px;width:70%}
+ .sec-about .stat{margin-right:6px;padding:16px 6px}
+ .sec-about .stat:nth-child(2),.sec-about .stat:nth-child(3){transform:none}
+ .sec-exhibit .work-card{padding:8px;border-width:7px}
+ .sec-road .big-head{text-align:center}
+ .sec-road .journey-step{width:auto}
+ .sec-road .journey-step::after{display:none}
+ .station-num{font-size:52px;top:-26px;right:12px!important;left:auto!important}
+ .sec-gallery .cert-fan{height:330px}
+ .sec-gallery .cert-fan img{height:238px}
+ .gallery-lights i{width:24vw}
+ .film-strip{width:104%;margin-left:-2%}
+ .orb-orbits span:nth-child(1){width:130vw;height:130vw;right:-45vw}
+ .orb-orbits span:nth-child(2){width:100vw;height:100vw;right:-32vw}
+ .orb-orbits span:nth-child(3){display:none}
+ .sec-road .hud-row{flex-direction:row;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.lab-scan,.orb-orbits span{animation:none!important}}
+
+/* all-unique v2 fixes from screenshot review */
+@media(max-width:900px){.sec-gallery .cert-model{width:104px;height:104px}.gallery-lights{margin-top:14px}}
+.station-num{z-index:1}
