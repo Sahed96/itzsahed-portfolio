@@ -121,7 +121,38 @@ export default function Home(){
         // chapter active state
         chapters.forEach(([id])=>ScrollTrigger.create({trigger:"#"+id,start:"top center",end:"bottom center",onToggle:s=>{if(s.isActive)setActive(id)}}));
         // HERO pinned scene: wipe, photo zoom/shift, lines drift opposite
+        // Blender frame sequence background: /frames/hero/frame_0001..0048.jpg, scrubbed by hero progress.
+        // Missing frames leave the canvas transparent -> gradient + cutout photo fallback stays readable.
+        const seqCanvas=document.querySelector<HTMLCanvasElement>(".hero-seq");
+        const seq={p:0,ready:false};
+        let seqDraw=()=>{};
+        if(seqCanvas){
+          const sctx=seqCanvas.getContext("2d");
+          const FRAMES=48, imgs:HTMLImageElement[]=[], loaded=new Array(FRAMES).fill(false);
+          const drawFrame=()=>{
+            if(!sctx||!seq.ready)return;
+            const dpr=Math.min(window.devicePixelRatio||1,1.5);
+            const w=seqCanvas.clientWidth,h=seqCanvas.clientHeight;
+            if(!w||!h)return;
+            if(seqCanvas.width!==Math.round(w*dpr)){seqCanvas.width=Math.round(w*dpr);seqCanvas.height=Math.round(h*dpr);}
+            let idx=Math.round(seq.p*(FRAMES-1));
+            if(!loaded[idx]){let best=-1,bd=1e9;for(let i=0;i<FRAMES;i++)if(loaded[i]&&Math.abs(i-idx)<bd){bd=Math.abs(i-idx);best=i;} if(best<0)return; idx=best;}
+            const im=imgs[idx],cw=seqCanvas.width,ch=seqCanvas.height;
+            const sc=Math.max(cw/im.naturalWidth,ch/im.naturalHeight);
+            const dw=im.naturalWidth*sc,dh=im.naturalHeight*sc;
+            sctx.clearRect(0,0,cw,ch);
+            sctx.drawImage(im,(cw-dw)/2,(ch-dh)/2,dw,dh);
+          };
+          seqDraw=drawFrame;
+          for(let i=0;i<FRAMES;i++){const im=new Image();imgs.push(im);
+            im.onload=()=>{loaded[i]=true;if(!seq.ready){seq.ready=true;seqCanvas.classList.add("loaded");}drawFrame();};
+            im.onerror=()=>{loaded[i]=false;};
+            im.src="/frames/hero/frame_"+String(i+1).padStart(4,"0")+".jpg";}
+          window.addEventListener("resize",drawFrame);
+          cleanups.push(()=>window.removeEventListener("resize",drawFrame));
+        }
         const heroTl=gsap.timeline({scrollTrigger:{trigger:".hero",start:"top top",end:mob?"+=140%":"+=150%",pin:true,scrub:mob?.25:.55,anticipatePin:1}});
+        heroTl.to(seq,{p:1,duration:1,ease:"none",onUpdate:()=>seqDraw()},0);
         heroTl.to(".hero-photo",{scale:1.14,transformOrigin:"50% 0%",xPercent:mob?-5:8,yPercent:-4,duration:1,ease:"none"},0)
           .to(".hero-name",{xPercent:mob?-12:-14,scale:1.18,duration:1,ease:"none"},0)
           .to(".hero-line.l1",{xPercent:-38,opacity:.05,duration:1,ease:"none"},0)
@@ -249,6 +280,7 @@ export default function Home(){
 
     {/* HERO */}
     <header className="scene hero" id="top">
+      <canvas className="hero-seq" aria-hidden="true"/>
       <div className="hero-inner">
         <p className="hero-manifesto">Md Golam Rosul Khan — Sahed. IT trainer from Bogura, Bangladesh. I teach people to build with computers — patiently, practically. 200+ students trained.</p>
         <HeroEmblem/><div className="hero-photo" role="img" aria-label="Md Golam Rosul Khan — Sahed"><img src="/images/sahed-cutout.webp" alt=""/><DitherVeil src="/images/sahed-cutout.webp" fit="contain" wander clickBurst revealRadius={170} inkColor="#0a0f24" paperColor="#f4ede1" rimColor="#7c5cff" /></div>
@@ -287,7 +319,7 @@ export default function Home(){
     </div></section>
 
     {/* ABOUT */}
-    <section className="scene paper" id="about"><div className="backdrop-word" aria-hidden="true">ABOUT</div><div className="scene-inner">
+    <section className="scene paper sec-about" id="about"><div className="backdrop-word" aria-hidden="true">ABOUT</div><div className="scene-inner">
       <Hud left="Scene 02 — The Portal · About" right="File 001 · Logged ●"/>
       <h2 className="big-head about-head">I teach people to <span className="font-serif-i" style={{textTransform:"none",color:"#2f5bff"}}>build</span> with computers</h2>
       <p className="mono">// Who I am — patiently, practically</p>
@@ -314,7 +346,7 @@ export default function Home(){
     </div></section>
 
     {/* COURSES */}
-    <section className="scene dark" id="courses"><div className="courses-viewport">
+    <section className="scene dark sec-lab" id="courses"><div className="courses-viewport">
       <Hud left="Scene 03 — Digital Laboratory" right="File 002 · 3 chapters ↓"/>
       <h2 className="big-head" style={{fontSize:"clamp(42px,5.6vw,84px)",margin:"18px 0 0",whiteSpace:"nowrap"}}>Learn it. Build it.</h2>
       <div className="course-stage">
@@ -330,7 +362,7 @@ export default function Home(){
     </div></section>
 
     {/* WORK */}
-    <section className="scene paper" id="work"><div className="backdrop-word" aria-hidden="true">WORK</div><div className="scene-inner">
+    <section className="scene sec-exhibit" id="work"><div className="backdrop-word" aria-hidden="true">WORK</div><div className="scene-inner">
       <Hud left="Scene 04 — Exhibition" right="File 003 · Live project ●"/>
       <h2 className="big-head tilt-in" style={{fontSize:"clamp(44px,6.4vw,96px)",margin:"30px 0 0",whiteSpace:"nowrap"}}>Bogura <span className="outline-txt">Helpline</span></h2>
       <div className="work-card tilt-in">
@@ -349,16 +381,16 @@ export default function Home(){
     </div></section>
 
     {/* JOURNEY */}
-    <section className="scene dark" id="journey">{fineDesktop&&<div className="journey-fibers" aria-hidden="true"><GhostFibers glowColor="#5b82ff" lineColor="#b9c8ff" secondaryColor="#f0a63c" speed={0.3} threads={48} particles={0.3} sparkle={0.3} glow={0.55} density={0.8} mouseInteraction={false} pulseOnClick={false} dpr={1}/></div>}<div className="backdrop-word" aria-hidden="true">JOURNEY</div><div className="scene-inner">
+    <section className="scene dark sec-road" id="journey">{fineDesktop&&<div className="journey-fibers" aria-hidden="true"><GhostFibers glowColor="#5b82ff" lineColor="#b9c8ff" secondaryColor="#f0a63c" speed={0.3} threads={48} particles={0.3} sparkle={0.3} glow={0.55} density={0.8} mouseInteraction={false} pulseOnClick={false} dpr={1}/></div>}<div className="backdrop-word" aria-hidden="true">JOURNEY</div><div className="scene-inner">
       <Hud left="Scene 05 — Journey" right="File 004 · 2021 → now"/>
       <h2 className="big-head tilt-in" style={{fontSize:"clamp(44px,6.4vw,96px)",margin:"30px 0 0",whiteSpace:"nowrap"}}>The road <span className="outline-txt">so far</span></h2>
       <div className="journey-list"><div className="journey-line"><i/></div>
-        {journey.map(([y,t,d])=><div className="journey-step" key={t}><span className="yr">{y}</span><strong style={{fontSize:22}}>{t}</strong><span style={{lineHeight:1.7,opacity:.82}}>{d}</span></div>)}
+        {journey.map(([y,t,d])=><div className="journey-step" key={t}><span className="station-dot" aria-hidden="true"/><span className="yr">{y}</span><strong style={{fontSize:22}}>{t}</strong><span style={{lineHeight:1.7,opacity:.82}}>{d}</span></div>)}
       </div>
     </div></section>
 
     {/* CERTIFICATES */}
-    <section className="scene paper" id="certificates"><div className="backdrop-word" aria-hidden="true">CERTIFIED</div><div className="scene-inner">
+    <section className="scene sec-gallery" id="certificates"><div className="backdrop-word" aria-hidden="true">CERTIFIED</div><div className="scene-inner">
       <Hud left="Scene 06 — Credential Gallery" right="File 005 · NSDA ×3 ●"/>
       <div className="cert-head-row">
         <h2 className="big-head tilt-in" style={{fontSize:"clamp(48px,8vw,118px)",margin:"0"}}>Certified<span style={{color:"#b96f14"}}>.</span></h2>
@@ -374,20 +406,29 @@ export default function Home(){
     </div></section>
 
     {/* STUDENTS */}
-    <section className="scene dark" id="students"><div className="backdrop-word" aria-hidden="true">STUDENTS</div><div className="scene-inner">
+    <section className="scene dark sec-film" id="students"><div className="backdrop-word" aria-hidden="true">STUDENTS</div><div className="scene-inner">
       <Hud left="File 006 — Students" right="200+ trained"/>
       <h2 className="big-head tilt-in" style={{fontSize:"clamp(44px,6.4vw,96px)",margin:"30px 0 0",whiteSpace:"nowrap"}}>In the <span className="outline-txt">classroom</span></h2>
-      <div className="students-carousel">
+      <div className="film-strip"><div className="students-carousel">
         <FlexCarousel items={[...training.map(t=>({src:t.src,alt:t.alt,title:t.title,subtitle:"Bogura"})),{src:"/images/training/hardware.jpg",alt:"Hardware practice in class",title:"Hands-on hardware",subtitle:"Bogura"},{src:"/images/training/about-class-standing.jpg",alt:"Sahed standing with students",title:"One class, one team",subtitle:"Bogura"}]} fit="landscape" cardHeight={0.92} intro="none" captureWheel={false} autoplay={false} captions/>
-      </div>
+      </div></div>
       <p className="mono students-hint">Drag or swipe to explore the classroom</p>
       <p style={{marginTop:28,lineHeight:1.75,opacity:.82,maxWidth:640}}>Real classes, real students, real work — websites that launch, skills that earn, confidence that stays.</p>
     </div></section>
 
     {/* CONTACT + FOOTER */}
-    <footer className="scene footer" id="contact">{fineDesktop&&<div className="footer-ball" aria-hidden="true"><CrystalizedBall preset="aurora" color="#5b82ff" speed={0.7} size={0.9} glow={1.5} fill={0.9} strands={8} haze={1} interactive={false}/></div>}<div className="scene-inner">
+    <footer className="scene footer sec-orb" id="contact"><div className="scene-inner">
       <Hud left="Scene 07 — Connection" right="File 007 · Bogura"/>
-      <h2 className="big-head tilt-in" style={{fontSize:"clamp(52px,8.5vw,128px)",margin:"30px 0 0"}}>Let&apos;s build<br/><span style={{color:"var(--amber)"}}>your skill.</span></h2>
+      <div className="contact-top">
+        <h2 className="big-head tilt-in" style={{fontSize:"clamp(52px,8.5vw,128px)",margin:"30px 0 0"}}>Let&apos;s build<br/><span style={{color:"var(--amber)"}}>your skill.</span></h2>
+        <div className="orb-wrap">
+          <div className="orb">
+            {fineDesktop&&<div className="orb-halo" aria-hidden="true"><CrystalizedBall preset="aurora" color="#5b82ff" speed={0.7} size={0.95} glow={1.6} fill={0.9} strands={8} haze={1} interactive={false}/></div>}
+            <div className="orb-photo"><img src="/images/sahed-full.jpg" alt="Md Golam Rosul Khan — Sahed"/></div>
+          </div>
+          <p className="mono orb-caption">Sahed · Bogura · ● Open to teach</p>
+        </div>
+      </div>
       <div className="footer-grid">
         <div>
           <p style={{fontSize:18,lineHeight:1.75,opacity:.88}}>Want to learn web design, IT support or digital marketing — or need help for your business online? Message me, I reply personally.</p>

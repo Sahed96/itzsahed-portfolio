@@ -302,3 +302,104 @@ html{background:#f4ede1}.pin-spacer{background:inherit}
  .students-carousel{height:470px}
 }
 .footer-ball{top:118px;right:1vw;width:262px;height:262px}
+
+/* ===== Distinctive sections + contact orb + hero frame sequence ===== */
+/* Hero Blender sequence: background layer only, name/photo stay readable above */
+.hero-seq{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:0;transition:opacity .8s ease;pointer-events:none}
+.hero-seq.loaded{opacity:.42}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:linear-gradient(180deg,rgba(10,15,36,.55),rgba(10,15,36,.08) 45%,rgba(10,15,36,.62))}
+/* About: editorial paper, diagonal ruled texture (folder cards kept) */
+.sec-about{background:
+ repeating-linear-gradient(115deg,rgba(10,15,36,.045) 0 1px,transparent 1px 46px),
+ linear-gradient(160deg,#f8f2e4 0%,var(--paper) 55%,#efe3cd 100%);color:var(--ink)}
+.sec-about .folder{outline:1px solid rgba(10,15,36,.14);outline-offset:6px}
+/* Courses: dark laboratory grid + neon panels */
+.sec-lab{background:
+ radial-gradient(800px 520px at 85% 8%,rgba(47,91,255,.34),transparent 60%),
+ radial-gradient(640px 460px at 6% 92%,rgba(124,92,255,.26),transparent 60%),
+ linear-gradient(rgba(91,130,255,.13) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(91,130,255,.13) 1px,transparent 1px),#070d26;
+ background-size:auto,auto,54px 54px,54px 54px,auto}
+.sec-lab .course-card{border:1px solid rgba(255,255,255,.5);
+ box-shadow:0 0 0 1px rgba(91,130,255,.35),0 0 44px rgba(47,91,255,.45),0 34px 80px rgba(0,0,0,.55)}
+.sec-lab .hud-row{color:var(--amber)}
+.sec-lab .chip{border-color:rgba(255,255,255,.65)}
+/* Work: ivory exhibition, spotlight cone + big gallery frame */
+.sec-exhibit{background:radial-gradient(760px 420px at 50% -6%,rgba(240,166,60,.34),transparent 62%),
+ linear-gradient(180deg,#fbf6ea,#f4ede1 60%,#eee1c8);color:var(--ink)}
+.sec-exhibit::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+ width:min(880px,92vw);height:460px;pointer-events:none;
+ background:linear-gradient(180deg,rgba(240,166,60,.20),rgba(240,166,60,0));
+ clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
+.sec-exhibit .work-card{border:10px solid var(--ink);outline:2px solid var(--amber);outline-offset:8px;
+ border-radius:4px;box-shadow:0 44px 90px rgba(10,15,36,.30)}
+.sec-exhibit .backdrop-word{-webkit-text-stroke-color:rgba(185,111,20,.34)}
+/* Journey: vertical road, alternating stations */
+.sec-road{background:radial-gradient(700px 500px at 50% 0%,rgba(47,91,255,.22),transparent 60%),
+ linear-gradient(180deg,#0a0f24,#0d1330 55%,#0a0f24)}
+.sec-road .journey-list{margin-top:52px;padding:6px 0}
+.sec-road .journey-line{left:50%;width:8px;transform:translateX(-50%);border-radius:4px;
+ background:repeating-linear-gradient(180deg,rgba(247,243,234,.75) 0 26px,transparent 26px 52px)}
+.sec-road .journey-line i{background:repeating-linear-gradient(180deg,var(--amber) 0 26px,transparent 26px 52px)}
+.sec-road .journey-step{position:relative;width:44%;display:block;border:1px solid var(--linew);
+ background:rgba(255,255,255,.045);border-radius:6px 26px 6px 6px;padding:24px 26px;margin-bottom:34px}
+.sec-road .journey-step:nth-child(odd){margin-right:auto;text-align:right;border-radius:26px 6px 6px 6px}
+.sec-road .journey-step:nth-child(even){margin-left:auto}
+.sec-road .journey-step .yr{display:block;margin-bottom:6px}
+.sec-road .journey-step strong{display:block;margin-bottom:6px}
+.sec-road .station-dot{position:absolute;top:30px;width:18px;height:18px;border-radius:50%;
+ background:var(--amber);border:3px solid #0a0f24;box-shadow:0 0 0 2px var(--amber),0 0 22px rgba(240,166,60,.8);z-index:2}
+.sec-road .journey-step:nth-child(odd) .station-dot{right:calc(-13.7% - 9px)}
+.sec-road .journey-step:nth-child(even) .station-dot{left:calc(-13.7% - 9px)}
+/* Certificates: dark navy gallery wall, lit frames */
+.sec-gallery{color:#f7f3ea;background:
+ radial-gradient(420px 300px at 18% 22%,rgba(240,166,60,.20),transparent 65%),
+ radial-gradient(420px 300px at 50% 14%,rgba(240,166,60,.16),transparent 65%),
+ radial-gradient(420px 300px at 82% 22%,rgba(240,166,60,.20),transparent 65%),
+ linear-gradient(180deg,#101736,#0a0f24 70%)}
+.sec-gallery .backdrop-word{-webkit-text-stroke-color:rgba(240,166,60,.30)}
+.sec-gallery .cert-model{color:#f7f3ea}
+.sec-gallery .cert-fan img{border:7px solid #f4ede1;outline:2px solid var(--amber);outline-offset:3px;
+ box-shadow:0 0 54px rgba(240,166,60,.35),0 34px 70px rgba(0,0,0,.6)}
+.sec-gallery .cert-item{background:rgba(255,255,255,.06);border-color:var(--linew);color:#f7f3ea}
+.sec-gallery .cert-item img{border:4px solid #f4ede1}
+.sec-gallery .cert-view{color:var(--amber)}
+.sec-gallery .cert-hint{color:var(--amber);opacity:1}
+/* Students: film strip with sprocket holes */
+.sec-film{background:linear-gradient(180deg,#05070f,#0a0f24 55%,#05070f)}
+.film-strip{position:relative;margin-top:34px;background:#0b0f22;border-block:2px solid rgba(247,243,234,.28);
+ padding:40px 0 44px;box-shadow:0 34px 80px rgba(0,0,0,.5)}
+.film-strip::before,.film-strip::after{content:"";position:absolute;left:0;right:0;height:15px;
+ background:repeating-linear-gradient(90deg,rgba(247,243,234,.85) 0 18px,transparent 18px 44px)}
+.film-strip::before{top:10px}.film-strip::after{bottom:10px}
+.film-strip .students-carousel{margin-top:0}
+/* Contact: orb finale — photo inside glowing ring, CrystalizedBall halo behind */
+.sec-orb{background:radial-gradient(720px 560px at 78% 24%,rgba(47,91,255,.34),transparent 62%),
+ radial-gradient(560px 440px at 10% 88%,rgba(240,166,60,.16),transparent 60%),#060a1a}
+.contact-top{display:flex;align-items:center;justify-content:space-between;gap:4vw;margin-top:26px}
+.orb-wrap{flex:0 0 auto;text-align:center;padding-right:8px}
+.orb{position:relative;width:min(300px,70vw);aspect-ratio:1;margin-inline:auto}
+.orb::before{content:"";position:absolute;inset:-4.5%;border-radius:50%;
+ border:2px dashed rgba(240,166,60,.65);animation:orbSpin 26s linear infinite}
+.orb::after{content:"";position:absolute;inset:-11%;border-radius:50%;
+ border:1px solid rgba(91,130,255,.4)}
+@keyframes orbSpin{to{transform:rotate(360deg)}}
+.orb-halo{position:absolute;inset:-15%;z-index:0;pointer-events:none}
+.orb-halo canvas{width:100%!important;height:100%!important;display:block}
+.orb-photo{position:absolute;inset:5.5%;z-index:1;border-radius:50%;overflow:hidden;
+ border:3px solid var(--amber);
+ box-shadow:0 0 0 7px rgba(240,166,60,.16),0 0 74px rgba(91,130,255,.75),0 0 130px rgba(240,166,60,.35)}
+.orb-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 0%}
+.orb-caption{margin-top:40px;color:var(--amber)}
+@media(max-width:900px){
+ .contact-top{flex-direction:column;text-align:center}
+ .orb-wrap{padding-right:0;margin-top:10px}
+ .orb{width:min(262px,68vw)}
+ .sec-road .journey-line{left:16px}
+ .sec-road .journey-step{width:auto;margin-left:44px!important;margin-right:0!important;text-align:left!important;
+  border-radius:6px 22px 6px 6px;padding:20px 20px;margin-bottom:24px}
+ .sec-road .station-dot{left:-37px!important;right:auto!important;top:24px}
+ .sec-exhibit .work-card{border-width:6px;outline-offset:5px}
+ .film-strip{padding:36px 0 40px}
+}
