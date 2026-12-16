@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import dynamic from "next/dynamic";
 const DitherVeil=dynamic(()=>import("@/components/reactbits/DitherVeil"),{ssr:false});
+const HeroEmblem=dynamic(()=>import("@/components/HeroEmblem"),{ssr:false});
 
 const WA = "https://wa.me/8801521404818";
 const chapters = [["about","About"],["courses","Courses"],["work","Work"],["journey","Journey"],["certificates","Certificates"],["students","Students"],["contact","Contact"]] as const;
@@ -222,7 +223,7 @@ export default function Home(){
     <header className="scene hero" id="top">
       <div className="hero-inner">
         <p className="hero-manifesto">Md Golam Rosul Khan — Sahed. IT trainer from Bogura, Bangladesh. I teach people to build with computers — patiently, practically. 200+ students trained.</p>
-        <div className="hero-photo" role="img" aria-label="Md Golam Rosul Khan — Sahed"><img src="/images/sahed-cutout.webp" alt=""/><DitherVeil src="/images/sahed-cutout.webp" fit="contain" wander clickBurst revealRadius={170} /></div>
+        <HeroEmblem/><div className="hero-photo" role="img" aria-label="Md Golam Rosul Khan — Sahed"><img src="/images/sahed-cutout.webp" alt=""/><DitherVeil src="/images/sahed-cutout.webp" fit="contain" wander clickBurst revealRadius={170} /></div>
         <div className="mono" style={{position:"relative",zIndex:3}}>File 000 — Opening · 24.84°N 89.37°E · ● Open</div>
         <h1 className="hero-name" aria-label="SAHED">
           {"SAHED".split("").map((c,i)=><span key={i} className={"spring-letter"+(i>=2?" hollow":"")}>{c}</span>)}

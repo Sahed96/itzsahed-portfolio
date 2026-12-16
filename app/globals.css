@@ -232,3 +232,7 @@ html{background:#f1efe7}.pin-spacer{background:inherit}
  .course-card{grid-template-rows:1fr 230px}
  .course-card .cc-visual{min-height:230px}
 }
+
+.hero-emblem{position:absolute;left:44vw;top:6vh;width:min(24vw,340px);height:min(24vw,340px);z-index:1;pointer-events:none;opacity:.95}
+.hero-emblem canvas{width:100%!important;height:100%!important;display:block}
+@media(max-width:900px){.hero-emblem{left:1vw;right:auto;top:205px;width:104px;height:104px;opacity:.95;z-index:3}}
