@@ -11,7 +11,7 @@ const WA = "https://wa.me/8801521404818";
 const chapters = [["about","About"],["courses","Courses"],["work","Work"],["journey","Journey"],["certificates","Certificates"],["students","Students"],["contact","Contact"]] as const;
 const courses = [
   {n:"01",t:"Web Design & Development",d:"HTML, CSS, JavaScript and modern tools — build real websites from zero, step by step.",tags:["HTML/CSS","JavaScript","Responsive","Freelancing"],img:"/images/training/about-teaching-projector.jpg",bg:"#b8f34d",fg:"#0a0c10"},
-  {n:"02",t:"IT Support Service",d:"Practical skills to solve everyday computer, network and office IT problems yourself, with confidence.",tags:["Hardware","Networking","Troubleshooting","Office tools"],img:"/images/training/hardware.jpg",bg:"#7dd3fc",fg:"#0a0c10"},
+  {n:"02",t:"IT Support Service",d:"Practical skills to solve everyday computer, network and office IT problems yourself, with confidence.",tags:["Hardware","Networking","Troubleshooting","Office tools"],img:"/images/training/with-student.jpg",bg:"#7dd3fc",fg:"#0a0c10"},
   {n:"03",t:"Digital Marketing",d:"Facebook Pages, content and practical ways to reach real customers for your business or service online.",tags:["Facebook Page","Content","SEO basics","Local business"],img:"/images/training/class-wide.jpg",bg:"#f1efe7",fg:"#0a0c10"},
 ];
 const journey = [
@@ -114,8 +114,7 @@ export default function Home(){
         chapters.forEach(([id])=>ScrollTrigger.create({trigger:"#"+id,start:"top center",end:"bottom center",onToggle:s=>{if(s.isActive)setActive(id)}}));
         // HERO pinned scene: wipe, photo zoom/shift, lines drift opposite
         const heroTl=gsap.timeline({scrollTrigger:{trigger:".hero",start:"top top",end:mob?"+=140%":"+=150%",pin:true,scrub:mob?.25:.55,anticipatePin:1}});
-        heroTl.to(".hero .wipe",{x:"340%",duration:1,ease:"power1.inOut"},0)
-          .to(".hero-photo",{scale:1.28,xPercent:mob?-5:8,yPercent:-4,duration:1,ease:"none"},0)
+        heroTl.to(".hero-photo",{scale:1.14,transformOrigin:"50% 0%",xPercent:mob?-5:8,yPercent:-4,duration:1,ease:"none"},0)
           .to(".hero-name",{xPercent:mob?-12:-14,scale:1.18,duration:1,ease:"none"},0)
           .to(".hero-line.l1",{xPercent:-38,opacity:.05,duration:1,ease:"none"},0)
           .to(".hero-line.l2",{xPercent:34,duration:1,ease:"none"},0)
@@ -126,8 +125,8 @@ export default function Home(){
         gsap.fromTo(".about-head",{y:70,opacity:0},{y:0,opacity:1,duration:1,ease:"power3.out",scrollTrigger:{trigger:"#about",start:"top 72%"}});
         const aboutTl=gsap.timeline({scrollTrigger:{trigger:".about-cards",start:"top 85%",end:"bottom 35%",scrub:.6}});
         aboutTl.fromTo(".about-card.c1",{rotation:0,x:60,y:40,scale:.9},{rotation:-3,x:0,y:0,scale:1,ease:"none"},0)
-          .fromTo(".about-card.c2",{rotation:0,x:-70,y:70,scale:.9},{rotation:3,x:0,y:-26,scale:1,ease:"none"},0)
-          .fromTo(".about-card.c3",{rotation:0,y:90,scale:.9},{rotation:-1.5,y:-44,scale:1,ease:"none"},0);
+          .fromTo(".about-card.c2",{rotation:0,x:-70,y:70,scale:.9},{rotation:3,x:0,y:-10,scale:1,ease:"none"},0)
+          .fromTo(".about-card.c3",{rotation:0,y:90,scale:.9},{rotation:-1.5,y:-18,scale:1,ease:"none"},0);
         // counters
         document.querySelectorAll<HTMLElement>("[data-count]").forEach(el=>{
           const target=parseFloat(el.dataset.count||"0"),obj={v:0};
@@ -146,7 +145,7 @@ export default function Home(){
             if(i<cards.length-1) courseTl.to(c,{scale:.92,rotationX:-7,opacity:.35,duration:1,ease:"power1.inOut"},i);
           }
           const img=c.querySelector(".cc-visual img");
-          if(img) courseTl.fromTo(img,{scale:1.18,xPercent:-4},{scale:1,xPercent:4,duration:1,ease:"none"},Math.max(0,i-1));
+          if(img) courseTl.fromTo(img,{scale:1.08,xPercent:-2,transformOrigin:"50% 0%"},{scale:1,xPercent:2,duration:1,ease:"none"},Math.max(0,i-1));
         });
         // generic scene entrances: tilt + rise, parallax backdrops
         gsap.utils.toArray<HTMLElement>(".tilt-in").forEach(el=>{
@@ -159,6 +158,23 @@ export default function Home(){
         });
         gsap.utils.toArray<HTMLElement>(".backdrop-word").forEach(el=>{gsap.fromTo(el,{xPercent:-8,scale:1.05},{xPercent:8,scale:1,ease:"none",scrollTrigger:{trigger:el.closest(".scene")||el,start:"top bottom",end:"bottom top",scrub:.35}});});
         gsap.utils.toArray<HTMLElement>(".scene-inner").forEach(el=>{gsap.fromTo(el,{y:mob?36:60,scale:.985},{y:0,scale:1,ease:"none",scrollTrigger:{trigger:el,start:"top bottom",end:"top 45%",scrub:.35}});});
+        // per-section beautiful entrances (transform/opacity only, light on mobile)
+        gsap.utils.toArray<HTMLElement>(".scene .big-head:not(.about-head)").forEach(el=>{
+          gsap.fromTo(el,{y:mob?44:70,opacity:0,rotationX:mob?5:9,transformPerspective:1100,transformOrigin:"50% 100%"},
+            {y:0,opacity:1,rotationX:0,duration:1.05,ease:"power3.out",scrollTrigger:{trigger:el,start:"top 88%",once:true}});
+        });
+        gsap.utils.toArray<HTMLElement>(".hud-row").forEach(el=>{
+          gsap.fromTo(el,{opacity:0,x:mob?-18:-34},{opacity:1,x:0,duration:.8,ease:"power2.out",scrollTrigger:{trigger:el,start:"top 92%",once:true}});
+        });
+        gsap.utils.toArray<HTMLElement>(".chips .chip, .cert-item, .edu > div").forEach((el,i)=>{
+          gsap.fromTo(el,{y:24,opacity:0,scale:.96},{y:0,opacity:1,scale:1,duration:.65,delay:(i%6)*.05,ease:"back.out(1.6)",scrollTrigger:{trigger:el,start:"top 94%",once:true}});
+        });
+        gsap.utils.toArray<HTMLElement>(".about-card img, .student-card img").forEach(img=>{
+          gsap.fromTo(img,{scale:1.07,transformOrigin:"50% 0%"},{scale:1,ease:"none",scrollTrigger:{trigger:img,start:"top bottom",end:"bottom top",scrub:.5}});
+        });
+        gsap.utils.toArray<HTMLElement>(".stat").forEach((el,i)=>{
+          gsap.fromTo(el,{y:34,opacity:0},{y:0,opacity:1,duration:.8,delay:i*.09,ease:"power3.out",scrollTrigger:{trigger:el,start:"top 94%",once:true}});
+        });
         // work image inner parallax
         gsap.fromTo(".work-img img",{yPercent:-10},{yPercent:0,ease:"none",scrollTrigger:{trigger:"#work",start:"top bottom",end:"bottom top",scrub:.6}});
         // journey line + steps
@@ -204,10 +220,9 @@ export default function Home(){
 
     {/* HERO */}
     <header className="scene hero" id="top">
-      <div className="wipe" aria-hidden="true"/>
       <div className="hero-inner">
         <p className="hero-manifesto">Md Golam Rosul Khan — Sahed. IT trainer from Bogura, Bangladesh. I teach people to build with computers — patiently, practically. 200+ students trained.</p>
-        <div className="hero-photo" role="img" aria-label="Md Golam Rosul Khan — Sahed"><img src="/images/sahed-full.jpg" alt=""/><DitherVeil src="/images/sahed-full.jpg" fit="cover" wander clickBurst revealRadius={170} /></div>
+        <div className="hero-photo" role="img" aria-label="Md Golam Rosul Khan — Sahed"><img src="/images/sahed-cutout.webp" alt=""/><DitherVeil src="/images/sahed-cutout.webp" fit="contain" wander clickBurst revealRadius={170} /></div>
         <div className="mono" style={{position:"relative",zIndex:3}}>File 000 — Opening · 24.84°N 89.37°E · ● Open</div>
         <h1 className="hero-name" aria-label="SAHED">
           {"SAHED".split("").map((c,i)=><span key={i} className={"spring-letter"+(i>=2?" hollow":"")}>{c}</span>)}

@@ -204,3 +204,31 @@ html{background:#f1efe7}.pin-spacer{background:inherit}
  .hero-line{font-size:9.5vw}
 }
 @media(max-width:900px){.hero-manifesto{top:0}}
+
+/* Head-whole photo fixes: container ratios match sources, crop anchored to top */
+.hero-photo{aspect-ratio:3/4;width:auto;height:min(72svh,720px)}
+.hero-photo>img{object-position:50% 0%}
+.about-card img{height:auto;aspect-ratio:4/3;object-position:50% 12%}
+.about-card.c2 img{object-position:38% 0%}
+.about-card.c3 img{height:auto;aspect-ratio:4/3;object-position:50% 6%}
+.course-card .cc-visual img{object-position:50% 14%}
+.student-card img{height:auto;aspect-ratio:4/3;object-position:50% 12%}
+.cert-fan img,.cert-item img{object-position:50% 0%}
+.work-img img{object-position:50% 0%}
+@media(max-width:900px){
+ .hero-photo{width:min(58vw,260px);height:auto;aspect-ratio:3/4}
+ .about-card img,.about-card.c3 img{height:auto;aspect-ratio:4/3}
+ .student-card img{height:auto;aspect-ratio:4/3}
+ .course-card .cc-visual img{object-position:50% 10%}
+}
+
+/* Cutout hero: no four-corner box, subject shape only */
+.hero-photo{border-radius:0;overflow:visible;background:transparent;filter:drop-shadow(0 30px 50px rgba(0,0,0,.45))}
+.hero-photo>img{object-fit:contain;object-position:50% 0%}
+.hero-photo .dither-veil{background:transparent}
+.wipe{display:none!important}
+@media(max-width:900px){
+ .course-stage{min-height:660px}
+ .course-card{grid-template-rows:1fr 230px}
+ .course-card .cc-visual{min-height:230px}
+}
