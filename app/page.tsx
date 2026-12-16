@@ -7,13 +7,18 @@ import Lenis from "lenis";
 import dynamic from "next/dynamic";
 const DitherVeil=dynamic(()=>import("@/components/reactbits/DitherVeil"),{ssr:false});
 const HeroEmblem=dynamic(()=>import("@/components/HeroEmblem"),{ssr:false});
+const ModelViewer=dynamic(()=>import("@/components/ModelViewer"),{ssr:false});
+const GhostFibers=dynamic(()=>import("@/components/reactbits/GhostFibers"),{ssr:false});
+const CrystalizedBall=dynamic(()=>import("@/components/reactbits/CrystalizedBall"),{ssr:false});
+const FlexCarousel=dynamic(()=>import("@/components/reactbits/FlexCarousel"),{ssr:false});
+const HoloCard=dynamic(()=>import("@/components/reactbits/HoloCard"),{ssr:false});
 
 const WA = "https://wa.me/8801521404818";
 const chapters = [["about","About"],["courses","Courses"],["work","Work"],["journey","Journey"],["certificates","Certificates"],["students","Students"],["contact","Contact"]] as const;
 const courses = [
-  {n:"01",t:"Web Design & Development",d:"HTML, CSS, JavaScript and modern tools — build real websites from zero, step by step.",tags:["HTML/CSS","JavaScript","Responsive","Freelancing"],img:"/images/training/about-teaching-projector.jpg",bg:"#b8f34d",fg:"#0a0c10"},
-  {n:"02",t:"IT Support Service",d:"Practical skills to solve everyday computer, network and office IT problems yourself, with confidence.",tags:["Hardware","Networking","Troubleshooting","Office tools"],img:"/images/training/with-student.jpg",bg:"#7dd3fc",fg:"#0a0c10"},
-  {n:"03",t:"Digital Marketing",d:"Facebook Pages, content and practical ways to reach real customers for your business or service online.",tags:["Facebook Page","Content","SEO basics","Local business"],img:"/images/training/class-wide.jpg",bg:"#f1efe7",fg:"#0a0c10"},
+  {n:"01",t:"Web Design & Development",d:"HTML, CSS, JavaScript and modern tools — build real websites from zero, step by step.",tags:["HTML/CSS","JavaScript","Responsive","Freelancing"],img:"/images/training/about-teaching-projector.jpg",model:"/models/course-web.glb",bg:"#2f5bff",fg:"#ffffff"},
+  {n:"02",t:"IT Support Service",d:"Practical skills to solve everyday computer, network and office IT problems yourself, with confidence.",tags:["Hardware","Networking","Troubleshooting","Office tools"],img:"/images/training/with-student.jpg",model:"/models/course-it.glb",bg:"#6d4bd8",fg:"#ffffff"},
+  {n:"03",t:"Digital Marketing",d:"Facebook Pages, content and practical ways to reach real customers for your business or service online.",tags:["Facebook Page","Content","SEO basics","Local business"],img:"/images/training/class-wide.jpg",model:"/models/course-marketing.glb",bg:"#f0a63c",fg:"#0a0f24"},
 ];
 const journey = [
   ["2021","BBS Population Census","Data collector — field work with real people and real data."],
@@ -43,6 +48,8 @@ export default function Home(){
   const [top,setTop]=useState(false);
   const [active,setActive]=useState("about");
   const [certOpen,setCertOpen]=useState<number|null>(null);
+  const [fineDesktop,setFineDesktop]=useState(false);
+  useEffect(()=>{const mq=window.matchMedia("(min-width:901px) and (pointer:fine)");const f=()=>setFineDesktop(mq.matches);f();mq.addEventListener("change",f);return ()=>mq.removeEventListener("change",f);},[]);
   useEffect(()=>{ if(!menu&&certOpen===null) return; const k=(e:KeyboardEvent)=>{if(e.key==="Escape"){setMenu(false);setCertOpen(null)} if(certOpen!==null&&e.key==="ArrowRight")setCertOpen((certOpen+1)%certs.length); if(certOpen!==null&&e.key==="ArrowLeft")setCertOpen((certOpen+certs.length-1)%certs.length)}; document.addEventListener("keydown",k); return ()=>document.removeEventListener("keydown",k); },[menu,certOpen]);
   useEffect(()=>{ if(certOpen!==null||menu){lenisRef.current?.stop();document.body.style.overflow="hidden"}else{lenisRef.current?.start();document.body.style.overflow=""} return ()=>{document.body.style.overflow=""} },[certOpen,menu]);
   useEffect(()=>{
@@ -122,6 +129,23 @@ export default function Home(){
           .to(".hero-line.l3",{xPercent:-46,opacity:.05,duration:1,ease:"none"},0)
           .to(".hero-manifesto,.hero-cta,.scroll-cue",{y:-50,opacity:0,duration:.55,ease:"none"},0);
         gsap.fromTo(".hero-inner > *",{y:26},{y:0,duration:.8,stagger:.07,ease:"power3.out",clearProps:"transform"});
+        // MANIFESTO interlude: bg morph ink -> deep blue -> paper, lines reveal, signal line draws
+        const maniEl=document.querySelector<HTMLElement>(".manifesto");
+        if(maniEl){
+          const maniTl=gsap.timeline({scrollTrigger:mob
+            ?{trigger:maniEl,start:"top 80%",end:"bottom 42%",scrub:.4}
+            :{trigger:maniEl,start:"top top",end:"+=115%",pin:true,scrub:.55,anticipatePin:1}});
+          maniTl.fromTo(maniEl,{backgroundColor:"#0a0f24",color:"#f7f3ea"},{backgroundColor:"#1b2a6b",duration:.45,ease:"none"},0)
+            .to(maniEl,{backgroundColor:"#f4ede1",duration:.55,ease:"none"},.45)
+            .to(maniEl,{color:"#0a0f24",duration:.3,ease:"none"},.62)
+            .fromTo(".mani-line",{yPercent:112,opacity:0},{yPercent:0,opacity:1,stagger:.13,duration:.5,ease:"power2.out"},0)
+            .fromTo(".mani-signal path",{strokeDashoffset:100},{strokeDashoffset:0,duration:.85,ease:"none"},.05)
+            .fromTo(".mani-node",{opacity:0,scale:0},{opacity:1,scale:1,stagger:.16,duration:.18,ease:"back.out(2)"},.42)
+            .to(".mani-accent",{color:"#1d4ed8",duration:.4,ease:"none"},.6)
+            .to(".mani-signal path",{stroke:"#1d4ed8",duration:.4,ease:"none"},.6)
+            .to(".mani-node",{fill:"#b96f14",duration:.4,ease:"none"},.6)
+            .fromTo(".mani-caption",{opacity:0,y:24},{opacity:1,y:0,duration:.3,ease:"power2.out"},.55);
+        }
         // ABOUT folder cards unfold/scatter scrub
         gsap.fromTo(".about-head",{y:70,opacity:0},{y:0,opacity:1,duration:1,ease:"power3.out",scrollTrigger:{trigger:"#about",start:"top 72%"}});
         const aboutTl=gsap.timeline({scrollTrigger:{trigger:".about-cards",start:"top 85%",end:"bottom 35%",scrub:.6}});
@@ -177,7 +201,7 @@ export default function Home(){
           gsap.fromTo(el,{y:34,opacity:0},{y:0,opacity:1,duration:.8,delay:i*.09,ease:"power3.out",scrollTrigger:{trigger:el,start:"top 94%",once:true}});
         });
         // work image inner parallax
-        gsap.fromTo(".work-img img",{yPercent:-10},{yPercent:0,ease:"none",scrollTrigger:{trigger:"#work",start:"top bottom",end:"bottom top",scrub:.6}});
+        gsap.fromTo(".work-holo",{y:26},{y:-14,ease:"none",scrollTrigger:{trigger:"#work",start:"top bottom",end:"bottom top",scrub:.6}});
         // journey line + steps
         gsap.to(".journey-line i",{scaleY:1,ease:"none",scrollTrigger:{trigger:".journey-list",start:"top 75%",end:"bottom 45%",scrub:.5}});
         gsap.utils.toArray<HTMLElement>(".journey-step").forEach((el,i)=>{
@@ -188,7 +212,7 @@ export default function Home(){
         fan.forEach((f,i)=>{const mid=(fan.length-1)/2;gsap.set(f,{xPercent:-50,rotation:0,x:0});});
         const fanTl=gsap.timeline({scrollTrigger:{trigger:".cert-fan",start:"top 85%",end:"center 40%",scrub:.6}});
         fan.forEach((f,i)=>{const mid=(fan.length-1)/2,d=i-mid;
-          fanTl.to(f,{x:d*(mob?44:120),rotation:d*(mob?7:11),y:Math.abs(d)*16,ease:"none",duration:1},0);});
+          fanTl.to(f,{x:d*(mob?26:120),rotation:d*(mob?6:11),y:Math.abs(d)*16,ease:"none",duration:1},0);});
         // students collage parallax speeds
         gsap.utils.toArray<HTMLElement>(".student-card").forEach((el,i)=>{
           gsap.fromTo(el,{y:70+i*26,rotation:i===1?0:(i?-2.5:2.5),opacity:0},
@@ -200,7 +224,11 @@ export default function Home(){
       });
     });
     const refresh=setTimeout(()=>ScrollTrigger.refresh(),600);
-    return ()=>{clearTimeout(refresh);window.removeEventListener("scroll",onScroll);cleanups.forEach(f=>f());ctx.revert();mm.revert();cancelAnimationFrame(raf);lenis?.destroy();};
+    const refresh2=setTimeout(()=>ScrollTrigger.refresh(),2800);
+    const onLoad=()=>ScrollTrigger.refresh();
+    window.addEventListener("load",onLoad);
+    document.fonts?.ready.then(()=>ScrollTrigger.refresh()).catch(()=>{});
+    return ()=>{clearTimeout(refresh);clearTimeout(refresh2);window.removeEventListener("load",onLoad);window.removeEventListener("scroll",onScroll);cleanups.forEach(f=>f());ctx.revert();mm.revert();cancelAnimationFrame(raf);lenis?.destroy();};
   },[]);
   const go=(id:string)=>{setMenu(false);const el=document.getElementById(id);if(!el)return;
     if(lenisRef.current)lenisRef.current.scrollTo(el,{offset:0,duration:1.4});else el.scrollIntoView({behavior:"smooth"});};
@@ -223,8 +251,8 @@ export default function Home(){
     <header className="scene hero" id="top">
       <div className="hero-inner">
         <p className="hero-manifesto">Md Golam Rosul Khan — Sahed. IT trainer from Bogura, Bangladesh. I teach people to build with computers — patiently, practically. 200+ students trained.</p>
-        <HeroEmblem/><div className="hero-photo" role="img" aria-label="Md Golam Rosul Khan — Sahed"><img src="/images/sahed-cutout.webp" alt=""/><DitherVeil src="/images/sahed-cutout.webp" fit="contain" wander clickBurst revealRadius={170} /></div>
-        <div className="mono" style={{position:"relative",zIndex:3}}>File 000 — Opening · 24.84°N 89.37°E · ● Open</div>
+        <HeroEmblem/><div className="hero-photo" role="img" aria-label="Md Golam Rosul Khan — Sahed"><img src="/images/sahed-cutout.webp" alt=""/><DitherVeil src="/images/sahed-cutout.webp" fit="contain" wander clickBurst revealRadius={170} inkColor="#0a0f24" paperColor="#f4ede1" rimColor="#7c5cff" /></div>
+        <div className="mono" style={{position:"relative",zIndex:3}}>Scene 01 — Entrance · File 000 · ● Open</div>
         <h1 className="hero-name" aria-label="SAHED">
           {"SAHED".split("").map((c,i)=><span key={i} className={"spring-letter"+(i>=2?" hollow":"")}>{c}</span>)}
         </h1>
@@ -234,17 +262,34 @@ export default function Home(){
           <div className="hero-line l3"><small>003</small>Launch</div>
         </div>
         <div className="hero-cta">
-          <a className="btn btn-lime" href="#courses" onClick={e=>{e.preventDefault();go("courses")}}>See my courses</a>
+          <a className="btn btn-accent" href="#courses" onClick={e=>{e.preventDefault();go("courses")}}>See my courses</a>
           <a className="btn" href={WA} target="_blank" rel="noreferrer">Message on WhatsApp</a>
         </div>
         <div className="scroll-cue mono">Scroll ↓<br/>IT Trainer — Web · IT Support Service · Marketing</div>
       </div>
     </header>
 
+    {/* MANIFESTO — Beyond the Digital Canvas interlude */}
+    <section className="scene manifesto" id="manifesto"><div className="manifesto-inner">
+      <Hud left="Interlude — Manifesto" right="Beyond the Digital Canvas"/>
+      <h2 className="mani-title">
+        <span className="mani-mask"><span className="mani-line">More than</span></span>
+        <span className="mani-mask"><span className="mani-line">one discipline.</span></span>
+        <span className="mani-mask"><span className="mani-line mani-accent">One curious mind.</span></span>
+      </h2>
+      <svg className="mani-signal" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,78 C160,78 200,26 340,26 C480,26 540,98 680,72 C820,46 880,20 1010,34 C1090,42 1150,58 1200,52" pathLength={100}/>
+        <circle className="mani-node" cx="340" cy="26" r="8"/>
+        <circle className="mani-node" cx="680" cy="72" r="8"/>
+        <circle className="mani-node" cx="1010" cy="34" r="8"/>
+      </svg>
+      <p className="mono mani-caption">Mathematics · Teaching · Technology · People</p>
+    </div></section>
+
     {/* ABOUT */}
     <section className="scene paper" id="about"><div className="backdrop-word" aria-hidden="true">ABOUT</div><div className="scene-inner">
-      <Hud left="File 001 — About" right="Logged ●"/>
-      <h2 className="big-head about-head">I teach people to <span className="font-serif-i" style={{textTransform:"none",color:"#2563eb"}}>build</span> with computers</h2>
+      <Hud left="Scene 02 — The Portal · About" right="File 001 · Logged ●"/>
+      <h2 className="big-head about-head">I teach people to <span className="font-serif-i" style={{textTransform:"none",color:"#2f5bff"}}>build</span> with computers</h2>
       <p className="mono">// Who I am — patiently, practically</p>
       <div className="about-grid">
         <div>
@@ -270,26 +315,26 @@ export default function Home(){
 
     {/* COURSES */}
     <section className="scene dark" id="courses"><div className="courses-viewport">
-      <Hud left="File 002 — Courses" right="3 chapters ↓"/>
+      <Hud left="Scene 03 — Digital Laboratory" right="File 002 · 3 chapters ↓"/>
       <h2 className="big-head" style={{fontSize:"clamp(42px,5.6vw,84px)",margin:"18px 0 0",whiteSpace:"nowrap"}}>Learn it. Build it.</h2>
       <div className="course-stage">
         {courses.map(c=><article className="course-card" key={c.n} style={{background:c.bg,color:c.fg}}>
           <div className="cc-body">
             <div><span className="mono">Chapter {c.n} / 03</span><h3>{c.t}</h3><p style={{fontSize:17,lineHeight:1.7,maxWidth:460}}>{c.d}</p></div>
             <div><div className="chips">{c.tags.map(t=><span className="chip" key={t}>{t}</span>)}</div>
-            <a className="btn" style={{marginTop:20,background:"#0a0c10",color:"#fff"}} href={WA} target="_blank" rel="noreferrer">Ask about this course →</a></div>
+            <a className="btn" style={{marginTop:20,background:"#0a0f24",color:"#fff"}} href={WA} target="_blank" rel="noreferrer">Ask about this course →</a></div>
           </div>
-          <div className="cc-visual"><span className="cc-num">{c.n}</span><img src={c.img} alt={c.t}/></div>
+          <div className="cc-visual"><span className="cc-num">{c.n}</span><img src={c.img} alt={c.t}/><ModelViewer src={c.model} className="cc-model"/></div>
         </article>)}
       </div>
     </div></section>
 
     {/* WORK */}
     <section className="scene paper" id="work"><div className="backdrop-word" aria-hidden="true">WORK</div><div className="scene-inner">
-      <Hud left="File 003 — Work" right="Live project ●"/>
+      <Hud left="Scene 04 — Exhibition" right="File 003 · Live project ●"/>
       <h2 className="big-head tilt-in" style={{fontSize:"clamp(44px,6.4vw,96px)",margin:"30px 0 0",whiteSpace:"nowrap"}}>Bogura <span className="outline-txt">Helpline</span></h2>
       <div className="work-card tilt-in">
-        <div className="work-img"><img src="/images/work/bogura-helpline-home.jpg" alt="Bogura Helpline website"/></div>
+        <div className="work-img"><HoloCard className="work-holo" image="/images/work/bogura-helpline-home.jpg" alt="Bogura Helpline website" preset="gold" foilColor="#f0a63c" intensity={0.32} glare={0.28} edgeSparkle={0.35} tiltMax={9} hoverScale={1.015} shadow={false} radius={10} style={{width:"100%",aspectRatio:"3/2"}}/></div>
         <div className="work-body">
           <span className="mono">Featured — bogurahelpline.cv</span>
           <p style={{fontSize:18,lineHeight:1.75}}>A local digital service platform I build and support — 33 services for the people of Bogura, from job circulars to land and tax help, in Bangla, on any phone.</p>
@@ -297,15 +342,15 @@ export default function Home(){
             <div className="stat"><b><span data-count="33">0</span></b><span className="mono">Services</span></div>
             <div className="stat"><b style={{fontSize:"clamp(30px,3.6vw,48px)",whiteSpace:"nowrap"}}>2022—</b><span className="mono">IT Support Service</span></div>
           </div>
-          <a className="btn btn-lime" style={{marginTop:24}} href="https://bogurahelpline.cv" target="_blank" rel="noreferrer">Visit bogurahelpline.cv →</a>
+          <a className="btn btn-accent" style={{marginTop:24}} href="https://bogurahelpline.cv" target="_blank" rel="noreferrer">Visit bogurahelpline.cv →</a>
           <p style={{lineHeight:1.7,opacity:.75}}>Also: DEO toolkit &amp; Chrome extension · Class 6–7 math animation series · RouterSync Android app.</p>
         </div>
       </div>
     </div></section>
 
     {/* JOURNEY */}
-    <section className="scene dark" id="journey"><div className="backdrop-word" aria-hidden="true">JOURNEY</div><div className="scene-inner">
-      <Hud left="File 004 — Journey" right="2021 → now"/>
+    <section className="scene dark" id="journey">{fineDesktop&&<div className="journey-fibers" aria-hidden="true"><GhostFibers glowColor="#5b82ff" lineColor="#b9c8ff" secondaryColor="#f0a63c" speed={0.3} threads={48} particles={0.3} sparkle={0.3} glow={0.55} density={0.8} mouseInteraction={false} pulseOnClick={false} dpr={1}/></div>}<div className="backdrop-word" aria-hidden="true">JOURNEY</div><div className="scene-inner">
+      <Hud left="Scene 05 — Journey" right="File 004 · 2021 → now"/>
       <h2 className="big-head tilt-in" style={{fontSize:"clamp(44px,6.4vw,96px)",margin:"30px 0 0",whiteSpace:"nowrap"}}>The road <span className="outline-txt">so far</span></h2>
       <div className="journey-list"><div className="journey-line"><i/></div>
         {journey.map(([y,t,d])=><div className="journey-step" key={t}><span className="yr">{y}</span><strong style={{fontSize:22}}>{t}</strong><span style={{lineHeight:1.7,opacity:.82}}>{d}</span></div>)}
@@ -314,8 +359,11 @@ export default function Home(){
 
     {/* CERTIFICATES */}
     <section className="scene paper" id="certificates"><div className="backdrop-word" aria-hidden="true">CERTIFIED</div><div className="scene-inner">
-      <Hud left="File 005 — Certificates" right="NSDA ×3 ●"/>
-      <h2 className="big-head tilt-in" style={{fontSize:"clamp(48px,8vw,118px)",margin:"30px 0 0"}}>Certified<span style={{color:"#65a30d"}}>.</span></h2>
+      <Hud left="Scene 06 — Credential Gallery" right="File 005 · NSDA ×3 ●"/>
+      <div className="cert-head-row">
+        <h2 className="big-head tilt-in" style={{fontSize:"clamp(48px,8vw,118px)",margin:"0"}}>Certified<span style={{color:"#b96f14"}}>.</span></h2>
+        <ModelViewer src="/models/cert-folder.glb" className="cert-model"/>
+      </div>
       <p className="mono cert-hint">Tap any certificate to view the full original copy ↓</p>
       <div className="cert-fan">
         {certs.map(([src,alt],i)=><figure key={src} style={{zIndex:i}}><button type="button" className="cert-open" onClick={()=>setCertOpen(i)} aria-label={"View full certificate: "+alt}><img src={src} alt={alt}/><span className="cert-zoom mono">View full ⤢</span></button></figure>)}
@@ -329,16 +377,17 @@ export default function Home(){
     <section className="scene dark" id="students"><div className="backdrop-word" aria-hidden="true">STUDENTS</div><div className="scene-inner">
       <Hud left="File 006 — Students" right="200+ trained"/>
       <h2 className="big-head tilt-in" style={{fontSize:"clamp(44px,6.4vw,96px)",margin:"30px 0 0",whiteSpace:"nowrap"}}>In the <span className="outline-txt">classroom</span></h2>
-      <div className="students-grid">
-        {training.map(t=><figure className="student-card" key={t.src}><img src={t.src} alt={t.alt}/><figcaption>{t.title}</figcaption></figure>)}
+      <div className="students-carousel">
+        <FlexCarousel items={[...training.map(t=>({src:t.src,alt:t.alt,title:t.title,subtitle:"Bogura"})),{src:"/images/training/hardware.jpg",alt:"Hardware practice in class",title:"Hands-on hardware",subtitle:"Bogura"},{src:"/images/training/about-class-standing.jpg",alt:"Sahed standing with students",title:"One class, one team",subtitle:"Bogura"}]} fit="landscape" cardHeight={0.92} intro="none" captureWheel={false} autoplay={false} captions/>
       </div>
+      <p className="mono students-hint">Drag or swipe to explore the classroom</p>
       <p style={{marginTop:28,lineHeight:1.75,opacity:.82,maxWidth:640}}>Real classes, real students, real work — websites that launch, skills that earn, confidence that stays.</p>
     </div></section>
 
     {/* CONTACT + FOOTER */}
-    <footer className="scene footer" id="contact"><div className="scene-inner">
-      <Hud left="File 007 — Contact" right="Bogura, Bangladesh"/>
-      <h2 className="big-head tilt-in" style={{fontSize:"clamp(52px,8.5vw,128px)",margin:"30px 0 0"}}>Let&apos;s build<br/><span style={{color:"var(--lime)"}}>your skill.</span></h2>
+    <footer className="scene footer" id="contact">{fineDesktop&&<div className="footer-ball" aria-hidden="true"><CrystalizedBall preset="aurora" color="#5b82ff" speed={0.7} size={0.9} glow={1.5} fill={0.9} strands={8} haze={1} interactive={false}/></div>}<div className="scene-inner">
+      <Hud left="Scene 07 — Connection" right="File 007 · Bogura"/>
+      <h2 className="big-head tilt-in" style={{fontSize:"clamp(52px,8.5vw,128px)",margin:"30px 0 0"}}>Let&apos;s build<br/><span style={{color:"var(--amber)"}}>your skill.</span></h2>
       <div className="footer-grid">
         <div>
           <p style={{fontSize:18,lineHeight:1.75,opacity:.88}}>Want to learn web design, IT support or digital marketing — or need help for your business online? Message me, I reply personally.</p>
@@ -348,7 +397,7 @@ export default function Home(){
             📍 Bogura, Bangladesh
           </p>
           <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
-            <a className="btn btn-lime" href={WA} target="_blank" rel="noreferrer">WhatsApp 01521-404818</a>
+            <a className="btn btn-accent" href={WA} target="_blank" rel="noreferrer">WhatsApp 01521-404818</a>
             <a className="btn" href="https://github.com/Sahed96" target="_blank" rel="noreferrer">GitHub</a>
             <a className="btn" href="https://www.linkedin.com/in/golam-rosul-sahed" target="_blank" rel="noreferrer">LinkedIn</a>
           </div>
@@ -358,10 +407,11 @@ export default function Home(){
           <input required placeholder="Your name" aria-label="Your name"/>
           <input required type="email" placeholder="Your email" aria-label="Your email"/>
           <textarea required rows={4} placeholder="What do you want to learn or build?" aria-label="Message"/>
-          <button className="btn btn-lime" type="submit">Send →</button>
-          {sent&&<p role="status" style={{color:"var(--lime)",lineHeight:1.6}}>Form is not connected to email yet — please WhatsApp me instead, I&apos;ll reply fast.</p>}
+          <button className="btn btn-accent" type="submit">Send →</button>
+          {sent&&<p role="status" style={{color:"var(--amber)",lineHeight:1.6}}>Form is not connected to email yet — please WhatsApp me instead, I&apos;ll reply fast.</p>}
         </form>
       </div>
+      <ModelViewer src="/models/sahed-emblem.glb" className="footer-emblem"/>
       <div className="giant-sahed" aria-hidden="true">SAHED</div>
       <div className="footer-links">
         <span>ツ Şªн६đ · Md Golam Rosul Khan · Bogura</span>
@@ -394,12 +444,12 @@ export default function Home(){
             <button onClick={()=>setMenu(false)} aria-label="Close menu" style={{background:"none",border:"1px solid rgba(255,255,255,.4)",color:"#fff",borderRadius:"50%",width:42,height:42}}>✕</button>
           </div>
           <div style={{marginTop:26}}>
-            <a className="big" href="#top" onClick={e=>{e.preventDefault();setMenu(false);lenisRef.current?lenisRef.current.scrollTo(0,{duration:1.2}):window.scrollTo({top:0,behavior:"smooth"})}}><small className="mono" style={{color:"var(--lime)"}}>000</small>Home</a>
+            <a className="big" href="#top" onClick={e=>{e.preventDefault();setMenu(false);lenisRef.current?lenisRef.current.scrollTo(0,{duration:1.2}):window.scrollTo({top:0,behavior:"smooth"})}}><small className="mono" style={{color:"var(--amber)"}}>000</small>Home</a>
             {chapters.map(([id,label],i)=><a key={id} className="big" href={"#"+id} onClick={e=>{e.preventDefault();go(id)}}>
-              <small className="mono" style={{color:"var(--lime)"}}>00{i+1}</small>{label}</a>)}
+              <small className="mono" style={{color:"var(--amber)"}}>00{i+1}</small>{label}</a>)}
           </div>
           <p className="mono" style={{marginTop:30,opacity:.7}}>Bogura · 24.84°N 89.37°E</p>
-          <a className="btn btn-lime" href={WA} target="_blank" rel="noreferrer">WhatsApp me</a>
+          <a className="btn btn-accent" href={WA} target="_blank" rel="noreferrer">WhatsApp me</a>
         </div>
       </div>,document.body)}
   </div>;

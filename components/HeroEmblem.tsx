@@ -17,8 +17,8 @@ export default function HeroEmblem(){
       const cam=new THREE.PerspectiveCamera(38,w/h,.1,50);cam.position.set(0,.2,9.4);
       scene.add(new THREE.AmbientLight(0xffffff,1.6));
       const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(3,4,5);scene.add(key);
-      const lime=new THREE.PointLight(0xb8f34d,30);lime.position.set(-3,1,3);scene.add(lime);
-      const blue=new THREE.PointLight(0x38bdf8,30);blue.position.set(3,-2,3);scene.add(blue);
+      const amber=new THREE.PointLight(0xf0a63c,30);amber.position.set(-3,1,3);scene.add(amber);
+      const cobalt=new THREE.PointLight(0x2f5bff,30);cobalt.position.set(3,-2,3);scene.add(cobalt);
       const group=new THREE.Group();scene.add(group);
       try{
         const gltf=await new GLTFLoader().loadAsync("/models/sahed-emblem.glb");

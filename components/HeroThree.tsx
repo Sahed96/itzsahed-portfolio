@@ -37,7 +37,7 @@ export default function HeroThree({ mobile = false }: { mobile?: boolean }) {
     const COUNT = mobile ? 260 : 650;
     const pos = new Float32Array(COUNT * 3);
     const col = new Float32Array(COUNT * 3);
-    const palette = [new THREE.Color("#e8f4ff"), new THREE.Color("#7dd3fc"), new THREE.Color("#38bdf8"), new THREE.Color("#fde68a")];
+    const palette = [new THREE.Color("#f7f3ea"), new THREE.Color("#7c5cff"), new THREE.Color("#2f5bff"), new THREE.Color("#f0a63c")];
     for (let i = 0; i < COUNT; i++) {
       // Star tunnel: points form a tube around the camera axis, so
       // scrolling forward feels like flying into the scene.
@@ -61,9 +61,9 @@ export default function HeroThree({ mobile = false }: { mobile?: boolean }) {
     scene.add(stars);
 
     // --- golden portal depth ring: grows/fades with scroll progress ---
-    const portalMat = new THREE.MeshBasicMaterial({ color: "#fbbf24", transparent: true, opacity: 0, depthWrite: false });
+    const portalMat = new THREE.MeshBasicMaterial({ color: "#f0a63c", transparent: true, opacity: 0, depthWrite: false });
     const portal = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.05, 8, 110), portalMat);
-    const portal2Mat = new THREE.MeshBasicMaterial({ color: "#f59e0b", transparent: true, opacity: 0, depthWrite: false });
+    const portal2Mat = new THREE.MeshBasicMaterial({ color: "#b96f14", transparent: true, opacity: 0, depthWrite: false });
     const portal2 = new THREE.Mesh(new THREE.TorusGeometry(3.1, 0.03, 8, 110), portal2Mat);
     portal.position.z = -3; portal2.position.z = -4.5;
     scene.add(portal, portal2);
