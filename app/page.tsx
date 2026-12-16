@@ -4,6 +4,8 @@ import { createPortal } from "react-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import dynamic from "next/dynamic";
+const DitherVeil=dynamic(()=>import("@/components/reactbits/DitherVeil"),{ssr:false});
 
 const WA = "https://wa.me/8801521404818";
 const chapters = [["about","About"],["courses","Courses"],["work","Work"],["journey","Journey"],["certificates","Certificates"],["students","Students"],["contact","Contact"]] as const;
@@ -39,7 +41,9 @@ export default function Home(){
   const [sent,setSent]=useState(false);
   const [top,setTop]=useState(false);
   const [active,setActive]=useState("about");
-  useEffect(()=>{ if(!menu) return; const k=(e:KeyboardEvent)=>{if(e.key==="Escape")setMenu(false)}; document.addEventListener("keydown",k); return ()=>document.removeEventListener("keydown",k); },[menu]);
+  const [certOpen,setCertOpen]=useState<number|null>(null);
+  useEffect(()=>{ if(!menu&&certOpen===null) return; const k=(e:KeyboardEvent)=>{if(e.key==="Escape"){setMenu(false);setCertOpen(null)} if(certOpen!==null&&e.key==="ArrowRight")setCertOpen((certOpen+1)%certs.length); if(certOpen!==null&&e.key==="ArrowLeft")setCertOpen((certOpen+certs.length-1)%certs.length)}; document.addEventListener("keydown",k); return ()=>document.removeEventListener("keydown",k); },[menu,certOpen]);
+  useEffect(()=>{ if(certOpen!==null||menu){lenisRef.current?.stop();document.body.style.overflow="hidden"}else{lenisRef.current?.start();document.body.style.overflow=""} return ()=>{document.body.style.overflow=""} },[certOpen,menu]);
   useEffect(()=>{
     if("scrollRestoration" in history) history.scrollRestoration="manual";
     window.scrollTo(0,0);
@@ -203,7 +207,7 @@ export default function Home(){
       <div className="wipe" aria-hidden="true"/>
       <div className="hero-inner">
         <p className="hero-manifesto">Md Golam Rosul Khan — Sahed. IT trainer from Bogura, Bangladesh. I teach people to build with computers — patiently, practically. 200+ students trained.</p>
-        <img className="hero-photo" src="/images/sahed-full.jpg" alt="Md Golam Rosul Khan — Sahed"/>
+        <div className="hero-photo" role="img" aria-label="Md Golam Rosul Khan — Sahed"><img src="/images/sahed-full.jpg" alt=""/><DitherVeil src="/images/sahed-full.jpg" fit="cover" wander clickBurst revealRadius={170} /></div>
         <div className="mono" style={{position:"relative",zIndex:3}}>File 000 — Opening · 24.84°N 89.37°E · ● Open</div>
         <h1 className="hero-name" aria-label="SAHED">
           {"SAHED".split("").map((c,i)=><span key={i} className={"spring-letter"+(i>=2?" hollow":"")}>{c}</span>)}
@@ -296,11 +300,12 @@ export default function Home(){
     <section className="scene paper" id="certificates"><div className="backdrop-word" aria-hidden="true">CERTIFIED</div><div className="scene-inner">
       <Hud left="File 005 — Certificates" right="NSDA ×3 ●"/>
       <h2 className="big-head tilt-in" style={{fontSize:"clamp(48px,8vw,118px)",margin:"30px 0 0"}}>Certified<span style={{color:"#65a30d"}}>.</span></h2>
-      <div className="cert-fan" aria-hidden="true">
-        {certs.map(([src,alt],i)=><figure key={src} style={{zIndex:i}}><img src={src} alt=""/></figure>)}
+      <p className="mono cert-hint">Tap any certificate to view the full original copy ↓</p>
+      <div className="cert-fan">
+        {certs.map(([src,alt],i)=><figure key={src} style={{zIndex:i}}><button type="button" className="cert-open" onClick={()=>setCertOpen(i)} aria-label={"View full certificate: "+alt}><img src={src} alt={alt}/><span className="cert-zoom mono">View full ⤢</span></button></figure>)}
       </div>
       <div className="cert-list">
-        {certs.map(([src,alt])=><div className="cert-item" key={src}><img src={src} alt={alt}/><strong>{alt}</strong></div>)}
+        {certs.map(([src,alt],i)=><button type="button" className="cert-item" key={src} onClick={()=>setCertOpen(i)} aria-label={"View full certificate: "+alt}><img src={src} alt={alt}/><strong>{alt}</strong><span className="mono cert-view">View full original ⤢</span></button>)}
       </div>
     </div></section>
 
@@ -349,6 +354,20 @@ export default function Home(){
       </div>
     </div></footer>
 
+    {certOpen!==null&&createPortal(
+      <div className="cert-viewer" role="dialog" aria-modal="true" aria-label={certs[certOpen][1]} onClick={()=>setCertOpen(null)}>
+        <div className="cert-viewer-box" onClick={e=>e.stopPropagation()}>
+          <div className="cert-viewer-head"><span className="mono">{certOpen+1} / {certs.length} — Original copy</span>
+          <button onClick={()=>setCertOpen(null)} aria-label="Close certificate viewer">✕</button></div>
+          <img src={certs[certOpen][0]} alt={certs[certOpen][1]}/>
+          <strong>{certs[certOpen][1]}</strong>
+          <div className="cert-viewer-actions">
+            <button onClick={()=>setCertOpen((certOpen+certs.length-1)%certs.length)}>← Prev</button>
+            <a href={certs[certOpen][0]} target="_blank" rel="noreferrer">Open original ↗</a>
+            <button onClick={()=>setCertOpen((certOpen+1)%certs.length)}>Next →</button>
+          </div>
+        </div>
+      </div>,document.body)}
     <a className="wa-float" href={WA} target="_blank" rel="noreferrer" aria-label="Message on WhatsApp">✆</a>
     {top&&<button className="top-btn" aria-label="Back to top" onClick={()=>lenisRef.current?lenisRef.current.scrollTo(0,{duration:1.4}):window.scrollTo({top:0,behavior:"smooth"})}>↑</button>}
     {menu&&createPortal(
@@ -359,6 +378,7 @@ export default function Home(){
             <button onClick={()=>setMenu(false)} aria-label="Close menu" style={{background:"none",border:"1px solid rgba(255,255,255,.4)",color:"#fff",borderRadius:"50%",width:42,height:42}}>✕</button>
           </div>
           <div style={{marginTop:26}}>
+            <a className="big" href="#top" onClick={e=>{e.preventDefault();setMenu(false);lenisRef.current?lenisRef.current.scrollTo(0,{duration:1.2}):window.scrollTo({top:0,behavior:"smooth"})}}><small className="mono" style={{color:"var(--lime)"}}>000</small>Home</a>
             {chapters.map(([id,label],i)=><a key={id} className="big" href={"#"+id} onClick={e=>{e.preventDefault();go(id)}}>
               <small className="mono" style={{color:"var(--lime)"}}>00{i+1}</small>{label}</a>)}
           </div>
