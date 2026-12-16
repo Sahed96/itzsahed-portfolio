@@ -109,15 +109,15 @@ export default function Home(){
         // chapter active state
         chapters.forEach(([id])=>ScrollTrigger.create({trigger:"#"+id,start:"top center",end:"bottom center",onToggle:s=>{if(s.isActive)setActive(id)}}));
         // HERO pinned scene: wipe, photo zoom/shift, lines drift opposite
-        const heroTl=gsap.timeline({scrollTrigger:{trigger:".hero",start:"top top",end:mob?"+=90%":"+=130%",pin:true,scrub:mob?.4:.7,anticipatePin:1}});
+        const heroTl=gsap.timeline({scrollTrigger:{trigger:".hero",start:"top top",end:mob?"+=140%":"+=150%",pin:true,scrub:mob?.25:.55,anticipatePin:1}});
         heroTl.to(".hero .wipe",{x:"340%",duration:1,ease:"power1.inOut"},0)
-          .to(".hero-photo",{scale:1.14,xPercent:mob?0:6,yPercent:-4,duration:1,ease:"none"},0)
-          .to(".hero-name",{xPercent:mob?-4:-9,scale:1.06,duration:1,ease:"none"},0)
-          .to(".hero-line.l1",{xPercent:-14,opacity:.15,duration:1,ease:"none"},0)
-          .to(".hero-line.l2",{xPercent:12,duration:1,ease:"none"},0)
-          .to(".hero-line.l3",{xPercent:-20,opacity:.1,duration:1,ease:"none"},0)
+          .to(".hero-photo",{scale:1.28,xPercent:mob?-5:8,yPercent:-4,duration:1,ease:"none"},0)
+          .to(".hero-name",{xPercent:mob?-12:-14,scale:1.18,duration:1,ease:"none"},0)
+          .to(".hero-line.l1",{xPercent:-38,opacity:.05,duration:1,ease:"none"},0)
+          .to(".hero-line.l2",{xPercent:34,duration:1,ease:"none"},0)
+          .to(".hero-line.l3",{xPercent:-46,opacity:.05,duration:1,ease:"none"},0)
           .to(".hero-manifesto,.hero-cta,.scroll-cue",{y:-50,opacity:0,duration:.55,ease:"none"},0);
-        gsap.fromTo(".hero-inner > *",{y:34,opacity:0},{y:0,opacity:1,duration:.9,stagger:.09,ease:"power3.out",clearProps:"opacity"});
+        gsap.fromTo(".hero-inner > *",{y:26},{y:0,duration:.8,stagger:.07,ease:"power3.out",clearProps:"transform"});
         // ABOUT folder cards unfold/scatter scrub
         gsap.fromTo(".about-head",{y:70,opacity:0},{y:0,opacity:1,duration:1,ease:"power3.out",scrollTrigger:{trigger:"#about",start:"top 72%"}});
         const aboutTl=gsap.timeline({scrollTrigger:{trigger:".about-cards",start:"top 85%",end:"bottom 35%",scrub:.6}});
@@ -127,14 +127,14 @@ export default function Home(){
         // counters
         document.querySelectorAll<HTMLElement>("[data-count]").forEach(el=>{
           const target=parseFloat(el.dataset.count||"0"),obj={v:0};
-          gsap.to(obj,{v:target,duration:1.4,ease:"power2.out",scrollTrigger:{trigger:el,start:"top 88%",once:true},
+          gsap.to(obj,{v:target,duration:1.4,ease:"power2.out",scrollTrigger:{trigger:el,start:"top 96%",once:true},
             onUpdate:()=>{el.textContent=String(Math.round(obj.v))+(el.dataset.suffix||"")}});
         });
         // COURSES pinned chapter cards expand/tilt away
         const cards=gsap.utils.toArray<HTMLElement>(".course-card");
         gsap.set(cards,{transformPerspective:1400});
         cards.forEach((c,i)=>{ if(i>0) gsap.set(c,{yPercent:112,rotationX:9,scale:.96}); });
-        const courseTl=gsap.timeline({scrollTrigger:{trigger:"#courses",start:"top top",end:mob?"+=180%":"+=240%",pin:true,scrub:mob?.4:.7,anticipatePin:1}});
+        const courseTl=gsap.timeline({scrollTrigger:{trigger:"#courses",start:"top top",end:mob?"+=260%":"+=280%",pin:true,scrub:mob?.25:.55,anticipatePin:1}});
         cards.forEach((c,i)=>{
           if(i===0){courseTl.to(c,{scale:.92,rotationX:-7,opacity:.35,duration:1,ease:"power1.inOut"},0);}
           else{
@@ -153,6 +153,8 @@ export default function Home(){
           const amt=parseFloat(el.dataset.parallax||"40");
           gsap.fromTo(el,{y:amt},{y:-amt,ease:"none",scrollTrigger:{trigger:el.closest(".scene")||el,start:"top bottom",end:"bottom top",scrub:.6}});
         });
+        gsap.utils.toArray<HTMLElement>(".backdrop-word").forEach(el=>{gsap.fromTo(el,{xPercent:-8,scale:1.05},{xPercent:8,scale:1,ease:"none",scrollTrigger:{trigger:el.closest(".scene")||el,start:"top bottom",end:"bottom top",scrub:.35}});});
+        gsap.utils.toArray<HTMLElement>(".scene-inner").forEach(el=>{gsap.fromTo(el,{y:mob?36:60,scale:.985},{y:0,scale:1,ease:"none",scrollTrigger:{trigger:el,start:"top bottom",end:"top 45%",scrub:.35}});});
         // work image inner parallax
         gsap.fromTo(".work-img img",{yPercent:-10},{yPercent:0,ease:"none",scrollTrigger:{trigger:"#work",start:"top bottom",end:"bottom top",scrub:.6}});
         // journey line + steps
@@ -220,7 +222,7 @@ export default function Home(){
     </header>
 
     {/* ABOUT */}
-    <section className="scene paper" id="about"><div className="scene-inner">
+    <section className="scene paper" id="about"><div className="backdrop-word" aria-hidden="true">ABOUT</div><div className="scene-inner">
       <Hud left="File 001 — About" right="Logged ●"/>
       <h2 className="big-head about-head">I teach people to <span className="font-serif-i" style={{textTransform:"none",color:"#2563eb"}}>build</span> with computers</h2>
       <p className="mono">// Who I am — patiently, practically</p>
@@ -263,7 +265,7 @@ export default function Home(){
     </div></section>
 
     {/* WORK */}
-    <section className="scene paper" id="work"><div className="scene-inner">
+    <section className="scene paper" id="work"><div className="backdrop-word" aria-hidden="true">WORK</div><div className="scene-inner">
       <Hud left="File 003 — Work" right="Live project ●"/>
       <h2 className="big-head tilt-in" style={{fontSize:"clamp(44px,6.4vw,96px)",margin:"30px 0 0",whiteSpace:"nowrap"}}>Bogura <span className="outline-txt">Helpline</span></h2>
       <div className="work-card tilt-in">
@@ -282,7 +284,7 @@ export default function Home(){
     </div></section>
 
     {/* JOURNEY */}
-    <section className="scene dark" id="journey"><div className="scene-inner">
+    <section className="scene dark" id="journey"><div className="backdrop-word" aria-hidden="true">JOURNEY</div><div className="scene-inner">
       <Hud left="File 004 — Journey" right="2021 → now"/>
       <h2 className="big-head tilt-in" style={{fontSize:"clamp(44px,6.4vw,96px)",margin:"30px 0 0",whiteSpace:"nowrap"}}>The road <span className="outline-txt">so far</span></h2>
       <div className="journey-list"><div className="journey-line"><i/></div>
@@ -291,7 +293,7 @@ export default function Home(){
     </div></section>
 
     {/* CERTIFICATES */}
-    <section className="scene paper" id="certificates"><div className="scene-inner">
+    <section className="scene paper" id="certificates"><div className="backdrop-word" aria-hidden="true">CERTIFIED</div><div className="scene-inner">
       <Hud left="File 005 — Certificates" right="NSDA ×3 ●"/>
       <h2 className="big-head tilt-in" style={{fontSize:"clamp(48px,8vw,118px)",margin:"30px 0 0"}}>Certified<span style={{color:"#65a30d"}}>.</span></h2>
       <div className="cert-fan" aria-hidden="true">
@@ -303,7 +305,7 @@ export default function Home(){
     </div></section>
 
     {/* STUDENTS */}
-    <section className="scene dark" id="students"><div className="scene-inner">
+    <section className="scene dark" id="students"><div className="backdrop-word" aria-hidden="true">STUDENTS</div><div className="scene-inner">
       <Hud left="File 006 — Students" right="200+ trained"/>
       <h2 className="big-head tilt-in" style={{fontSize:"clamp(44px,6.4vw,96px)",margin:"30px 0 0",whiteSpace:"nowrap"}}>In the <span className="outline-txt">classroom</span></h2>
       <div className="students-grid">
